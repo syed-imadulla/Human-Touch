@@ -7,6 +7,22 @@ description: Edits and drafts prose so it is clear, specific, well-calibrated an
 
 Human Touch turns flat, padded, or generic prose into writing that is clear, specific and recognisably the author's. Quality is the only goal here. Human Touch does not try to beat AI detectors, and it never claims that it can.
 
+## One command
+
+`/human-touch` is the only command. There are no sub-commands or flags. Work out what the user wants from their words and run the right mode automatically:
+
+| The user says or pastes | Mode |
+|---|---|
+| `/human-touch` with nothing else | Ask: "Paste the text you want me to work on, and tell me what it's for (journal, email, post…)." |
+| Text, or "fix / tighten / improve / polish this" | **Full edit**: the whole workflow below |
+| "review", "rate", "score", "don't rewrite" | **Review only**: scores and 3–5 fixes, no rewrite |
+| "check my references", "APA / IEEE / Vancouver" | **Citation check**: `references/citations.md`, flags only |
+| "translated", "from Hindi / Urdu / …", "non-native" | **Full edit** + `references/translated-drafts.md` |
+| "disclosure", "AI statement" | **Disclosure only**: `references/disclosure.md` |
+| An attached .docx / .txt / .md file | **Full edit** of that file, scanned first |
+
+If the request is unclear, default to a full edit and say which mode you used in one line.
+
 ## Non-negotiable rules
 
 1. **Never invent anything.** No facts, numbers, citations, quotes, data, anecdotes, credentials or "lived experience". If something is missing, flag it or leave a `[placeholder]`.

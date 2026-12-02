@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 (2026-12-02)
+- **One command:** `/human-touch` does everything. The skill picks the mode (full edit, review only, citation check, translated draft, disclosure) from your words; there are no sub-commands.
+- Removed the separate Antigravity workflow so `/human-touch` isn't listed twice.
+- One-line installs for Claude Code (`~/.claude/skills`) and Antigravity (`~/.gemini/config/skills`) that give plain `/human-touch`.
+- New website design: 3D paper stack with a live red-pen edit, Spot-the-tells game, ink-trail edit flow, page-turn before/after, pinned rule cards.
+
 ## 1.1.0 (2026-12-02)
 - Added `scripts/scan.py`: an exact scan for AI-writing tells (em dashes, tell words, stock phrases, chatbot residue, hedge stacking, "-ing" tails, markdown, rhythm and triads). Reads .txt, .md and .docx.
 - Added `references/citations.md` (APA, IEEE, Vancouver, Harvard, Chicago checks; flag-only).

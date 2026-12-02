@@ -10,7 +10,7 @@ An Agent Skill that turns flat, padded, AI-sounding drafts into **clear, specifi
 [![Claude](https://img.shields.io/badge/Claude-app%20%2B%20Code-D97757)](#-claude-app-claudeai--desktop)
 [![Antigravity](https://img.shields.io/badge/Antigravity-skill-4285F4)](#-antigravity)
 [![ChatGPT](https://img.shields.io/badge/ChatGPT-skill-10a37f)](#-chatgpt)
-[![Version](https://img.shields.io/badge/version-1.1.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.2.0-blue)](CHANGELOG.md)
 [![Checks](https://github.com/syed-imadulla/Human-Touch/actions/workflows/check.yml/badge.svg)](https://github.com/syed-imadulla/Human-Touch/actions/workflows/check.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
@@ -67,10 +67,12 @@ Tells: 14 → 0 · Flags: confirm κ value and hospital count · Disclosure: add
 | Where | Install | Use it |
 |---|---|---|
 | **Claude app** (claude.ai / desktop) | Upload `human-touch.zip` in **Settings → Capabilities → Skills** | Ask for writing help, or type `/human-touch` |
-| **Claude Code** | `/plugin marketplace add syed-imadulla/Human-Touch` | `/human-touch:human-touch` |
-| **Antigravity** | Copy `skills/human-touch` into `~/.gemini/config/skills/` | `/human-touch` |
+| **Claude Code** | One-line install (below) | `/human-touch` |
+| **Antigravity** | One-line install (below) | `/human-touch` |
 | **ChatGPT** | **Skills → Create → Upload from your computer** → `human-touch.zip` | `@human-touch` |
 | **Codex CLI** | Copy to `~/.agents/skills/` | `$human-touch` |
+
+☝️ **One command everywhere:** `/human-touch`. Paste your text after it (or attach a file). It works out whether to edit, review, check references or write a disclosure. No sub-commands to remember. (ChatGPT uses `@human-touch`.)
 
 📦 **Get the zip:** [Releases page](https://github.com/syed-imadulla/Human-Touch/releases/latest) or [direct download](https://syed-imadulla.github.io/Human-Touch/downloads/human-touch.zip).
 
@@ -86,31 +88,26 @@ Tells: 14 → 0 · Flags: confirm κ value and hospital count · Disclosure: add
 5. In any chat: `/human-touch Tighten this abstract: …` or just "make this paragraph clearer".
 
 ### 🟠 Claude Code
-**Option A: as a plugin (recommended, easy updates)**
+One line in your terminal (macOS / Linux / WSL):
 ```bash
-/plugin marketplace add syed-imadulla/Human-Touch
-/plugin install human-touch@human-touch-marketplace
+mkdir -p ~/.claude/skills && curl -sL https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -o /tmp/ht.zip && unzip -oq /tmp/ht.zip -d ~/.claude/skills
 ```
-Use it with `/human-touch:human-touch`, or just ask Claude to polish your writing. Update later with `/plugin marketplace update human-touch-marketplace`.
+Restart Claude Code, then type **`/human-touch`**. That's the only command.
 
-**Option B: as a personal skill (shorter command: `/human-touch`)**
-```bash
-git clone https://github.com/syed-imadulla/Human-Touch.git
-cd Human-Touch && ./install.sh claude
-```
-This copies the skill to `~/.claude/skills/human-touch`.
+<details><summary>Other ways</summary>
+
+- **From a clone:** `git clone https://github.com/syed-imadulla/Human-Touch.git && cd Human-Touch && ./install.sh claude`
+- **As a plugin:** `/plugin marketplace add syed-imadulla/Human-Touch` then `/plugin install human-touch@human-touch-marketplace`. Claude Code namespaces plugin skills, so depending on your version the command may appear as `/human-touch:human-touch`. Use the one-line install above if you want plain `/human-touch`.
+</details>
 
 ### 🔵 Antigravity
-**Global (all projects):**
+One line in your terminal:
 ```bash
-git clone https://github.com/syed-imadulla/Human-Touch.git
-cd Human-Touch && ./install.sh antigravity
+mkdir -p ~/.gemini/config/skills && curl -sL https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -o /tmp/ht.zip && unzip -oq /tmp/ht.zip -d ~/.gemini/config/skills
 ```
-This copies the skill to `~/.gemini/config/skills/human-touch` (and the older `~/.gemini/antigravity/skills` path), plus a `/human-touch` workflow.
+Open a new agent chat and type **`/human-touch`**.
 
-**Just one project:** copy `skills/human-touch` into `<your-project>/.agents/skills/human-touch`.
-
-Open a new agent chat and type `/human-touch`, or ask it to "make this section read naturally".
+For one project only, unzip into `<your-project>/.agents/skills/` instead.
 
 ### 🟢 ChatGPT
 1. Download **`human-touch.zip`** from the [latest release](https://github.com/syed-imadulla/Human-Touch/releases/latest).
@@ -204,7 +201,6 @@ Human-Touch/
 │   │   └── sources.md           ← verified research bibliography
 │   └── scripts/scan.py          ← exact tell scanner
 ├── .claude-plugin/              ← Claude Code plugin + marketplace
-├── antigravity/workflows/       ← optional /human-touch workflow
 ├── docs/                        ← website (GitHub Pages) + downloads
 ├── tests/                       ← scanner tests + behaviour prompts
 ├── .github/workflows/           ← checks + automatic releases

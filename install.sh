@@ -27,9 +27,6 @@ install_antigravity () {
   echo "Antigravity (use /human-touch):"
   copy_skill "$HOME/.gemini/config/skills"          # Antigravity 2.0 app / IDE (global)
   copy_skill "$HOME/.gemini/antigravity/skills"     # older Antigravity builds
-  mkdir -p "$HOME/.gemini/antigravity/global_workflows"
-  cp "$HERE/antigravity/workflows/human-touch.md" "$HOME/.gemini/antigravity/global_workflows/human-touch.md"
-  echo "  ✓ global workflow /human-touch"
 }
 
 install_codex () {
