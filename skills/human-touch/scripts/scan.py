@@ -17,6 +17,8 @@ import sys
 import zipfile
 from pathlib import Path
 
+MAX_BYTES = 50_000_000  # refuse files (or document.xml) larger than 50 MB
+
 # ---------------------------------------------------------------- word lists
 TELL_WORDS = {
     "delve": "examine / study", "delves": "examines", "delved": "examined", "delving": "examining",
@@ -78,13 +80,18 @@ def read_text(path: str) -> str:
     p = Path(path)
     if p.suffix.lower() == ".docx":
         with zipfile.ZipFile(p) as z:
-            xml = z.read("word/document.xml").decode("utf8")
+            info = z.getinfo("word/document.xml")
+            if info.file_size > MAX_BYTES:
+                sys.exit(f"document.xml is {info.file_size // 1_000_000} MB uncompressed; limit is {MAX_BYTES // 1_000_000} MB")
+            xml = z.read(info).decode("utf8", errors="replace")
         xml = re.sub(r"</w:p>", "\n", xml)
         xml = re.sub(r"<w:tab/>", "\t", xml)
         text = re.sub(r"<[^>]+>", "", xml)
         for a, b in (("&amp;", "&"), ("&lt;", "<"), ("&gt;", ">"), ("&quot;", '"'), ("&apos;", "'")):
             text = text.replace(a, b)
         return text
+    if p.stat().st_size > MAX_BYTES:
+        sys.exit(f"{p.name} is larger than {MAX_BYTES // 1_000_000} MB")
     return p.read_text(encoding="utf8", errors="replace")
 
 

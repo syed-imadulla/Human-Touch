@@ -402,7 +402,7 @@
       var k = document.createElement("span"); k.className = "k"; k.textContent = s.t;
       var d = document.createElement("span");
       d.textContent = "“" + s.m.trim().slice(0, 60) + "”  ";
-      var f = document.createElement("span"); f.className = "fix"; f.textContent = "→ " + s.fix;
+      var f = document.createElement("span"); f.className = "hfix"; f.textContent = "→ " + s.fix;
       d.appendChild(f); li.appendChild(k); li.appendChild(d); ul.appendChild(li);
     });
   }
