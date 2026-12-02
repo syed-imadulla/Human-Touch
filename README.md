@@ -1,16 +1,27 @@
 <div align="center">
 
+<img src="docs/assets/logo.svg" alt="Human Touch logo" width="104">
+
 # Human Touch
 
-**Clear, specific writing in your own voice.**
+### Cut the filler. Keep the facts. Sound like you.
 
-An Agent Skill for Claude, Antigravity and ChatGPT that edits research papers, emails, posts and docs: it removes padding and AI tells, calibrates claims to evidence, and never invents a fact.
+An Agent Skill that turns flat, padded, AI-sounding drafts into **clear, specific writing in your own voice**.<br>
+Research papers, theses, emails, posts and docs. One `SKILL.md`, every assistant.
 
-[![Release](https://img.shields.io/github/v/release/syed-imadulla/Human-Touch?color=1f3a5f)](https://github.com/syed-imadulla/Human-Touch/releases/latest)
+[![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-1f3a5f)](skills/human-touch/SKILL.md)
+[![Claude](https://img.shields.io/badge/Claude-app%20%2B%20Code-D97757?logo=anthropic&logoColor=white)](#claude-code)
+[![Antigravity](https://img.shields.io/badge/Antigravity-skill-4285F4?logo=google&logoColor=white)](#antigravity)
+[![ChatGPT](https://img.shields.io/badge/ChatGPT-skill-10A37F?logo=openai&logoColor=white)](#chatgpt)
+<br>
+[![Release](https://img.shields.io/github/v/release/syed-imadulla/Human-Touch?color=1f3a5f&label=release)](https://github.com/syed-imadulla/Human-Touch/releases/latest)
 [![Checks](https://github.com/syed-imadulla/Human-Touch/actions/workflows/check.yml/badge.svg)](https://github.com/syed-imadulla/Human-Touch/actions/workflows/check.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2f6b45)](LICENSE)
+[![Command](https://img.shields.io/badge/command-%2Fhuman--touch-ffe27a?labelColor=1b2533)](#usage)
 
-[Website](https://syed-imadulla.github.io/Human-Touch/) · [Download](https://github.com/syed-imadulla/Human-Touch/releases/latest) · [Changelog](CHANGELOG.md)
+### [See it in action → syed-imadulla.github.io/Human-Touch](https://syed-imadulla.github.io/Human-Touch/)
+
+[Download](https://github.com/syed-imadulla/Human-Touch/releases/latest) · [Install](#install) · [Live scanner](https://syed-imadulla.github.io/Human-Touch/#scan) · [Changelog](CHANGELOG.md)
 
 </div>
 
@@ -22,12 +33,25 @@ An Agent Skill for Claude, Antigravity and ChatGPT that edits research papers, e
 
 One command. Paste your text after it, or attach a file. Human Touch works out whether to edit, review, check references or write a disclosure.
 
+## What you get
+
+| You get | Instead of |
+|---|---|
+| Writing that says **what you found, with numbers** | "This study underscores the pivotal role of…" |
+| **Zero em dashes**, no *delve*, no *tapestry*, no stock phrases | The usual chatbot fingerprints |
+| Claims **calibrated to your evidence** | Everything hedged, or everything "clearly proves" |
+| **Your stance** and limitations, stated plainly | Smooth, neutral, nobody's-voice prose |
+| Technical terms **kept exactly** | "Friendlier" synonyms that change the meaning |
+| An **exact scan**, before and after: `Tells: 14 → 0` | Guessing whether you caught everything |
+| A **ready-to-paste AI-use disclosure** | Not knowing what your journal requires |
+
 ## Contents
 
+- [What you get](#what-you-get)
 - [Before and after](#before-and-after)
 - [Install](#install)
 - [Usage](#usage)
-- [What it does](#what-it-does)
+- [How it works](#how-it-works)
 - [What it checks](#what-it-checks)
 - [The scanner](#the-scanner)
 - [Repository layout](#repository-layout)
@@ -142,9 +166,39 @@ Every full edit returns:
 3. **Flags**: unsupported claims, citations to check, placeholders, possible meaning shifts
 4. **Disclosure** (academic work only): a ready-to-paste statement and where to put it
 
-## What it does
+## How it works
 
-The skill runs ten passes in order:
+```mermaid
+flowchart LR
+    IN(["Your draft"]) --> R
+
+    subgraph R["Read it"]
+        direction TB
+        A["Scan<br/>count every tell"] --> B["Genre<br/>paper · email · post"] --> C["Point<br/>claims vs evidence"]
+    end
+
+    subgraph S["Shape it"]
+        direction TB
+        D["Structure<br/>IMRaD, ask first"] --> E["Calibrate<br/>state · suggest · speculate"] --> F["Specify<br/>numbers, not hype"]
+    end
+
+    subgraph P["Polish it"]
+        direction TB
+        G["Cut<br/>dashes, delve, filler"] --> H["Rhythm<br/>read it aloud"] --> I["Re-scan<br/>Tells: 14 → 0"] --> J["Integrity<br/>flags + disclosure"]
+    end
+
+    R --> S --> P --> OUT(["Revised text<br/>+ changes + flags<br/>+ disclosure"])
+
+    classDef io fill:#ffe27a,stroke:#1b2533,color:#1b2533,stroke-width:2px
+    classDef pass fill:#fffdf7,stroke:#1f3a5f,color:#1b2533
+    class IN,OUT io
+    class A,B,C,D,E,F,G,H,I,J pass
+    style R fill:#f7f3ea,stroke:#1f3a5f
+    style S fill:#f7f3ea,stroke:#1f3a5f
+    style P fill:#f7f3ea,stroke:#1f3a5f
+```
+
+Every edit runs the same ten passes in order:
 
 | Pass | Purpose |
 |---|---|
