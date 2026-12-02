@@ -5,22 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Human Touch: Cut the filler. Keep the facts. Sound like you.</title>
-<meta name="description" content="Human Touch is an Agent Skill for Claude, Claude Code, Antigravity and ChatGPT that turns padded, AI-sounding drafts into clear, specific writing in your own voice, with an exact AI-tell scanner and disclosure help.">
-<meta property="og:title" content="Human Touch: Cut the filler. Keep the facts. Sound like you.">
+<title>Human Touch · Cut the filler. Keep the facts. Sound like you.</title>
+<meta name="description" content="Human Touch is an Agent Skill for Claude, Claude Code, Antigravity and ChatGPT that turns padded, AI-sounding drafts into clear, specific writing in your own voice, with an exact AI-tell scanner, citation checks and disclosure help.">
+<meta property="og:title" content="Human Touch · Cut the filler. Keep the facts. Sound like you.">
 <meta property="og:description" content="One SKILL.md for Claude, Antigravity and ChatGPT. Removes em dashes, 'delve', stock phrases and chatbot residue. Never invents facts.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f3a5f'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23f7f3ea' font-family='Georgia' font-style='italic' font-weight='700'%3Eh%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23182335' stroke='%23E15546' stroke-width='3'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='%23EAE4CC' font-family='Georgia' font-style='italic' font-weight='700'%3Eh%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/ht.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div class="progress" id="progress"></div>
 
-<header class="nav">
+<header class="nav" id="nav">
   <div class="wrap">
-    <a class="brand" href="#top"><span class="nib">✒</span> Human Touch</a>
+    <a class="brand" href="#top"><span class="seal">HT</span> Human Touch</a>
     <nav aria-label="Sections">
+      <a href="#why">Why</a>
+      <a href="#flow">The edit</a>
+      <a href="#court">The tells</a>
       <a href="#scan">Scanner</a>
-      <a href="#fixes">What it fixes</a>
       <a href="#install">Install</a>
       <a href="#faq">FAQ</a>
     </nav>
@@ -29,205 +33,317 @@
 </header>
 
 <main id="main">
-
 <!-- HERO -->
 <section class="hero" id="top">
-  <div class="wrap hero-grid">
+  <div class="wrap">
     <div>
-      <span class="eyebrow">Agent Skill · Claude · Antigravity · ChatGPT · v1.1.0</span>
-      <h1>Cut the filler.<br>Keep the facts.<br><span class="hl">Sound like you.</span></h1>
-      <p class="lead">Human Touch turns flat, padded, AI-sounding drafts into clear, specific writing in your own voice: research papers, theses, emails, posts and docs. One <code>SKILL.md</code>, every assistant.</p>
+      <span class="eyebrow">An Agent Skill for Claude, Antigravity &amp; ChatGPT · v1.1.0</span>
+      <h1>Cut the <em>filler</em>.<br>Keep the <em>facts</em>.<br>Sound like <em>you</em>.</h1>
+      <p class="lead">Human Touch turns flat, padded, AI-sounding drafts into clear, specific writing in your own voice: research papers, theses, emails, posts and docs. It scans every tell, calibrates every claim, and never invents a fact.</p>
+      <p class="sr-only">Cut the filler. Keep the facts. Sound like you.</p>
+      <div class="terminal" aria-label="Install commands">
+        <button class="copy" data-copy="/plugin marketplace add syed-imadulla/Human-Touch&#10;/plugin install human-touch@human-touch-marketplace">copy</button>
+        <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div><span class="p">›</span> /plugin marketplace add syed-imadulla/Human-Touch</div>
+        <div><span class="p">›</span> /plugin install human-touch@human-touch-marketplace</div>
+        <div><span class="p">›</span> <span id="typed" class="typed"></span></div>
+      </div>
       <div class="cta">
-        <a class="btn ink" href="downloads/human-touch.zip" download>⬇ Download human-touch.zip</a>
+        <a class="btn rust" href="downloads/human-touch.zip" download>⬇ Download human-touch.zip</a>
         <a class="btn ghost" href="#scan">Try the scanner</a>
       </div>
-      <p class="tiny">Free · MIT licence · Never invents facts, data or citations</p>
     </div>
-
-    <div class="paper" aria-label="Example edit">
-      <div class="paper-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="ptitle">draft.docx</span></div>
-      <p class="edit" id="heroEdit">
-        This study <s>delves into</s><ins>examines</ins> how soil microbes <s>play a pivotal role in</s><ins>affect</ins> yield <s>— highlighting the importance of robust inoculation</s><ins>: inoculated plots gave 12% more grain (p = 0.03)</ins>.
-      </p>
-      <div class="scanbar"><span>Tells</span><b class="before">5</b><span class="arrow">→</span><b class="after">0</b><span class="pill">CLEAN</span></div>
+    <div class="stage" id="heroStage" aria-hidden="true">
+      <div class="orbit"></div><div class="orbit two"></div>
+      <div class="ticket t1">— → ,</div>
+      <div class="ticket t2">✂️ Tells 14 → 0</div>
+      <div class="ticket t3">✒️ your voice</div>
+      <div class="tilt" id="heroTilt">
+        <div class="cube">
+          <div class="face f1"><span class="ico">🔎</span><b>scan</b><span>find every tell</span></div>
+          <div class="face f2"><span class="ico">⚖️</span><b>calibrate</b><span>claims vs evidence</span></div>
+          <div class="face f3"><span class="ico">🎯</span><b>specify</b><span>numbers, not hype</span></div>
+          <div class="face f4"><span class="ico">✂️</span><b>cut</b><span>dashes, delve, filler</span></div>
+          <div class="face f5"><b class="cream">HUMAN TOUCH</b></div>
+          <div class="face f6"></div>
+        </div>
+      </div>
+      <div class="shadow3d"></div>
     </div>
   </div>
 </section>
 
-<!-- STRIP -->
-<section class="strip">
-  <div class="wrap strip-grid">
-    <div><b>40+</b><span>tell words with plain swaps</span></div>
-    <div><b>0</b><span>em dashes in research papers</span></div>
-    <div><b>5</b><span>assistants, one skill</span></div>
-    <div><b>8</b><span>publishers' disclosure rules</span></div>
+<div class="ornament" aria-hidden="true">✦</div>
+
+<!-- WHY -->
+<section id="why">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Why it exists</span>
+      <h2>Readers spot <em>AI prose</em> in one line.</h2>
+      <p class="lead">Reviewers, examiners and editors have learned the fingerprints. Human Touch removes them and fixes what's underneath.</p>
+    </div>
+    <div class="grid4">
+      <article class="card reveal tiltable"><span class="n">01</span><h3>The em dash</h3><p>Dashes <span class="strike">everywhere</span>, joining every clause. Human Touch uses commas, colons and full stops instead: zero dashes in papers.</p></article>
+      <article class="card reveal tiltable"><span class="n">02</span><h3>The "delve"</h3><p><i>Delve, underscore, pivotal, tapestry, realm.</i> 40+ words that jumped in papers after 2023, each swapped for a plain one.</p></article>
+      <article class="card reveal tiltable"><span class="n">03</span><h3>The empty claim</h3><p>"Plays a crucial role." Which role? How big? Human Touch puts in your number, or leaves a <code>[placeholder]</code>. Never a made-up fact.</p></article>
+      <article class="card reveal tiltable"><span class="n">04</span><h3>The missing you</h3><p>AI-polished prose under-commits: fewer hedges, fewer opinions, no stance. Human Touch states what <i>you</i> conclude, and why.</p></article>
+    </div>
+    <div class="verdict-note reveal">
+      <span class="big">🛡️</span>
+      <p class="m0">Human Touch <b>never invents facts, citations, data or personal stories</b>, keeps technical terms like <i>significant</i> and <i>robust</i> exactly, and writes your AI-use disclosure for you.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FLOW -->
+<section id="flow" class="band">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">The edit · 10 passes, 3 acts</span>
+      <h2>Press play, or click any <em>pass</em>.</h2>
+      <p class="lead">Every edit runs the same passes in order and returns the revised text, what changed, flags for you, and a disclosure for academic work.</p>
+    </div>
+    <div class="flow-dashboard">
+      <div class="flow-nav">
+        <div class="flow-ctl reveal">
+          <button class="btn" id="playFlow" aria-pressed="false">▶ Play the edit</button>
+          <button class="btn ghost small" id="prevPhase" aria-label="Previous pass">←</button>
+          <button class="btn ghost small" id="nextPhase" aria-label="Next pass">→</button>
+          <span class="hint">Tip: use ← → keys</span>
+        </div>
+        <div class="acts reveal" id="acts"></div>
+        <div class="rail" aria-hidden="true"><i id="rail"></i></div>
+      </div>
+      <div class="flow-detail">
+        <div class="panel reveal">
+          <div class="panel-in" id="panel" aria-live="polite"></div>
+          <button type="button" class="panel-back-btn" id="panelBackLink" aria-label="Back to passes">↑ Back to passes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TELL RING -->
+<section id="court" class="dark">
+  <div class="wrap court">
+    <div class="court-visual">
+      <div class="ring-wrap">
+        <div class="ring-stage" id="ringStage" tabindex="0" role="group" aria-label="Twelve AI tells. Drag or use arrow keys to spin, tap a card to flip it and see the fix.">
+          <div class="ring" id="ring"></div>
+        </div>
+        <div class="verdict" id="verdict" role="status"></div>
+        <p class="ring-hint" id="ringHint">drag to spin · hold to fan out · tap a card to see the fix</p>
+      </div>
+      <div class="ratings-wrap">
+        <div class="ratings-head"><span>After the edit</span><span class="ratings-scale">scale 1–10</span></div>
+        <div class="ratings" id="ratings" aria-label="Demo quality scores"></div>
+      </div>
+    </div>
+    <div class="court-info">
+      <span class="eyebrow">The Tell Ring · 12 of the 40+ checks</span>
+      <h2 class="court-h">Twelve tells. <em class="mustard">One clean draft.</em></h2>
+      <p class="lead">Each card is a fingerprint readers notice. Flip it to see what Human Touch does about it: cut it, rewrite it, or keep it because it's a real technical term.</p>
+      <ol class="steps" id="trialSteps">
+        <li><span><b>Scan.</b> Every em dash, tell word, stock phrase and chatbot leftover is counted, with line numbers.</span></li>
+        <li><span><b>Calibrate.</b> Each claim is matched to its evidence: state, suggest or speculate.</span></li>
+        <li><span><b>Specify.</b> Vague importance becomes your number, mechanism or citation, or a <code>[placeholder]</code>.</span></li>
+        <li><span><b>Cut &amp; rewrite.</b> Each tell is cut, rewritten, or kept if it's technical.</span></li>
+        <li><span><b>Re-scan.</b> The draft is scanned again and you get <code>Tells: 14 → 0</code>, flags and a disclosure.</span></li>
+      </ol>
+      <div class="score">
+        <button class="btn rust" id="runTrial">✂️ Run a demo edit</button>
+        <span class="tally" id="tally" aria-live="polite"><span class="g">0 CUT</span> · <span class="ie">0 REWRITTEN</span> · <span class="ng">0 KEPT</span></span>
+      </div>
+      <p class="demo-note">Demo on a sample AI-style paragraph. The real edit runs inside your assistant. The scan counts style tells; it doesn't predict any AI-detector score.</p>
+    </div>
   </div>
 </section>
 
 <!-- SCANNER -->
 <section id="scan">
   <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">Live scanner</span>
-      <h2>Paste a paragraph. See every <span class="hl">tell</span>.</h2>
-      <p class="lead">The same checks the skill runs, in your browser. Nothing is uploaded: this page makes no network calls.</p>
+    <div class="sec-head reveal">
+      <span class="eyebrow">Live scanner · runs in your browser</span>
+      <h2>Paste a paragraph. See every <em>tell</em>.</h2>
+      <p class="lead">The same checks as <code>scripts/scan.py</code>. Nothing is uploaded: this page blocks every network request.</p>
     </div>
-    <div class="scanner">
+    <div class="scanner reveal">
       <div class="scan-in">
         <label for="scanText" class="sr-only">Text to scan</label>
         <textarea id="scanText" spellcheck="false" placeholder="Paste your text here…"></textarea>
         <div class="scan-actions">
-          <button class="btn ink" id="scanBtn" type="button">Scan</button>
+          <button class="btn rust" id="scanBtn" type="button">Scan</button>
           <button class="btn ghost" id="sampleBtn" type="button">Load AI-style sample</button>
           <button class="btn ghost" id="clearBtn" type="button">Clear</button>
         </div>
       </div>
       <div class="scan-out" aria-live="polite">
-        <div class="score" id="scanScore"><span class="big">–</span><span class="lbl">tells found</span><span class="pill" id="scanRating">waiting</span></div>
-        <div class="chips" id="scanChips"></div>
+        <div class="sscore"><span class="big" id="scanCount">–</span><span class="lbl">tells found</span><span class="spill" id="scanRating">waiting</span></div>
+        <div class="schips" id="scanChips"></div>
         <div class="marked" id="scanMarked"><p class="muted">Highlighted text appears here.</p></div>
         <ul class="hits" id="scanHits"></ul>
-        <p class="tiny">Counts style tells only. It does not predict any AI-detector score.</p>
+        <p class="snote">Counts style tells only. It does not predict any AI-detector score.</p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- FIXES -->
-<section id="fixes" class="band">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">What it fixes</span>
-      <h2>Not just a word list. A <em>real</em> edit.</h2>
-    </div>
-    <div class="grid3">
-      <article class="card"><span class="ico">✂️</span><h3>The fingerprints</h3><p>Em dashes, <i>delve</i>, <i>tapestry</i>, "plays a pivotal role", "…, highlighting the importance of", triads, "Certainly!" and pasted <code>**markdown**</code>.</p></article>
-      <article class="card"><span class="ico">⚖️</span><h3>Claims vs evidence</h3><p>States results plainly, hedges inferences once, flags speculation. No more "may potentially suggest" or "clearly proves".</p></article>
-      <article class="card"><span class="ico">🎯</span><h3>Specifics, not hype</h3><p>"Crucial role" becomes the number, mechanism or citation. Anything missing comes back as a <code>[placeholder]</code>, never an invented fact.</p></article>
-      <article class="card"><span class="ico">🧭</span><h3>Your stance</h3><p>Says what <i>you</i> conclude and states limitations plainly. AI-polished prose under-commits; research shows it.</p></article>
-      <article class="card"><span class="ico">🔬</span><h3>Technical terms safe</h3><p><i>Significant</i>, <i>robust</i>, <i>leverage</i>, <i>power</i>, <i>bias</i>: kept exactly when used in their technical sense.</p></article>
-      <article class="card"><span class="ico">📋</span><h3>Disclosure, done</h3><p>A ready-to-paste AI-use statement for Elsevier, Springer, IEEE, T&amp;F, Science or your university, plus where to put it.</p></article>
-    </div>
-
-    <div class="genres">
-      <span>Research papers</span><span>Theses</span><span>Abstracts</span><span>Assignments</span><span>Emails</span><span>LinkedIn</span><span>Technical docs</span><span>YouTube scripts</span><span>Translated drafts</span>
-    </div>
-  </div>
-</section>
-
-<!-- BEFORE AFTER -->
-<section id="example">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">Before / after</span>
-      <h2>Same facts. Half the words. <span class="hl">Zero tells.</span></h2>
-    </div>
-    <div class="ba">
-      <div class="ba-tabs" role="tablist">
-        <button role="tab" aria-selected="true" data-ba="before" class="on">Before</button>
-        <button role="tab" aria-selected="false" data-ba="after">After</button>
+<!-- BEFORE / AFTER -->
+<section id="output" class="band">
+  <div class="wrap two">
+    <div class="reveal">
+      <div class="sec-head tight">
+        <span class="eyebrow">What you get back</span>
+        <h2>Same facts. <em>Zero tells.</em></h2>
+        <p class="lead">Every edit returns four things, so you always know what changed and what to check.</p>
       </div>
-      <div class="ba-panel" id="baBefore">
-        <p>In today's fast-paced world, artificial intelligence plays a pivotal role in healthcare — transforming diagnosis, treatment, and research. This study delves into the intricate interplay between data and outcomes, highlighting the importance of robust models. Moreover, it is important to note that experts agree this may potentially revolutionize medicine.</p>
-        <div class="meta"><span class="pill red">HEAVY</span> 14 tells · 49 words</div>
-      </div>
-      <div class="ba-panel" id="baAfter" hidden>
-        <p>We tested whether a deep-learning model could flag diabetic retinopathy in 4,200 fundus images from two district hospitals. It matched specialist grading in 91% of cases (κ = 0.82). Most misses were early-stage lesions in low-quality images, so the model should support, not replace, specialist review.</p>
-        <div class="meta"><span class="pill green">CLEAN</span> 0 tells · 46 words · flags: confirm κ and hospital count · disclosure added</div>
-      </div>
+      <ul class="list-check">
+        <li><b>Revised text</b>, ready to paste.</li>
+        <li><b>What changed</b>, with the scan count: <code>Tells: 14 → 0</code>.</li>
+        <li><b>Flags</b>: unsupported claims, missing citations, <code>[placeholders]</code>, any place meaning might have shifted.</li>
+        <li><b>Disclosure</b> (academic work): a ready-to-paste statement for Elsevier, Springer, IEEE, T&amp;F, Science or your university, and where it goes.</li>
+      </ul>
+    </div>
+    <div class="ba reveal">
+      <div class="ba-row before"><span class="ba-tag">BEFORE · 14 tells</span><p>In today's fast-paced world, artificial intelligence plays a pivotal role in healthcare — transforming diagnosis, treatment, and research. This study delves into the intricate interplay between data and outcomes, highlighting the importance of robust models.</p></div>
+      <div class="ba-row after"><span class="ba-tag">AFTER · 0 tells</span><p>We tested whether a deep-learning model could flag diabetic retinopathy in 4,200 fundus images from two district hospitals. It matched specialist grading in 91% of cases (κ = 0.82). Most misses were early-stage lesions in low-quality images, so the model should support, not replace, specialist review.</p></div>
+      <div class="tree" id="tree" aria-label="The skill folder"></div>
     </div>
   </div>
 </section>
 
 <!-- INSTALL -->
-<section id="install" class="band">
+<section id="install">
   <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">Install</span>
-      <h2>Pick your assistant.</h2>
-      <p class="lead">Every app reads the same skill. Download once, use everywhere.</p>
+    <div class="sec-head reveal">
+      <span class="eyebrow">Install · pick your way</span>
+      <h2>Use it in <em>your</em> AI.</h2>
     </div>
+    <div class="reveal">
+      <div class="tabs" role="tablist" aria-label="Install options">
+        <button class="tab" role="tab" id="tab-ai" aria-controls="p-ai" aria-selected="true">Claude app</button>
+        <button class="tab" role="tab" id="tab-cc" aria-controls="p-cc" aria-selected="false" tabindex="-1">Claude Code</button>
+        <button class="tab" role="tab" id="tab-gpt" aria-controls="p-gpt" aria-selected="false" tabindex="-1">ChatGPT</button>
+        <button class="tab" role="tab" id="tab-ag" aria-controls="p-ag" aria-selected="false" tabindex="-1">Antigravity</button>
+        <button class="tab" role="tab" id="tab-any" aria-controls="p-any" aria-selected="false" tabindex="-1">Any chat AI</button>
+      </div>
 
-    <div class="tabs" role="tablist" aria-label="Platforms">
-      <button role="tab" class="on" aria-selected="true" data-tab="claude">Claude app</button>
-      <button role="tab" aria-selected="false" data-tab="code">Claude Code</button>
-      <button role="tab" aria-selected="false" data-tab="ag">Antigravity</button>
-      <button role="tab" aria-selected="false" data-tab="gpt">ChatGPT</button>
-      <button role="tab" aria-selected="false" data-tab="codex">Codex</button>
-    </div>
+      <div class="tabpanel" role="tabpanel" id="p-ai" aria-labelledby="tab-ai">
+        <p class="mt0"><b>Claude app</b> (web, desktop or mobile). One upload, then it works in every chat.</p>
+        <p><a class="btn rust" href="downloads/human-touch.zip" download>⬇ Download human-touch.zip</a></p>
+        <div class="how">
+          <div class="s"><b>STEP 1</b><p>Download the zip. Don't unzip it.</p></div>
+          <div class="s"><b>STEP 2</b><p>Go to <b>Settings → Capabilities</b>, turn on <b>Code execution</b>, then under <b>Skills</b> upload the zip and switch it on.</p></div>
+          <div class="s"><b>STEP 3</b><p>In any chat, type <code>/human-touch</code> and paste your text, or just ask "make this clearer".</p></div>
+        </div>
+      </div>
 
-    <div class="tabpanel" id="tab-claude">
-      <ol class="steps">
-        <li><b>Download</b> <a href="downloads/human-touch.zip" download>human-touch.zip</a>. Don't unzip it.</li>
-        <li>Open <b>Settings → Capabilities</b> and make sure <b>Code execution and file creation</b> is on.</li>
-        <li>Under <b>Skills</b>, click <b>Upload skill</b> and choose the zip.</li>
-        <li>Toggle <b>human-touch</b> on.</li>
-        <li>In any chat:</li>
-      </ol>
-      <div class="term"><button class="copy" data-copy="/human-touch Tighten this abstract: ">copy</button><span class="p">›</span> /human-touch Tighten this abstract: …</div>
-    </div>
+      <div class="tabpanel" role="tabpanel" id="p-cc" aria-labelledby="tab-cc" hidden>
+        <p class="mt0"><b>Claude Code.</b> Install as a plugin straight from GitHub, with easy updates.</p>
+<pre class="code"><button class="copy" data-copy="/plugin marketplace add syed-imadulla/Human-Touch&#10;/plugin install human-touch@human-touch-marketplace">copy</button><span class="c"># inside Claude Code</span>
+<span class="p">›</span> /plugin marketplace add syed-imadulla/Human-Touch
+<span class="p">›</span> /plugin install human-touch@human-touch-marketplace
+<span class="p">›</span> /human-touch:human-touch Tighten this abstract: …</pre>
+        <div class="how">
+          <div class="s"><b>PLUGIN</b><p>Paste the two commands. Restart Claude Code if the command doesn't appear.</p></div>
+          <div class="s"><b>SHORTER COMMAND</b><p>Clone the repo and run <code>./install.sh claude</code> to get plain <code>/human-touch</code>.</p></div>
+          <div class="s"><b>UPDATE</b><p><code>/plugin marketplace update human-touch-marketplace</code></p></div>
+        </div>
+      </div>
 
-    <div class="tabpanel" id="tab-code" hidden>
-      <p><b>As a plugin</b> (easy updates):</p>
-      <div class="term"><button class="copy" data-copy="/plugin marketplace add syed-imadulla/Human-Touch&#10;/plugin install human-touch@human-touch-marketplace">copy</button><div><span class="p">›</span> /plugin marketplace add syed-imadulla/Human-Touch</div><div><span class="p">›</span> /plugin install human-touch@human-touch-marketplace</div></div>
-      <p>Then use <code>/human-touch:human-touch</code>, or just ask Claude to polish your writing.</p>
-      <p><b>As a personal skill</b> (shorter <code>/human-touch</code>):</p>
-      <div class="term"><button class="copy" data-copy="git clone https://github.com/syed-imadulla/Human-Touch.git&#10;cd Human-Touch && ./install.sh claude">copy</button><div><span class="p">$</span> git clone https://github.com/syed-imadulla/Human-Touch.git</div><div><span class="p">$</span> cd Human-Touch &amp;&amp; ./install.sh claude</div></div>
-    </div>
+      <div class="tabpanel" role="tabpanel" id="p-gpt" aria-labelledby="tab-gpt" hidden>
+        <p class="mt0"><b>ChatGPT</b> (and Codex). The same zip works as a ChatGPT skill.</p>
+        <p><a class="btn rust" href="downloads/human-touch.zip" download>⬇ Download human-touch.zip</a></p>
+        <div class="how">
+          <div class="s"><b>STEP 1</b><p>Download the zip. Don't unzip it.</p></div>
+          <div class="s"><b>STEP 2</b><p>Open the sidebar → <b>Skills</b> (under <b>Plugins</b> in some versions) → <b>Create</b> → <b>Upload from your computer</b>.</p></div>
+          <div class="s"><b>STEP 3</b><p>In any chat, type <code>@human-touch</code> and pick it, or just ask for writing help.</p></div>
+        </div>
+        <p class="demo-note on-light">No Skills menu on your plan? Make a Custom GPT: paste <code>SKILL.md</code> into Instructions and upload the <code>references/</code> files as Knowledge. Or use the "Any chat AI" tab.</p>
+      </div>
 
-    <div class="tabpanel" id="tab-ag" hidden>
-      <p><b>Global</b> (all projects):</p>
-      <div class="term"><button class="copy" data-copy="git clone https://github.com/syed-imadulla/Human-Touch.git&#10;cd Human-Touch && ./install.sh antigravity">copy</button><div><span class="p">$</span> git clone https://github.com/syed-imadulla/Human-Touch.git</div><div><span class="p">$</span> cd Human-Touch &amp;&amp; ./install.sh antigravity</div></div>
-      <p>This copies the skill to <code>~/.gemini/config/skills/human-touch</code>. <b>One project only:</b> copy <code>skills/human-touch</code> into <code>&lt;project&gt;/.agents/skills/</code>.</p>
-      <p>Open a new agent chat and type <code>/human-touch</code>.</p>
-    </div>
+      <div class="tabpanel" role="tabpanel" id="p-ag" aria-labelledby="tab-ag" hidden>
+        <p class="mt0"><b>Google Antigravity</b> (IDE, app or CLI). Antigravity can also run the bundled scanner.</p>
+<pre class="code"><button class="copy" data-copy="git clone https://github.com/syed-imadulla/Human-Touch.git&#10;cd Human-Touch && ./install.sh antigravity">copy</button><span class="c"># install for every project</span>
+<span class="p">›</span> git clone https://github.com/syed-imadulla/Human-Touch.git
+<span class="p">›</span> cd Human-Touch &amp;&amp; ./install.sh antigravity</pre>
+        <div class="how">
+          <div class="s"><b>EVERY PROJECT</b><p>The installer copies the skill to <code>~/.gemini/config/skills/human-touch</code>.</p></div>
+          <div class="s"><b>ONE PROJECT</b><p>Or unzip it into <code>&lt;project&gt;/.agents/skills/</code>.</p></div>
+          <div class="s"><b>THEN</b><p>Open a new agent chat and type <code>/human-touch</code>.</p></div>
+        </div>
+      </div>
 
-    <div class="tabpanel" id="tab-gpt" hidden>
-      <ol class="steps">
-        <li><b>Download</b> <a href="downloads/human-touch.zip" download>human-touch.zip</a>.</li>
-        <li>In ChatGPT open the sidebar → <b>Skills</b> (under <b>Plugins</b> in some versions) → <b>Create</b> → <b>Upload from your computer</b>.</li>
-        <li>Choose the zip and install it.</li>
-        <li>In any chat type <code>@human-touch</code>, or just ask for writing help.</li>
-      </ol>
-      <div class="note"><b>No Skills menu?</b> Your plan may not have it yet. Create a <b>Custom GPT</b>, paste <code>SKILL.md</code> into Instructions and upload the <code>references/</code> files as Knowledge.</div>
-    </div>
+      <div class="tabpanel" role="tabpanel" id="p-any" aria-labelledby="tab-any" hidden>
+        <p class="mt0"><b>No install.</b> Paste this as the first message of a new chat in any AI, then paste your text.</p>
+<pre class="code" id="promptBox"><button class="copy" data-copy-from="promptText">copy</button><span id="promptText"></span></pre>
+      </div>
 
-    <div class="tabpanel" id="tab-codex" hidden>
-      <div class="term"><button class="copy" data-copy="git clone https://github.com/syed-imadulla/Human-Touch.git&#10;cd Human-Touch && ./install.sh codex">copy</button><div><span class="p">$</span> git clone https://github.com/syed-imadulla/Human-Touch.git</div><div><span class="p">$</span> cd Human-Touch &amp;&amp; ./install.sh codex</div></div>
-      <p>Use <code>$human-touch</code> or <code>/skills</code>.</p>
+      <div class="safe">
+        <span class="i">🛡️</span>
+        <p><b>Safe by design.</b> The skill is plain Markdown instructions plus one small, readable Python scanner. No hooks, no background processes, no servers, no telemetry. This website loads nothing from outside this repo.</p>
+      </div>
     </div>
+  </div>
+</section>
 
-    <div class="dl">
-      <a class="btn ink" href="downloads/human-touch.zip" download>⬇ human-touch.zip</a>
-      <a class="btn ghost" href="https://github.com/syed-imadulla/Human-Touch/releases/latest" rel="noopener noreferrer">All releases ↗</a>
+<!-- RULES -->
+<section id="rules" class="band">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">12 rules every edit follows</span>
+      <h2>Hover or tap to <em>flip</em>.</h2>
     </div>
+    <div class="rules" id="rulesGrid"></div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section id="timeline">
+  <div class="wrap two">
+    <div class="sec-head reveal">
+      <span class="eyebrow">A research paper</span>
+      <h2>From draft to <em>submit-ready</em> in one sitting.</h2>
+      <p class="lead">Edit section by section. Keep your data and citations open: the skill flags what it needs, and you fill it in.</p>
+      <p><a href="https://github.com/syed-imadulla/Human-Touch#readme" rel="noopener noreferrer">Read the full README →</a></p>
+    </div>
+    <div class="timeline" id="tl"></div>
   </div>
 </section>
 
 <!-- FAQ -->
-<section id="faq">
-  <div class="wrap narrow">
-    <div class="sec-head">
-      <span class="eyebrow">FAQ</span>
-      <h2>Straight answers.</h2>
+<section id="faq" class="band">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Questions</span>
+      <h2>Frequently <em>asked</em>.</h2>
     </div>
-    <details><summary>Will it make my text "0% AI" on Turnitin or GPTZero?</summary><p>No tool can promise that, and Human Touch doesn't try. Detectors mostly score how predictable the wording is, and they're unreliable both ways: in one study none of 14 tools reached 80% accuracy, and non-native English writers get flagged far more often. Human Touch removes the obvious tells and makes the writing better. Drafts, version history and an honest disclosure protect you more than any score.</p></details>
-    <details><summary>Do I need to disclose that I used it?</summary><p>Often, yes. Most publishers (COPE, Elsevier, IEEE, Taylor &amp; Francis, Science) and many Indian universities ask you to disclose AI help beyond basic grammar. The skill writes the statement and tells you where it goes.</p></details>
-    <details><summary>Will it invent references or numbers?</summary><p>Never. Missing facts come back as <code>[placeholders]</code> and unverifiable citations are flagged for you to check.</p></details>
-    <details><summary>Will it change my meaning?</summary><p>It's told not to, especially hedges (may vs will) and technical terms, and it flags anything uncertain. Always read the result.</p></details>
-    <details><summary>Does this page upload my text?</summary><p>No. The scanner runs in your browser. The page's security policy blocks all network requests.</p></details>
+    <div class="reveal">
+      <details><summary>Will it make my text "0% AI" on Turnitin or GPTZero?</summary><p>No tool can promise that, and Human Touch doesn't try. Detectors mostly score how predictable the wording is, and they're unreliable both ways: in one study none of 14 tools reached 80% accuracy, and non-native English writers get flagged far more often. Human Touch removes the obvious tells and makes the writing better. Drafts, version history and an honest disclosure protect you more than any score.</p></details>
+      <details><summary>Do I need to disclose that I used it?</summary><p>Often, yes. Most publishers (COPE, Elsevier, IEEE, Taylor &amp; Francis, Science) and many Indian universities ask you to disclose AI help beyond basic grammar. The skill writes the statement and tells you where it goes.</p></details>
+      <details><summary>Will it invent references or numbers?</summary><p>Never. Missing facts come back as <code>[placeholders]</code>, and unverifiable citations are flagged for you to check.</p></details>
+      <details><summary>Will it change my meaning?</summary><p>It's told not to, especially hedges (may vs will) and technical terms, and it flags anything it isn't sure about. Always read the result.</p></details>
+      <details><summary>I wrote it first in Hindi / Urdu / another language. Will it help?</summary><p>Yes. It fixes articles, prepositions, over-long sentences, literal idioms and Indian-English usages that confuse international reviewers, while keeping your technical terms.</p></details>
+      <details><summary>Does this page upload my text?</summary><p>No. The scanner runs in your browser and the page's security policy blocks all network requests.</p></details>
+      <details><summary>Is it free?</summary><p>Yes. Open source under the MIT License. You need your own Claude, ChatGPT or Antigravity access to run it.</p></details>
+    </div>
   </div>
 </section>
-
 </main>
 
 <footer>
-  <div class="wrap foot">
-    <span><span class="nib">✒</span> Human Touch · MIT © 2026 Syed Imadulla</span>
-    <span><a href="https://github.com/syed-imadulla/Human-Touch" rel="noopener noreferrer">GitHub</a> · <a href="https://github.com/syed-imadulla/Human-Touch/releases/latest" rel="noopener noreferrer">Releases</a> · <a href="https://github.com/syed-imadulla/Human-Touch/blob/main/CHANGELOG.md" rel="noopener noreferrer">Changelog</a></span>
+  <div class="wrap">
+    <div>
+      <h3>Human Touch</h3>
+      <p class="m0">Built by <a href="https://github.com/syed-imadulla" rel="noopener noreferrer">Syed Imadulla</a>.<br>© 2026 Syed Imadulla.<br>Open source under the <a href="https://github.com/syed-imadulla/Human-Touch/blob/main/LICENSE" rel="noopener noreferrer">MIT License</a>.</p>
+    </div>
+    <p class="m0"><a href="https://github.com/syed-imadulla/Human-Touch" rel="noopener noreferrer">GitHub</a> · <a href="https://github.com/syed-imadulla/Human-Touch/releases/latest" rel="noopener noreferrer">Releases</a> · <a href="https://github.com/syed-imadulla/Human-Touch/blob/main/CHANGELOG.md" rel="noopener noreferrer">Changelog</a></p>
   </div>
 </footer>
 
-<script src="assets/app.js"></script>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="assets/app.js" defer></script>
 </body>
 </html>
