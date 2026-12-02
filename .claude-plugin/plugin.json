@@ -1,0 +1,9 @@
+{
+  "name": "human-touch",
+  "version": "1.1.0",
+  "description": "Clear, specific, well-calibrated writing for research papers, emails, posts and docs, with AI-use disclosure built in.",
+  "author": { "name": "Syed Imadulla" },
+  "homepage": "https://github.com/syed-imadulla/Human-Touch",
+  "license": "MIT",
+  "keywords": ["writing", "editing", "academic", "research", "clarity"]
+}
