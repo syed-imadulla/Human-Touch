@@ -5,6 +5,9 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  var SVGNS = "http://www.w3.org/2000/svg";
+  function icon(id, cls) { var s = document.createElementNS(SVGNS, "svg"); s.setAttribute("class", cls || "ic"); s.setAttribute("aria-hidden", "true"); var u = document.createElementNS(SVGNS, "use"); u.setAttribute("href", "#i-" + id); s.appendChild(u); return s; }
+  function setBtn(b, id, text, cls) { b.textContent = ""; b.appendChild(icon(id, cls)); b.appendChild(document.createTextNode(" " + text)); }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
   /* ---------------- toast + copy ---------------- */
@@ -151,7 +154,7 @@
     sp.classList.add("got"); found++; updateScore(); note(sp);
     if (e && !reduce) { var b = el("span", "burst", "+1"); b.style.left = e.clientX + "px"; b.style.top = e.clientY - 20 + "px"; document.body.appendChild(b); setTimeout(function () { b.remove(); }, 900); }
     var msgs = ["Nice eye.", "Keep going.", "You're getting it.", "Sharp!", "Almost there."];
-    gameMsg.textContent = found === GAME.length ? "All " + GAME.length + " found. That's exactly what Human Touch removes. 🎉" : msgs[found % msgs.length] + " " + (GAME.length - found) + " left.";
+    gameMsg.textContent = found === GAME.length ? "All " + GAME.length + " found. That's exactly what Human Touch removes." : msgs[found % msgs.length] + " " + (GAME.length - found) + " left.";
   }
   $("#revealBtn").addEventListener("click", function () {
     $$(".g-tell", gameEl).forEach(function (sp, k) { if (!sp.classList.contains("got")) setTimeout(function () { sp.classList.add("shown", "got"); found++; updateScore(); }, reduce ? 0 : k * 120); });
@@ -162,16 +165,16 @@
 
   /* ---------------- ink trail ---------------- */
   var PASSES = [
-    ["🔎", "scan", "Count every tell first", "A baseline, so you can see exactly what improved.", ["Runs scripts/scan.py on .txt, .md or .docx", "Counts em dashes, tell words, stock phrases, chatbot leftovers", "Checks sentence rhythm and repeated openers"], "Tells: 14"],
-    ["🧭", "genre", "Know what it is", "A methods section and an email shouldn't sound alike.", ["Paper, thesis, abstract, email, post, docs or script", "Loads the matching guide", "Notes the journal, university or platform"], "genre + venue"],
-    ["📍", "point", "Find the actual point", "What do you claim, and on what evidence?", ["Maps each claim to its evidence", "Never adds evidence you didn't give", "Marks claims with no support yet"], "claim map"],
-    ["🏗️", "structure", "Every section does its job", "IMRaD moves for papers, the ask up front for emails.", ["Introduction: territory → gap → this paper", "Results report; Discussion interprets", "Openings start with the question, endings with the implication"], "clear structure"],
-    ["⚖️", "calibrate", "Match claims to evidence", "State results. Hedge inferences once. Flag speculation.", ["Hedging ladder: state · suggest · may also · possibly", "Removes 'may potentially' and 'clearly proves'", "Adds your stance where the text is vague"], "calibrated claims"],
-    ["🎯", "specify", "Numbers, not hype", "'Plays a crucial role' becomes the effect size.", ["Your number, mechanism or citation", "A [placeholder] when the detail is missing", "Never invents a fact or reference"], "[placeholders]"],
-    ["✂️", "cut", "Remove the fingerprints", "The full pattern list, every time.", ["Zero em dashes in papers", "40+ tell words swapped: delve, underscore, pivotal, realm…", "Keeps significant, robust, leverage when technical"], "clean wording"],
-    ["🎵", "rhythm", "Read it aloud", "Natural cadence without forced fragments.", ["Mixes short and long sentences", "Breaks repeated openers", "Re-checks may / will / must"], "final wording"],
-    ["🔁", "re-scan", "Prove it's clean", "Scan again and report before → after.", ["Runs the scanner on the revised text", "Fixes anything left", "Reports the count in the change list"], "Tells: 14 → 0"],
-    ["📋", "integrity", "Flags + disclosure", "Honest about what changed and what you must check.", ["Lists unverifiable claims and citations", "APA · IEEE · Vancouver · Harvard checks (flags only)", "AI-use disclosure for your journal or university"], "flags · disclosure"]
+    ["scan", "scan", "Count every tell first", "A baseline, so you can see exactly what improved.", ["Runs scripts/scan.py on .txt, .md or .docx", "Counts em dashes, tell words, stock phrases, chatbot leftovers", "Checks sentence rhythm and repeated openers"], "Tells: 14"],
+    ["genre", "genre", "Know what it is", "A methods section and an email shouldn't sound alike.", ["Paper, thesis, abstract, email, post, docs or script", "Loads the matching guide", "Notes the journal, university or platform"], "genre + venue"],
+    ["point", "point", "Find the actual point", "What do you claim, and on what evidence?", ["Maps each claim to its evidence", "Never adds evidence you didn't give", "Marks claims with no support yet"], "claim map"],
+    ["structure", "structure", "Every section does its job", "IMRaD moves for papers, the ask up front for emails.", ["Introduction: territory → gap → this paper", "Results report; Discussion interprets", "Openings start with the question, endings with the implication"], "clear structure"],
+    ["calibrate", "calibrate", "Match claims to evidence", "State results. Hedge inferences once. Flag speculation.", ["Hedging ladder: state · suggest · may also · possibly", "Removes 'may potentially' and 'clearly proves'", "Adds your stance where the text is vague"], "calibrated claims"],
+    ["specify", "specify", "Numbers, not hype", "'Plays a crucial role' becomes the effect size.", ["Your number, mechanism or citation", "A [placeholder] when the detail is missing", "Never invents a fact or reference"], "[placeholders]"],
+    ["cut", "cut", "Remove the fingerprints", "The full pattern list, every time.", ["Zero em dashes in papers", "40+ tell words swapped: delve, underscore, pivotal, realm…", "Keeps significant, robust, leverage when technical"], "clean wording"],
+    ["rhythm", "rhythm", "Read it aloud", "Natural cadence without forced fragments.", ["Mixes short and long sentences", "Breaks repeated openers", "Re-checks may / will / must"], "final wording"],
+    ["rescan", "re-scan", "Prove it's clean", "Scan again and report before → after.", ["Runs the scanner on the revised text", "Fixes anything left", "Reports the count in the change list"], "Tells: 14 → 0"],
+    ["integrity", "integrity", "Flags + disclosure", "Honest about what changed and what you must check.", ["Lists unverifiable claims and citations", "APA · IEEE · Vancouver · Harvard checks (flags only)", "AI-use disclosure for your journal or university"], "flags · disclosure"]
   ];
   var nodesEl = $("#nodes"), ink = $("#trailInk"), card = $("#passCard"), nodeEls = [], curPass = 0, playT = null;
   var LEN = ink.getTotalLength(); ink.style.strokeDasharray = LEN; ink.style.strokeDashoffset = LEN;
@@ -181,11 +184,12 @@
     PASSES.forEach(function (p, i) {
       var pt = base.getPointAtLength(LEN * i / (PASSES.length - 1));
       nodeEls[i].style.left = (pt.x / 1000 * w) + "px"; nodeEls[i].style.top = (pt.y / 220 * h) + "px";
+      nodeEls[i].classList.toggle("up", pt.y < 110);
     });
   }
   PASSES.forEach(function (p, i) {
     var b = el("button", "node"); b.type = "button"; b.setAttribute("aria-label", "Pass " + (i + 1) + ": " + p[1]);
-    b.appendChild(document.createTextNode(p[0])); b.appendChild(el("small", null, String(i + 1).padStart(2, "0") + " " + p[1]));
+    b.appendChild(icon(p[0], "ic node-ic")); b.appendChild(el("small", null, String(i + 1).padStart(2, "0") + " " + p[1]));
     b.addEventListener("click", function () { stopPlay(); showPass(i); });
     nodesEl.appendChild(b); nodeEls.push(b);
   });
@@ -197,7 +201,7 @@
     card.textContent = "";
     var inn = el("div", "pass-in"), main = el("div");
     main.appendChild(el("span", "ph", "Pass " + (curPass + 1) + " of " + PASSES.length + " · " + p[1]));
-    main.appendChild(el("h3", null, p[0] + " " + p[2]));
+    var h3 = el("h3"); var hi = el("span", "h3-ic"); hi.appendChild(icon(p[0])); h3.appendChild(hi); h3.appendChild(document.createTextNode(p[2])); main.appendChild(h3);
     main.appendChild(el("p", "tagline", p[3]));
     var ul = el("ul"); p[4].forEach(function (d) { ul.appendChild(el("li", null, d)); }); main.appendChild(ul);
     var aside = el("aside"), a1 = el("div"), a2 = el("div");
@@ -209,11 +213,11 @@
     if (!reduce) inn.classList.add("flip");
   }
   var playBtn = $("#playEdit");
-  function stopPlay() { clearInterval(playT); playT = null; playBtn.textContent = "▶ Play the edit"; }
+  function stopPlay() { clearInterval(playT); playT = null; setBtn(playBtn, "play", "Play the edit", "ic fill"); }
   playBtn.addEventListener("click", function () {
     if (playT) return stopPlay();
     if (curPass >= PASSES.length - 1) showPass(0);
-    playBtn.textContent = "❚❚ Pause";
+    setBtn(playBtn, "pause", "Pause");
     playT = setInterval(function () { if (curPass >= PASSES.length - 1) return stopPlay(); showPass(curPass + 1); }, 2200);
   });
   $("#prevPass").addEventListener("click", function () { stopPlay(); showPass(curPass - 1); });
@@ -228,7 +232,7 @@
 
   /* ---------------- page turn ---------------- */
   var leaf = $("#leaf");
-  function turn() { leaf.classList.remove("turning"); void leaf.offsetWidth; leaf.classList.add("turning"); leaf.classList.toggle("turned"); $("#flipPage").textContent = leaf.classList.contains("turned") ? "↺ Turn back" : "↻ Turn the page"; }
+  function turn() { leaf.classList.remove("turning"); void leaf.offsetWidth; leaf.classList.add("turning"); leaf.classList.toggle("turned"); $("#flipPage span").textContent = leaf.classList.contains("turned") ? "Turn back" : "Turn the page"; }
   leaf.addEventListener("click", turn); $("#flipPage").addEventListener("click", turn);
   if ("IntersectionObserver" in window && !reduce) {
     var once = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { setTimeout(function () { if (!leaf.classList.contains("turned")) turn(); }, 1400); once.disconnect(); } }, { threshold: .6 });
