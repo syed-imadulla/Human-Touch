@@ -1,94 +1,181 @@
 <div align="center">
 
-<img src="docs/assets/logo.svg" alt="Human Touch" width="80">
+<img src="docs/assets/logo.svg" alt="Human Touch" width="88">
 
 # Human Touch
 
-**Clear, specific writing in your own voice.**
+### Cut the filler. Keep the facts. Sound like you.
 
-[![Release](https://img.shields.io/github/v/release/syed-imadulla/Human-Touch?color=1f3a5f)](https://github.com/syed-imadulla/Human-Touch/releases/latest)
+An Agent Skill that turns flat, padded, AI-sounding drafts into **clear, specific writing in your own voice**.<br>
+Works in **Claude, Antigravity and ChatGPT** with one command: `/human-touch`.
+
+[![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-1f3a5f)](skills/human-touch/SKILL.md)
+[![Claude](https://img.shields.io/badge/Claude-app%20%2B%20Code-D97757?logo=anthropic&logoColor=white)](#-install)
+[![Antigravity](https://img.shields.io/badge/Antigravity-skill-4285F4?logo=google&logoColor=white)](#-install)
+[![ChatGPT](https://img.shields.io/badge/ChatGPT-skill-10A37F?logo=openai&logoColor=white)](#-install)
+<br>
+[![Release](https://img.shields.io/github/v/release/syed-imadulla/Human-Touch?color=1f3a5f&label=release)](https://github.com/syed-imadulla/Human-Touch/releases/latest)
 [![Checks](https://github.com/syed-imadulla/Human-Touch/actions/workflows/check.yml/badge.svg)](https://github.com/syed-imadulla/Human-Touch/actions/workflows/check.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-[Website](https://syed-imadulla.github.io/Human-Touch/) · [Download](https://github.com/syed-imadulla/Human-Touch/releases/latest) · [Changelog](CHANGELOG.md)
+### 🌐 [See it in action → syed-imadulla.github.io/Human-Touch](https://syed-imadulla.github.io/Human-Touch/)
 
 </div>
 
-Human Touch is an Agent Skill for Claude, Antigravity and ChatGPT. It edits research papers, theses, emails and posts so they read clearly and sound like you: it removes filler and common AI phrasing, matches each claim to its evidence, and never invents a fact.
+---
 
-## Example
+## 🎯 What you get
 
-**Before**
+| You get | Instead of |
+|---|---|
+| ✅ Writing that says **what you found, with numbers** | "This study underscores the pivotal role of…" |
+| ✅ **No em dashes**, no *delve*, no *tapestry*, no stock phrases | The usual chatbot fingerprints |
+| ✅ Claims **matched to your evidence** | Everything hedged, or everything "clearly proves" |
+| ✅ Technical terms **kept exactly** | "Friendlier" synonyms that change the meaning |
+| ✅ A **scan** before and after: `Tells: 14 → 0` | Guessing whether you caught everything |
+| ✅ A **ready-to-paste AI-use disclosure** | Not knowing what your journal requires |
 
-> In today's fast-paced world, artificial intelligence plays a pivotal role in healthcare — transforming diagnosis, treatment, and research. This study delves into the intricate interplay between data and outcomes.
+> 🛡️ Human Touch **never invents** facts, numbers or citations. Missing details come back as `[placeholders]` for you to fill in.
 
-**After**
+---
 
-> We tested whether a deep-learning model could flag diabetic retinopathy in 4,200 fundus images. It matched specialist grading in 91% of cases (κ = 0.82).
+## 👀 Before and after
 
-The numbers come from the author's own draft. When a detail is missing, Human Touch leaves a `[placeholder]` instead of making one up.
+<table>
+<tr>
+<th width="50%">Before · 14 tells</th>
+<th width="50%">After · 0 tells</th>
+</tr>
+<tr>
+<td valign="top">
 
-## Install
+In today's fast-paced world, artificial intelligence plays a pivotal role in healthcare — transforming diagnosis, treatment, and research. This study delves into the intricate interplay between data and outcomes, highlighting the importance of robust models.
 
-**Claude Code**
+</td>
+<td valign="top">
+
+We tested whether a deep-learning model could flag diabetic retinopathy in 4,200 fundus images from two district hospitals. It matched specialist grading in 91% of cases (κ = 0.82), so it should support, not replace, specialist review.
+
+</td>
+</tr>
+</table>
+
+The numbers come from the author's own draft. Human Touch rewrites; it never adds facts.
+
+---
+
+## ⚡ Install
+
+| Where | Install | Then type |
+|---|---|---|
+| **Claude Code** | One line below | `/human-touch` |
+| **Antigravity** | One line below | `/human-touch` |
+| **Claude app** | Upload [`human-touch.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip) in **Settings → Capabilities → Skills** | `/human-touch` |
+| **ChatGPT** | Upload the same zip in **Skills → Create** | `@human-touch` |
 
 ```bash
+# Claude Code
 mkdir -p ~/.claude/skills && curl -sL https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -o /tmp/ht.zip && unzip -oq /tmp/ht.zip -d ~/.claude/skills
-```
 
-**Antigravity**
-
-```bash
+# Antigravity
 mkdir -p ~/.gemini/config/skills && curl -sL https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -o /tmp/ht.zip && unzip -oq /tmp/ht.zip -d ~/.gemini/config/skills
 ```
 
-**Claude app**: download [`human-touch.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip), then go to **Settings → Capabilities → Skills** and upload it.
-
-**ChatGPT**: upload the same zip under **Skills → Create → Upload from your computer**.
-
 To update, run the install again.
 
-## Usage
+---
 
-```text
-/human-touch Tighten this abstract for an Elsevier journal: <paste your text>
+## 💬 Usage
+
+One command. Ask in plain words and it picks the right job:
+
+| You type | You get |
+|---|---|
+| `/human-touch` + your text | A full edit: revised text, what changed, flags |
+| `/human-touch Review my post, don't rewrite it` | Scores and suggestions only |
+| `/human-touch Check my references (IEEE)` | Citation problems flagged |
+| `/human-touch Clean up my draft translated from Hindi` | A full edit with translation fixes |
+| `/human-touch Write my AI-use disclosure for Springer` | A disclosure statement and where it goes |
+
+---
+
+## 🗺️ How it works
+
+```mermaid
+flowchart LR
+    A["📄 Your draft"] --> B["🔎 Scan"]
+    B --> C["⚖️ Calibrate"]
+    C --> D{"Fact<br/>missing?"}
+    D -->|yes| E["[placeholder]"]
+    D -->|no| F["✂️ Cut tells"]
+    E --> F
+    F --> G{"Tells<br/>left?"}
+    G -->|yes| F
+    G -->|no| H["✅ Revised text<br/>+ disclosure"]
 ```
 
-One command does everything. Ask in plain words and it picks the right job:
+| Step | What happens |
+|---|---|
+| **Scan** | Counts every AI tell in your draft |
+| **Calibrate** | Matches each claim's certainty to its evidence |
+| **Specify** | Swaps vague importance for your numbers, or leaves a placeholder |
+| **Cut** | Removes tells and filler, keeps technical terms |
+| **Re-scan** | Checks nothing is left: `Tells: 14 → 0` |
+| **Finish** | Lists anything to double-check and writes the disclosure |
 
-- paste text to **edit** it
-- say "review only" to get **scores and suggestions** without a rewrite
-- say "check my references" to **flag citation problems**
-- say "write my disclosure" to get an **AI-use statement** for your journal or university
+---
 
-In ChatGPT, use `@human-touch`.
+## 🔎 What it checks
 
-Each edit returns the revised text, a short list of what changed, anything you should double-check, and, for academic work, a disclosure statement.
+| Category | Examples |
+|---|---|
+| Punctuation | Em dashes, mixed quotes, chat symbols |
+| Words | *delve, underscore, pivotal, meticulous, realm, tapestry, leverage* and 30+ more |
+| Phrases | "in today's fast-paced world", "plays a pivotal role", "paving the way" |
+| Patterns | "not only… but also", lists of three, "…, highlighting the importance of" |
+| Chatbot leftovers | "Certainly!", "I hope this helps", `[insert citation]` |
+| Kept as-is | *significant, robust, power, bias* when used technically |
 
-## What it does
-
-- Removes common AI tells: em dashes, words like *delve* and *pivotal*, stock phrases, chatbot leftovers
-- Matches certainty to evidence: states results, hedges inferences, flags guesses
-- Keeps technical terms such as *significant* and *robust* exactly as they are
-- Checks citations in APA, IEEE, Vancouver, Harvard and Chicago styles
-- Never invents facts, numbers or references
-
-It also includes a scanner you can run on any `.txt`, `.md` or `.docx` file:
+Run the same checks yourself on any `.txt`, `.md` or `.docx`:
 
 ```bash
 python3 skills/human-touch/scripts/scan.py paper.docx
 ```
 
-The full list of patterns is in [`patterns.md`](skills/human-touch/references/patterns.md).
+Full list: [`patterns.md`](skills/human-touch/references/patterns.md) · Browser version: [live scanner](https://syed-imadulla.github.io/Human-Touch/#scan)
 
-## A note on AI detectors
+---
 
-Human Touch edits for human readers. It does not try to beat AI detectors, and no tool can promise a detector score. If your journal or university requires you to disclose AI use, Human Touch writes the statement for you.
+## ❓ FAQ
 
-## Security
+<details>
+<summary><b>Will it make my text "0% AI" on Turnitin or GPTZero?</b></summary>
+<br>
+No tool can promise that, and Human Touch doesn't try. Detectors are unreliable in both directions and often flag non-native English writers. Human Touch makes the writing genuinely better; your drafts and an honest disclosure protect you more than any score.
+</details>
 
-The skill is plain Markdown plus one Python script that uses no network and writes no files. See [SECURITY.md](SECURITY.md) to report a problem.
+<details>
+<summary><b>Do I need to disclose that I used it?</b></summary>
+<br>
+Often, yes. Most journals and many universities ask you to disclose AI help beyond basic grammar. Human Touch writes the statement and tells you where it goes.
+</details>
 
-## License
+<details>
+<summary><b>Will it change my meaning or invent references?</b></summary>
+<br>
+No. It keeps your claims and certainty, flags anything it isn't sure about, and never adds references. Always read the result.
+</details>
+
+---
+
+## 🔒 Security
+
+Plain Markdown instructions plus one Python script. No network, no telemetry, no hooks, and your text never leaves your AI assistant. To report a problem, see [SECURITY.md](SECURITY.md).
+
+## 📄 License
 
 [MIT](LICENSE) © 2026 [Syed Imadulla](https://github.com/syed-imadulla)
+
+<div align="center">
+<sub>Made for writers who want to sound like themselves.</sub>
+</div>
