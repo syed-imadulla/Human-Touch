@@ -26,16 +26,19 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           name: Human Touch ${{ github.ref_name }}
-          files: dist/human-touch.zip
+          files: |
+            dist/human-touch.zip
+            dist/human-touch-plugin.zip
           body: |
             ## ⬇️ Install
 
-            **Download `human-touch.zip` below**, then:
+            **Download `human-touch.zip`** (or `human-touch-plugin.zip` for ChatGPT **Plugins → Add → New Plugin**), then:
 
             | App | Steps |
             |---|---|
             | **Claude app** | Settings → Capabilities → Skills → Upload skill → `human-touch.zip` |
-            | **ChatGPT** | Sidebar → Skills → Create → Upload from your computer → `human-touch.zip` |
+            | **ChatGPT (Skills)** | Sidebar → Skills → Create → Upload from your computer → `human-touch.zip` |
+            | **ChatGPT (Plugins)** | Plugins → Add → New Plugin → `human-touch-plugin.zip` |
             | **Claude Code** | `/plugin marketplace add syed-imadulla/Human-Touch` then `/plugin install human-touch@human-touch-marketplace` |
             | **Antigravity** | Unzip into `~/.gemini/config/skills/` (or `<project>/.agents/skills/`), then type `/human-touch` |
             | **Codex** | Unzip into `~/.agents/skills/`, then use `$human-touch` |

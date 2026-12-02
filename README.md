@@ -71,7 +71,8 @@ The numbers come from the author's own draft. Human Touch rewrites; it never add
 | **Claude Code** | One line below | `/human-touch` |
 | **Antigravity** | One line below | `/human-touch` |
 | **Claude app** | Upload [`human-touch.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip) in **Settings → Capabilities → Skills** | `/human-touch` |
-| **ChatGPT** | Upload the same zip in **Skills → Create** | `@human-touch` |
+| **ChatGPT (Skills)** | Upload [`human-touch.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip) in **Skills → Create** | `@human-touch` |
+| **ChatGPT (Plugins)** | Upload [`human-touch-plugin.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch-plugin.zip) in **Plugins → Add → New Plugin** | `@human-touch` |
 
 ```bash
 # Claude Code

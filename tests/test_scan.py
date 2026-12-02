@@ -3,6 +3,7 @@
 import importlib.util
 import re
 import sys
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -57,6 +58,17 @@ check("clean sample has zero tells", r2["tells"] == 0)
 check("clean sample rated clean", r2["rating"] == "clean")
 check("statistics 'significant' not counted as tell",
       scan.scan("The difference was statistically significant (p < 0.01).")["tells"] == 0)
+
+print("Packaging")
+skill_zip = ROOT / "docs" / "downloads" / "human-touch.zip"
+plugin_zip = ROOT / "docs" / "downloads" / "human-touch-plugin.zip"
+with zipfile.ZipFile(skill_zip) as z:
+    names = set(z.namelist())
+check("human-touch.zip has human-touch/SKILL.md", "human-touch/SKILL.md" in names)
+with zipfile.ZipFile(plugin_zip) as z:
+    pnames = set(z.namelist())
+check("human-touch-plugin.zip has .claude-plugin/plugin.json", ".claude-plugin/plugin.json" in pnames)
+check("human-touch-plugin.zip has skills/human-touch/SKILL.md", "skills/human-touch/SKILL.md" in pnames)
 
 print()
 if failures:
