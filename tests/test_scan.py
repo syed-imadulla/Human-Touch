@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Checks for Human Touch: skill metadata + scanner behaviour. Run: python3 tests/test_scan.py"""
+import importlib.util
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SKILL = ROOT / "skills" / "human-touch"
+
+spec = importlib.util.spec_from_file_location("scan", SKILL / "scripts" / "scan.py")
+scan = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(scan)
+
+failures = []
+
+
+def check(name, cond):
+    print(("  ✓ " if cond else "  ✗ ") + name)
+    if not cond:
+        failures.append(name)
+
+
+print("Skill metadata")
+text = (SKILL / "SKILL.md").read_text(encoding="utf8")
+fm = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+check("SKILL.md has frontmatter", bool(fm))
+meta = dict(re.findall(r"^(\w+): (.*)$", fm.group(1), re.M)) if fm else {}
+check("name is human-touch", meta.get("name") == "human-touch")
+check("description present and ≤ 1024 chars", 0 < len(meta.get("description", "")) <= 1024)
+check("SKILL.md under 500 lines", len(text.splitlines()) < 500)
+for ref in sorted(set(re.findall(r"`references/([\w-]+\.md)`", text))):
+    check(f"referenced file exists: {ref}", (SKILL / "references" / ref).exists())
+
+print("Scanner")
+ai = ("In today's fast-paced world, AI plays a pivotal role in healthcare — transforming care. "
+      "This study delves into the data, highlighting the importance of robust models. "
+      "Moreover, experts agree this may potentially help. I hope this helps!")
+r = scan.scan(ai)
+types = r["counts"]
+check("finds em dash", types.get("em-dash", 0) == 1)
+check("finds tell words", types.get("tell-word", 0) >= 3)
+check("finds stock phrases", types.get("stock-phrase", 0) >= 2)
+check("finds -ing tail", types.get("ing-tail", 0) == 1)
+check("finds hedge stack", types.get("hedge-stack", 0) == 1)
+check("finds chatbot residue", types.get("chatbot-residue", 0) == 1)
+check("finds vague attribution", types.get("vague-attribution", 0) == 1)
+check("robust is a check, not a tell", types.get("check-word", 0) == 1)
+check("AI sample rated heavy", r["rating"] == "heavy")
+
+clean = ("We tested whether inoculating wheat with Bacillus strain X raises grain yield. "
+         "Across three seasons, inoculated plots yielded 12% more grain than controls (p = 0.03). "
+         "The effect was largest in the driest year. We think water retention explains most of it, "
+         "although we did not measure soil moisture. Trials on clay soils are the next step.")
+r2 = scan.scan(clean)
+check("clean sample has zero tells", r2["tells"] == 0)
+check("clean sample rated clean", r2["rating"] == "clean")
+check("statistics 'significant' not counted as tell",
+      scan.scan("The difference was statistically significant (p < 0.01).")["tells"] == 0)
+
+print()
+if failures:
+    print(f"{len(failures)} check(s) failed")
+    sys.exit(1)
+print("All checks passed")

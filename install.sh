@@ -40,10 +40,7 @@ install_codex () {
 
 build_zip () {
   echo "Zip for Claude.ai and ChatGPT upload:"
-  mkdir -p "$HERE/dist"
-  rm -f "$HERE/dist/human-touch.zip"
-  (cd "$HERE/skills" && zip -qr "$HERE/dist/human-touch.zip" human-touch)
-  echo "  ✓ $HERE/dist/human-touch.zip"
+  bash "$HERE/scripts/build.sh"
 }
 
 case "$TARGET" in

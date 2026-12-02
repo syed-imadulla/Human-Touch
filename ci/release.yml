@@ -1,0 +1,45 @@
+name: Release
+
+# Push a tag like v1.1.0 to publish a GitHub Release with human-touch.zip attached.
+#   git tag v1.1.0 && git push origin v1.1.0
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run checks
+        run: python3 tests/test_scan.py
+      - name: Build zip
+        run: bash scripts/build.sh
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Human Touch ${{ github.ref_name }}
+          files: dist/human-touch.zip
+          body: |
+            ## ⬇️ Install
+
+            **Download `human-touch.zip` below**, then:
+
+            | App | Steps |
+            |---|---|
+            | **Claude app** | Settings → Capabilities → Skills → Upload skill → `human-touch.zip` |
+            | **ChatGPT** | Sidebar → Skills → Create → Upload from your computer → `human-touch.zip` |
+            | **Claude Code** | `/plugin marketplace add syed-imadulla/Human-Touch` then `/plugin install human-touch@human-touch-marketplace` |
+            | **Antigravity** | Unzip into `~/.gemini/config/skills/` (or `<project>/.agents/skills/`), then type `/human-touch` |
+            | **Codex** | Unzip into `~/.agents/skills/`, then use `$human-touch` |
+
+            Full guide: https://syed-imadulla.github.io/Human-Touch/#install
+
+            See [CHANGELOG.md](https://github.com/syed-imadulla/Human-Touch/blob/main/CHANGELOG.md) for what's new.
