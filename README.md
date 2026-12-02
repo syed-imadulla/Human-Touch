@@ -168,34 +168,58 @@ Every full edit returns:
 
 ## How it works
 
+### One command, the right mode
+
 ```mermaid
 flowchart LR
-    IN(["Your draft"]) --> R
+    A["/human-touch + your request"] --> B{"What did you ask for?"}
+    B -->|"text or 'fix this'"| C["Full edit"]
+    B -->|"'review', 'don't rewrite'"| D["Scores + 3-5 fixes"]
+    B -->|"'check my references'"| E["Citation flags"]
+    B -->|"'translated from Hindi'"| F["Full edit + translation fixes"]
+    B -->|"'disclosure'"| G["AI-use statement"]
+    B -->|"nothing yet"| H["Asks for your text"]
+```
 
-    subgraph R["Read it"]
-        direction TB
-        A["Scan<br/>count every tell"] --> B["Genre<br/>paper · email · post"] --> C["Point<br/>claims vs evidence"]
+### How a draft is edited
+
+```mermaid
+flowchart LR
+    A["Your draft"] --> B["Scan<br/>Tells: 14"]
+    B --> C{"Genre?"}
+    C -->|"paper / thesis"| D["IMRaD + citations"]
+    C -->|"email / post / docs"| E["Genre guide"]
+    D --> F["Calibrate claims"]
+    E --> F
+    F --> G{"Fact or number<br/>missing?"}
+    G -->|"yes"| H["[placeholder]<br/>+ flag"]
+    G -->|"no"| I["Cut tells,<br/>fix rhythm"]
+    H --> I
+    I --> J{"Re-scan:<br/>tells left?"}
+    J -->|"yes"| I
+    J -->|"no"| K["Revised text<br/>Tells: 14 → 0"]
+    K --> L["Flags +<br/>disclosure"]
+```
+
+### The full path
+
+```mermaid
+flowchart LR
+    subgraph READ["Read it"]
+        direction LR
+        A["scan"] --> B["genre"] --> C["point"]
     end
-
-    subgraph S["Shape it"]
-        direction TB
-        D["Structure<br/>IMRaD, ask first"] --> E["Calibrate<br/>state · suggest · speculate"] --> F["Specify<br/>numbers, not hype"]
+    subgraph SHAPE["Shape it"]
+        direction LR
+        D["structure"] --> E["calibrate"] --> F["specify"]
     end
-
-    subgraph P["Polish it"]
-        direction TB
-        G["Cut<br/>dashes, delve, filler"] --> H["Rhythm<br/>read it aloud"] --> I["Re-scan<br/>Tells: 14 → 0"] --> J["Integrity<br/>flags + disclosure"]
+    subgraph POLISH["Polish it"]
+        direction LR
+        G["cut"] --> H["rhythm"] --> I["re-scan"] --> J["integrity"]
     end
-
-    R --> S --> P --> OUT(["Revised text<br/>+ changes + flags<br/>+ disclosure"])
-
-    classDef io fill:#ffe27a,stroke:#1b2533,color:#1b2533,stroke-width:2px
-    classDef pass fill:#fffdf7,stroke:#1f3a5f,color:#1b2533
-    class IN,OUT io
-    class A,B,C,D,E,F,G,H,I,J pass
-    style R fill:#f7f3ea,stroke:#1f3a5f
-    style S fill:#f7f3ea,stroke:#1f3a5f
-    style P fill:#f7f3ea,stroke:#1f3a5f
+    C --> D
+    F --> G
+    I -. "tells left" .-> G
 ```
 
 Every edit runs the same ten passes in order:
