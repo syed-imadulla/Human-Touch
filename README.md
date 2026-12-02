@@ -170,7 +170,7 @@ No. It keeps your claims and certainty, flags anything it isn't sure about, and 
 
 ## 🔒 Security
 
-Plain Markdown instructions plus one Python script. No network, no telemetry, no hooks, and your text never leaves your AI assistant. To report a problem, see [SECURITY.md](SECURITY.md).
+Plain Markdown instructions plus one Python script. No network, no telemetry, no hooks: Human Touch itself never sends your text anywhere. To report a problem, see [SECURITY.md](SECURITY.md).
 
 ## 📄 License
 
