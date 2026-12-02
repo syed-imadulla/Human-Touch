@@ -18,7 +18,7 @@ Works in **Claude, Antigravity and ChatGPT** with one command: `/human-touch`.
 [![Checks](https://github.com/syed-imadulla/Human-Touch/actions/workflows/check.yml/badge.svg)](https://github.com/syed-imadulla/Human-Touch/actions/workflows/check.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-### 🌐 [See it in action → syed-imadulla.github.io/Human-Touch](https://syed-imadulla.github.io/Human-Touch/)
+[Website](https://syed-imadulla.github.io/Human-Touch/) · [Download](https://github.com/syed-imadulla/Human-Touch/releases/latest) · [Live scanner](https://syed-imadulla.github.io/Human-Touch/#scan) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
 
 </div>
 
@@ -174,8 +174,6 @@ Plain Markdown instructions plus one Python script. No network, no telemetry, no
 
 ## 📄 License
 
-[MIT](LICENSE) © 2026 [Syed Imadulla](https://github.com/syed-imadulla)
+Open source under the **[MIT License](LICENSE)**. Use, copy, modify and share it, including in your own projects, as long as you keep the copyright notice.
 
-<div align="center">
-<sub>Made for writers who want to sound like themselves.</sub>
-</div>
+<sub>© 2026 Syed Imadulla · Made for writers who want to sound like themselves.</sub>
