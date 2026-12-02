@@ -1,241 +1,277 @@
 <div align="center">
 
-# ✒️ Human Touch
+# Human Touch
 
-### Cut the filler. Keep the facts. Sound like you.
+**Clear, specific writing in your own voice.**
 
-An Agent Skill that turns flat, padded, AI-sounding drafts into **clear, specific writing in your own voice**: research papers, theses, emails, LinkedIn posts, docs and scripts. It works in **Claude, Claude Code, Antigravity and ChatGPT** from a single `SKILL.md`.
+An Agent Skill for Claude, Antigravity and ChatGPT that edits research papers, emails, posts and docs: it removes padding and AI tells, calibrates claims to evidence, and never invents a fact.
 
-[![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-1f3a5f)](skills/human-touch/SKILL.md)
-[![Claude](https://img.shields.io/badge/Claude-app%20%2B%20Code-D97757)](#-claude-app-claudeai--desktop)
-[![Antigravity](https://img.shields.io/badge/Antigravity-skill-4285F4)](#-antigravity)
-[![ChatGPT](https://img.shields.io/badge/ChatGPT-skill-10a37f)](#-chatgpt)
-[![Version](https://img.shields.io/badge/version-1.2.0-blue)](CHANGELOG.md)
+[![Release](https://img.shields.io/github/v/release/syed-imadulla/Human-Touch?color=1f3a5f)](https://github.com/syed-imadulla/Human-Touch/releases/latest)
 [![Checks](https://github.com/syed-imadulla/Human-Touch/actions/workflows/check.yml/badge.svg)](https://github.com/syed-imadulla/Human-Touch/actions/workflows/check.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2f6b45)](LICENSE)
 
-### 🌐 [Try the live scanner → syed-imadulla.github.io/Human-Touch](https://syed-imadulla.github.io/Human-Touch/)
-
-### ⬇️ [Download the latest release](https://github.com/syed-imadulla/Human-Touch/releases/latest)
+[Website](https://syed-imadulla.github.io/Human-Touch/) · [Download](https://github.com/syed-imadulla/Human-Touch/releases/latest) · [Changelog](CHANGELOG.md)
 
 </div>
 
 ---
 
-## 🎯 What you get
+```text
+/human-touch Tighten this abstract for an Elsevier journal: <paste your text>
+```
 
-| You get | Instead of |
-|---|---|
-| ✅ Writing that says **what you found, with numbers** | "This study underscores the pivotal role of…" |
-| ✅ **Zero em dashes**, no "delve", no "tapestry", no stock phrases | The usual chatbot fingerprints |
-| ✅ Claims **calibrated to your evidence** (state, suggest, speculate) | Everything hedged, or everything "clearly proves" |
-| ✅ **Your stance** and limitations stated plainly | Smooth, neutral, nobody's-voice prose |
-| ✅ Technical terms **kept exactly** (*significant*, *robust*, *leverage*) | "Friendlier" synonyms that break the meaning |
-| ✅ An **exact scan** before and after: `Tells: 14 → 0` | Guessing whether you caught everything |
-| ✅ **Citation checks** for APA, IEEE, Vancouver, Harvard, Chicago | Broken or made-up references slipping through |
-| ✅ A **ready-to-paste AI-use disclosure** for your journal or university | Wondering what Elsevier, IEEE or your university require |
+One command. Paste your text after it, or attach a file. Human Touch works out whether to edit, review, check references or write a disclosure.
 
-> 🛡️ Human Touch **never invents** facts, citations, data or personal stories. Missing details come back as `[placeholders]` for you to fill in.
+## Contents
 
----
+- [Before and after](#before-and-after)
+- [Install](#install)
+- [Usage](#usage)
+- [What it does](#what-it-does)
+- [What it checks](#what-it-checks)
+- [The scanner](#the-scanner)
+- [Repository layout](#repository-layout)
+- [FAQ](#faq)
+- [Contributing](#contributing)
+- [License](#license)
 
-## 👀 Before and after
+## Before and after
 
-**Before** (a typical AI-drafted paragraph):
+**Before**
 
 > In today's fast-paced world, artificial intelligence plays a pivotal role in healthcare — transforming diagnosis, treatment, and research. This study delves into the intricate interplay between data and outcomes, highlighting the importance of robust models. Moreover, it is important to note that experts agree this may potentially revolutionize medicine.
 
-```
-human-touch scan: 49 words, 14 tells (286/1000 words) → HEAVY
-  tell-word: 5, stock-phrase: 5, em-dash: 1, hedge-stack: 1, ing-tail: 1, vague-attribution: 1
-  check: "robust" (keep only if technical)
-```
-
-**After** (`/human-touch` with the author's real numbers):
+**After**
 
 > We tested whether a deep-learning model could flag diabetic retinopathy in 4,200 fundus images from two district hospitals. It matched specialist grading in 91% of cases (κ = 0.82). Most misses were early-stage lesions in low-quality images, so the model should support, not replace, specialist review.
 
+```text
+Tells: 14 → 0
+Flags: confirm κ value and hospital count
+Disclosure: added (Elsevier format)
 ```
-human-touch scan: 46 words, 0 tells → CLEAN
-Tells: 14 → 0 · Flags: confirm κ value and hospital count · Disclosure: added (Elsevier format)
-```
 
----
+The numbers in the "after" come from the author. Human Touch never adds facts. When a detail is missing, it leaves a `[placeholder]` for you to fill in.
 
-## ⚡ Quick start
+> [!NOTE]
+> Human Touch edits for human readers: reviewers, examiners, editors. It does not try to beat AI detectors, and no tool can promise a detector score.
 
-| Where | Install | Use it |
-|---|---|---|
-| **Claude app** (claude.ai / desktop) | Upload `human-touch.zip` in **Settings → Capabilities → Skills** | Ask for writing help, or type `/human-touch` |
-| **Claude Code** | One-line install (below) | `/human-touch` |
-| **Antigravity** | One-line install (below) | `/human-touch` |
-| **ChatGPT** | **Skills → Create → Upload from your computer** → `human-touch.zip` | `@human-touch` |
-| **Codex CLI** | Copy to `~/.agents/skills/` | `$human-touch` |
+## Install
 
-☝️ **One command everywhere:** `/human-touch`. Paste your text after it (or attach a file). It works out whether to edit, review, check references or write a disclosure. No sub-commands to remember. (ChatGPT uses `@human-touch`.)
+| Platform | Command |
+|---|---|
+| Claude app | Upload the zip in **Settings → Capabilities → Skills** |
+| Claude Code | One-line install, then `/human-touch` |
+| Antigravity | One-line install, then `/human-touch` |
+| ChatGPT | Upload the zip in **Skills → Create**, then `@human-touch` |
+| Codex | `./install.sh codex`, then `$human-touch` |
 
-📦 **Get the zip:** [Releases page](https://github.com/syed-imadulla/Human-Touch/releases/latest) or [direct download](https://syed-imadulla.github.io/Human-Touch/downloads/human-touch.zip).
+### Claude app
 
----
+1. Download [`human-touch.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip). Don't unzip it.
+2. Open **Settings → Capabilities** and turn on **Code execution and file creation**.
+3. Under **Skills**, choose **Upload skill**, select the zip and switch it on.
+4. Type `/human-touch` in any chat.
 
-## 📥 Install, step by step
+### Claude Code
 
-### 🟠 Claude app (claude.ai / desktop)
-1. Download **`human-touch.zip`** from the [latest release](https://github.com/syed-imadulla/Human-Touch/releases/latest). Don't unzip it.
-2. Open **Settings → Capabilities**. Make sure **Code execution and file creation** is on (skills need it).
-3. Under **Skills**, click **Upload skill** and choose `human-touch.zip`.
-4. Toggle **human-touch** on.
-5. In any chat: `/human-touch Tighten this abstract: …` or just "make this paragraph clearer".
-
-### 🟠 Claude Code
-One line in your terminal (macOS / Linux / WSL):
 ```bash
 mkdir -p ~/.claude/skills && curl -sL https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -o /tmp/ht.zip && unzip -oq /tmp/ht.zip -d ~/.claude/skills
 ```
-Restart Claude Code, then type **`/human-touch`**. That's the only command.
 
-<details><summary>Other ways</summary>
+Restart Claude Code and type `/human-touch`.
 
-- **From a clone:** `git clone https://github.com/syed-imadulla/Human-Touch.git && cd Human-Touch && ./install.sh claude`
-- **As a plugin:** `/plugin marketplace add syed-imadulla/Human-Touch` then `/plugin install human-touch@human-touch-marketplace`. Claude Code namespaces plugin skills, so depending on your version the command may appear as `/human-touch:human-touch`. Use the one-line install above if you want plain `/human-touch`.
+<details>
+<summary>Install as a plugin instead</summary>
+
+```text
+/plugin marketplace add syed-imadulla/Human-Touch
+/plugin install human-touch@human-touch-marketplace
+```
+
+Claude Code namespaces plugin skills, so the command may appear as `/human-touch:human-touch`. Use the one-line install for plain `/human-touch`.
+
 </details>
 
-### 🔵 Antigravity
-One line in your terminal:
+### Antigravity
+
 ```bash
 mkdir -p ~/.gemini/config/skills && curl -sL https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -o /tmp/ht.zip && unzip -oq /tmp/ht.zip -d ~/.gemini/config/skills
 ```
-Open a new agent chat and type **`/human-touch`**.
 
-For one project only, unzip into `<your-project>/.agents/skills/` instead.
+Open a new agent chat and type `/human-touch`. To install for one project only, unzip into `<project>/.agents/skills/` instead.
 
-### 🟢 ChatGPT
-1. Download **`human-touch.zip`** from the [latest release](https://github.com/syed-imadulla/Human-Touch/releases/latest).
-2. In ChatGPT, open the sidebar → **Skills** (under **Plugins** in some versions) → **Create** → **Upload from your computer**.
-3. Choose `human-touch.zip` and install it.
-4. In any chat, type `@human-touch` and pick it, or just ask for writing help.
+### ChatGPT
 
-> **No Skills menu?** Your plan or workspace may not have Skills yet. Fallback: create a **Custom GPT**, paste `skills/human-touch/SKILL.md` into **Instructions**, and upload the files in `skills/human-touch/references/` as **Knowledge**.
+1. Download [`human-touch.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip).
+2. Open the sidebar → **Skills** (under **Plugins** in some versions) → **Create** → **Upload from your computer**.
+3. Type `@human-touch` in any chat.
 
-### ⚫ Codex CLI / IDE
-```bash
-./install.sh codex     # copies to ~/.agents/skills and ~/.codex/skills
-```
-Use `$human-touch` or `/skills`.
+If your plan has no Skills menu, create a Custom GPT: paste `SKILL.md` into **Instructions** and upload the `references/` files as **Knowledge**.
 
-### 🧰 Everything at once (Linux / macOS)
+### Codex and everything at once
+
 ```bash
 git clone https://github.com/syed-imadulla/Human-Touch.git
-cd Human-Touch && ./install.sh
+cd Human-Touch
+./install.sh            # Claude Code, Antigravity and Codex
+./install.sh codex      # or just one: claude | antigravity | codex
 ```
 
----
+### Updating
 
-## 🗺️ How it works
+Run the same install command again. It replaces the old version.
 
-```mermaid
-flowchart LR
-    A["📄 Your draft"] --> B["🔎 Scan<br/>count tells"]
-    B --> C["🧭 Genre<br/>paper · email · post"]
-    C --> D["🏗️ Structure"]
-    D --> E["⚖️ Calibrate<br/>claims vs evidence"]
-    E --> F["🎯 Specifics<br/>numbers, not hype"]
-    F --> G["✂️ Pattern pass<br/>dashes, delve, triads"]
-    G --> H["🔁 Re-scan"]
-    H --> I["📋 Flags +<br/>disclosure"]
-```
+## Usage
 
-Every edit returns **four things**: the revised text, what changed (with the scan count), flags for you to check, and a disclosure statement for academic work.
+Type `/human-touch` followed by your text or a request. There are no sub-commands; the skill reads what you ask for.
 
----
+| You write | It does |
+|---|---|
+| `/human-touch` + your text | Full edit |
+| `/human-touch Review my LinkedIn post, don't rewrite it` | Scores and 3–5 fixes, no rewrite |
+| `/human-touch Check my references (IEEE)` | Flags citation problems; never rewrites references |
+| `/human-touch Clean up this paragraph I translated from Hindi` | Full edit with fixes for translated drafts |
+| `/human-touch Write my AI-use disclosure for Springer` | Disclosure statement and where it goes |
+| `/human-touch` on its own | Asks you to paste the text |
 
-## 🔎 What it checks
+Every full edit returns:
+
+1. **Revised text**, ready to use
+2. **What changed**, with the scan count (`Tells: 14 → 0`)
+3. **Flags**: unsupported claims, citations to check, placeholders, possible meaning shifts
+4. **Disclosure** (academic work only): a ready-to-paste statement and where to put it
+
+## What it does
+
+The skill runs ten passes in order:
+
+| Pass | Purpose |
+|---|---|
+| Scan | Counts every tell to set a baseline |
+| Genre | Identifies the type of writing, the venue and the reader |
+| Point | Maps each claim to the evidence you gave |
+| Structure | Checks that each section does its job (IMRaD for papers) |
+| Calibrate | Matches certainty to evidence: state, suggest, speculate |
+| Specify | Replaces vague importance with your numbers, or a placeholder |
+| Cut | Removes AI tells and padding; keeps technical terms |
+| Rhythm | Varies sentence length; re-checks *may / will / must* |
+| Re-scan | Confirms the tells are gone |
+| Integrity | Lists flags and writes the disclosure |
+
+**Rules it always follows:** never invent facts or citations; keep your meaning and certainty level; keep technical terms such as *significant* and *robust*; use no em dashes in research papers; no fake typos or other tricks to "look human".
+
+## What it checks
 
 | Category | Examples |
 |---|---|
-| ✍️ Punctuation | em dashes, en dashes used as em dashes, mixed curly/straight quotes, chat Unicode (→ ✓ •) |
-| 📚 Vocabulary | delve, underscore, showcase, pivotal, meticulous, realm, tapestry, leverage, garner, myriad… (40+ words, each with a plain swap) |
-| 🧱 Stock phrases | "in today's fast-paced world", "plays a pivotal role", "shed light on", "paving the way", "a growing body of literature" |
-| 🔁 Structures | "not only… but also", rule-of-three triads, "…, highlighting the importance of", "serves as", "may potentially" |
-| 🤖 Chatbot residue | "Certainly!", "I hope this helps", knowledge-cutoff lines, `[insert citation]` |
-| 🧾 Formatting | bold lead-ins, `**markdown**` pasted into Word, emoji, heading overload |
-| 🎵 Rhythm | uniform sentence length, repeated sentence openers |
-| 🔬 Protected | *significant, robust, leverage, power, bias, novel*: kept when used technically |
+| Punctuation | Em dashes, en dashes used as em dashes, mixed quotes, chat symbols (→ ✓ •) |
+| Vocabulary | *delve, underscore, showcase, pivotal, meticulous, realm, tapestry, leverage, garner, myriad* and 30 more, each with a plain alternative |
+| Stock phrases | "in today's fast-paced world", "plays a pivotal role", "shed light on", "paving the way", "a growing body of literature" |
+| Structures | "not only… but also", rule-of-three lists, "…, highlighting the importance of", "serves as", "may potentially" |
+| Chatbot residue | "Certainly!", "I hope this helps", knowledge-cutoff lines, `[insert citation]` |
+| Formatting | Bold lead-ins, markdown pasted into Word, emoji, too many headings |
+| Rhythm | Uniform sentence length, repeated sentence openers |
 
-### Scan any file yourself
+Technical terms are protected: *significant*, *robust*, *leverage*, *power*, *bias* and *novel* are left alone when used in their technical sense.
+
+The full list is in [`references/patterns.md`](skills/human-touch/references/patterns.md).
+
+## The scanner
+
+`scan.py` counts tells exactly, with line numbers. It reads `.txt`, `.md` and `.docx` and needs only the Python standard library.
+
 ```bash
-python3 skills/human-touch/scripts/scan.py my-paper.docx      # .txt, .md or .docx
-python3 skills/human-touch/scripts/scan.py my-paper.docx --json
+python3 skills/human-touch/scripts/scan.py paper.docx
+python3 skills/human-touch/scripts/scan.py paper.docx --json
 ```
-Or paste text into the [online scanner](https://syed-imadulla.github.io/Human-Touch/#scan). It runs entirely in your browser; nothing is uploaded.
+
+```text
+human-touch scan: 49 words, 14 tells (285.7/1000 words) → HEAVY
+  tell-word: 5, stock-phrase: 5, em-dash: 1, check-word: 1, hedge-stack: 1, ing-tail: 1, vague-attribution: 1
+
+  L1     em-dash            “—”  → comma, colon, parentheses or new sentence
+  L1     tell-word          “pivotal”  → important / key
+  L1     tell-word          “delves”  → examines
+  L1     check-word         “robust”  → keep only if used in its technical sense
+```
+
+There is also a [browser version](https://syed-imadulla.github.io/Human-Touch/#scan). It runs locally and uploads nothing.
+
+The scanner counts style tells only. It does not predict any AI-detector result.
+
+## Repository layout
+
+```text
+skills/human-touch/
+├── SKILL.md                    Workflow, rules and output format
+├── references/
+│   ├── patterns.md             AI-tell list and checklist
+│   ├── academic-writing.md     IMRaD, hedging, stance
+│   ├── citations.md            APA, IEEE, Vancouver, Harvard, Chicago
+│   ├── translated-drafts.md    Multilingual and Indian-English fixes
+│   ├── disclosure.md           Publisher and university AI-use rules
+│   ├── genres.md               Email, LinkedIn, docs, scripts
+│   ├── examples.md             Before and after pairs
+│   ├── limitations.md          Detectors and false flags
+│   └── sources.md              Research bibliography
+└── scripts/scan.py             Tell scanner
+
+docs/                           Website (GitHub Pages)
+tests/                          Scanner tests and behaviour prompts
+scripts/build.sh                Builds human-touch.zip
+install.sh                      Local installer
+```
+
+## FAQ
+
+<details>
+<summary><b>Will it make my text "0% AI" on Turnitin or GPTZero?</b></summary>
+
+No tool can promise that, and Human Touch doesn't try. Detectors mostly score how predictable the wording is and are unreliable in both directions. In one study none of 14 tools reached 80% accuracy, and non-native English writers are flagged far more often. Human Touch removes the obvious tells and improves the writing. Your drafts, version history and an honest disclosure protect you more than any score.
+
+</details>
+
+<details>
+<summary><b>Do I need to disclose that I used it?</b></summary>
+
+Often, yes. COPE, Elsevier, IEEE, Taylor & Francis, Science and many Indian universities ask authors to disclose AI help beyond basic grammar. Human Touch writes the statement and tells you where it goes. Policies change, so check your journal's current guidelines before submitting.
+
+</details>
+
+<details>
+<summary><b>Will it invent references or numbers?</b></summary>
+
+No. Missing details come back as `[placeholders]`, and citations it cannot verify are flagged for you to check.
+
+</details>
+
+<details>
+<summary><b>Will it change my meaning?</b></summary>
+
+It is instructed not to, and it pays particular attention to hedges and technical terms. Anything it is unsure about is flagged. Always read the result before using it.
+
+</details>
+
+<details>
+<summary><b>Does it work for drafts written in another language first?</b></summary>
+
+Yes. It fixes articles, prepositions, long sentences, literal idioms and Indian-English usages that confuse international reviewers, while keeping your technical terms.
+
+</details>
+
+## Contributing
+
+Found a tell the scanner misses? Open an issue, or send a pull request that adds it to `references/patterns.md` and `scripts/scan.py` with a test in `tests/test_scan.py`. Run `python3 tests/test_scan.py` before submitting.
+
+## License
+
+Released under the [MIT License](LICENSE).
+
+The research behind the pattern list and disclosure rules is cited in [`references/sources.md`](skills/human-touch/references/sources.md).
 
 ---
-
-## 💬 Example prompts
-
-```
-/human-touch Tighten this abstract for an Elsevier journal: <paste>
-/human-touch Review only, don't rewrite. Score my LinkedIn post: <paste>
-/human-touch Clean up this paragraph I translated from Hindi: <paste>
-/human-touch Check my references (IEEE): <paste>
-/human-touch Make this email to my HOD shorter and polite: <paste>
-```
-
----
-
-## 📁 Repository structure
-
-```
-Human-Touch/
-├── skills/human-touch/          ← the skill (every app loads this folder)
-│   ├── SKILL.md                 ← workflow, rules, output format
-│   ├── references/
-│   │   ├── patterns.md          ← the full AI-tell list + checklist
-│   │   ├── academic-writing.md  ← IMRaD, hedging ladder, stance
-│   │   ├── citations.md         ← APA / IEEE / Vancouver / Harvard / Chicago
-│   │   ├── translated-drafts.md ← multilingual & Indian-English fixes
-│   │   ├── disclosure.md        ← publisher + Indian university AI rules
-│   │   ├── genres.md            ← email, LinkedIn, docs, scripts
-│   │   ├── examples.md          ← before / after pairs
-│   │   ├── limitations.md       ← detectors, false flags
-│   │   └── sources.md           ← verified research bibliography
-│   └── scripts/scan.py          ← exact tell scanner
-├── .claude-plugin/              ← Claude Code plugin + marketplace
-├── docs/                        ← website (GitHub Pages) + downloads
-├── tests/                       ← scanner tests + behaviour prompts
-├── .github/workflows/           ← checks + automatic releases
-├── scripts/build.sh             ← builds human-touch.zip
-└── install.sh                   ← one-command local install
-```
-
----
-
-## ❓ FAQ
-
-**Will it make my text "0% AI" on Turnitin or GPTZero?**
-No tool can promise that, and Human Touch doesn't try. Detectors mostly score how predictable the wording is, and they're unreliable both ways: in one study none of 14 tools reached 80% accuracy, and non-native English writers are flagged far more often. Human Touch removes the obvious tells and makes the writing genuinely better. Your drafts, version history and an honest disclosure protect you more than any score.
-
-**Do I need to disclose that I used it?**
-Often, yes. Most publishers (COPE, Elsevier, IEEE, Taylor & Francis, Science) and many Indian universities (IIT Delhi, Calcutta University) ask you to disclose AI help beyond basic grammar. Human Touch writes the statement for you and tells you where it goes.
-
-**Will it change my meaning?**
-It's told not to, especially hedges (*may* vs *will*) and technical terms, and it flags anything it isn't sure about. Always read the result.
-
-**Does the online scanner upload my text?**
-No. It runs in your browser with no network calls.
-
----
-
-## 🤝 Contributing
-
-Found a tell the scanner misses? Open an issue or PR that adds it to `references/patterns.md` and `scripts/scan.py`, with a test in `tests/test_scan.py`.
-
-## 📄 License
-
-[MIT](LICENSE) © 2026 Syed Imadulla
 
 <div align="center">
-
-**Write like you. Mean what you say.** ⭐ Star the repo if it helped your paper.
-
+<sub>Built by <a href="https://github.com/syed-imadulla">Syed Imadulla</a> · If Human Touch helps your writing, a ⭐ helps others find it.</sub>
 </div>
