@@ -3,6 +3,7 @@
 
 Run: python3 tests/test_scan.py   (this is what CI runs)
 """
+import os
 import subprocess
 import importlib.util
 import re
@@ -11,6 +12,11 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+for _s in (sys.stdout, sys.stderr):  # Windows consoles default to cp1252; we print ✓
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
 SKILL = ROOT / "skills" / "human-touch"
 
 spec = importlib.util.spec_from_file_location("scan", SKILL / "scripts" / "scan.py")
@@ -66,7 +72,7 @@ check("statistics 'significant' not counted as tell",
       scan.scan("The difference was statistically significant (p < 0.01).")["tells"] == 0)
 
 print("Packaging")
-subprocess.run(["bash", str(ROOT / "scripts" / "build.sh")], check=True, capture_output=True)
+subprocess.run([sys.executable, str(ROOT / "scripts" / "build.py")], check=True, capture_output=True)
 skill_zip = ROOT / "docs" / "downloads" / "human-touch.zip"
 plugin_zip = ROOT / "docs" / "downloads" / "human-touch-plugin.zip"
 with zipfile.ZipFile(skill_zip) as z:
@@ -89,7 +95,8 @@ check("headings in .md files are not flagged", r3["counts"].get("markdown/headin
 for suite in ("test_engine.py", "test_v21.py"):
     print(f"\nUnit tests (tests/{suite})")
     unit = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", str(ROOT / "tests"), "-p", suite],
-                          capture_output=True, text=True)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace",
+                          env={**os.environ, "PYTHONIOENCODING": "utf-8"})
     summary = [l for l in unit.stderr.splitlines() if l.startswith(("Ran ", "OK", "FAILED"))]
     print("  " + " · ".join(summary))
     if unit.returncode != 0:

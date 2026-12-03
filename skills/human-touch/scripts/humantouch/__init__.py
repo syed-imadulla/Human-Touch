@@ -14,3 +14,14 @@ Nothing here estimates whether a text was written by AI. The metrics describe wr
 characteristics only.
 """
 __version__ = "2.1.0"
+
+
+def utf8_output() -> None:
+    """Print UTF-8 (✓, →, quotes) even where the console uses another code page, e.g.
+    cp1252 on Windows. Characters the console can't show are replaced, never fatal."""
+    import sys
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):  # not a text stream, or already detached
+            pass

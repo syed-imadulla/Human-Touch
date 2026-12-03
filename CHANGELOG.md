@@ -34,9 +34,10 @@ Better citations, a more accurate scanner, deeper writing analysis, Word tracked
 - `install.ps1` for Windows.
 - `SHA256SUMS` with every build and release.
 - One version source (`humantouch/__init__.py`); `build.sh` copies it everywhere and a test checks it.
-- CI matrix for Windows, macOS and Linux on Python 3.8–3.13 (`ci/check.yml`).
+- CI matrix for Windows, macOS and Linux on Python 3.8–3.13 (`ci/check.yml`; 3.8 and 3.9 run on Ubuntu 22.04).
 
 **Fixed**
+- Windows: the tools crashed when printing ✓ or → to a console using the cp1252 code page; output is now UTF-8 everywhere. The build runs through `scripts/build.py` (no bash or `python3` needed), and `.gitattributes` keeps LF line endings on every platform.
 - Field-code text in Word files (Zotero JSON, TOC codes) and deleted tracked text were read as prose.
 - The release notes still listed the old Claude path and the unverified ChatGPT Plugins route.
 

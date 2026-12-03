@@ -49,9 +49,9 @@ class TestConfigAndProfiles(unittest.TestCase):
 
     def test_settings_file_found_next_to_document(self):
         with tempfile.TemporaryDirectory() as d:
-            (Path(d) / ".humantouch.json").write_text(json.dumps({"field": "medicine", "allow": ["Robust"]}))
+            (Path(d) / ".humantouch.json").write_text(json.dumps({"field": "medicine", "allow": ["Robust"]}), encoding="utf8")
             doc = Path(d) / "paper.txt"
-            doc.write_text("x")
+            doc.write_text("x", encoding="utf8")
             cfg = config.load(str(doc))
             self.assertEqual(cfg["field"], "medicine")
             self.assertEqual(cfg["allow"], ["robust"])
@@ -59,7 +59,7 @@ class TestConfigAndProfiles(unittest.TestCase):
 
     def test_bad_settings_file_is_reported_not_fatal(self):
         with tempfile.TemporaryDirectory() as d:
-            (Path(d) / ".humantouch.json").write_text("{not json")
+            (Path(d) / ".humantouch.json").write_text("{not json", encoding="utf8")
             cfg = config.load(str(Path(d) / "p.txt"))
             self.assertIn("_error", cfg)
             self.assertEqual(cfg["field"], "academic")
@@ -201,7 +201,8 @@ class TestDocx(unittest.TestCase):
         self.assertTrue(any("fldChar" in s for s in r["skipped"]))
         self.assertTrue(any("mixed formatting" in s for s in r["skipped"]))
         self.assertTrue(any("Brand new" in s for s in r["not_applied"]))
-        doc = zipfile.ZipFile(out).read("word/document.xml").decode()
+        with zipfile.ZipFile(out) as zf:
+            doc = zf.read("word/document.xml").decode()
         minidom.parseString(doc)  # well-formed XML
         self.assertIn("<w:del ", doc)
         self.assertIn("<w:ins ", doc)
@@ -273,7 +274,8 @@ class TestWebsiteParity(unittest.TestCase):
                   "The difference was significant (p < 0.01). Furthermore, results were robust to outliers."]
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf8") as f:
             json.dump(texts, f)
-        out = subprocess.run(["node", str(ROOT / "tests" / "parity.js"), f.name], capture_output=True, text=True, cwd=str(ROOT))
+        out = subprocess.run(["node", str(ROOT / "tests" / "parity.js"), f.name], capture_output=True, text=True, cwd=str(ROOT),
+                             encoding="utf-8", errors="replace")
         Path(f.name).unlink()
         self.assertEqual(out.returncode, 0, out.stderr)
         js = json.loads(out.stdout)
@@ -294,7 +296,7 @@ class TestVersion(unittest.TestCase):
         self.assertIn(f"## {__version__} ", (ROOT / "CHANGELOG.md").read_text(encoding="utf8"))
 
     def test_checksums_written(self):
-        sums = (ROOT / "dist" / "SHA256SUMS").read_text()
+        sums = (ROOT / "dist" / "SHA256SUMS").read_text(encoding="utf8")
         self.assertIn("human-touch.zip", sums)
 
 

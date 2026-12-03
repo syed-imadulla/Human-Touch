@@ -226,4 +226,6 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
+    from humantouch import utf8_output
+    utf8_output()
     sys.exit(main(sys.argv[1:]))

@@ -1,0 +1,8 @@
+# Keep LF line endings on every platform (Windows checkouts included), so the skill files,
+# the zips built from them and the tests are identical everywhere.
+* text=auto eol=lf
+*.zip binary
+*.docx binary
+*.png binary
+*.ico binary
+*.ps1 text eol=crlf

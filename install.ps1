@@ -47,29 +47,8 @@ function Build-Zip {
     foreach ($c in @("py", "python", "python3")) {
         if (Get-Command $c -ErrorAction SilentlyContinue) { $Py = $c; break }
     }
-    $Dist = Join-Path $Here "dist"
-    New-Item -ItemType Directory -Force -Path $Dist | Out-Null
-    $Zip = Join-Path $Dist "human-touch.zip"
     if ($Py) {
-        # Same layout as scripts/build.sh: one top-level human-touch/ folder, forward slashes.
-        $Code = @"
-import os, sys, zipfile
-src, out = sys.argv[1], sys.argv[2]
-with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
-    for r, d, f in os.walk(src):
-        d[:] = sorted(x for x in d if x != '__pycache__')
-        for n in sorted(f):
-            if n.endswith('.pyc'):
-                continue
-            full = os.path.join(r, n)
-            arc = 'human-touch/' + os.path.relpath(full, src).replace(os.sep, '/')
-            info = zipfile.ZipInfo(arc, (2026, 1, 1, 0, 0, 0))
-            info.external_attr = (0o100000 | (0o755 if n.endswith(('.py', '.sh')) else 0o644)) << 16
-            info.compress_type = zipfile.ZIP_DEFLATED
-            z.writestr(info, open(full, 'rb').read())
-print('  OK', out)
-"@
-        & $Py -c $Code $Src $Zip
+        & $Py (Join-Path $Here "scripts\build.py")   # same build as Linux/macOS: zips + SHA256SUMS
     } else {
         Write-Host "  Python not found; the prebuilt zip is in docs\downloads\human-touch.zip"
     }

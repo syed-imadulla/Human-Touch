@@ -3,6 +3,7 @@
 Run:  python3 -m unittest discover -s tests      (or: python3 tests/test_scan.py)
 """
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -249,7 +250,8 @@ class TestReader(unittest.TestCase):
 
 class TestCLIs(unittest.TestCase):
     def run_cli(self, *args):
-        return subprocess.run([sys.executable, *args], capture_output=True, text=True, timeout=60)
+        return subprocess.run([sys.executable, *args], capture_output=True, text=True, timeout=60,
+                              encoding="utf-8", errors="replace", env={**os.environ, "PYTHONIOENCODING": "utf-8"})
 
     def test_scan_json(self):
         out = self.run_cli(str(SCRIPTS / "scan.py"), str(FIX / "human_methods.txt"), "--json")
@@ -269,7 +271,8 @@ class TestCLIs(unittest.TestCase):
 
 class TestPackaging(unittest.TestCase):
     def test_built_zips_are_readable_and_well_formed(self):
-        out = subprocess.run(["bash", str(ROOT / "scripts" / "build.sh")], capture_output=True, text=True, timeout=60)
+        out = subprocess.run([sys.executable, str(ROOT / "scripts" / "build.py")], capture_output=True, text=True, timeout=60,
+                             encoding="utf-8", errors="replace")
         self.assertEqual(out.returncode, 0, out.stderr)
         z = ROOT / "dist" / "human-touch.zip"
         with zipfile.ZipFile(z) as f:

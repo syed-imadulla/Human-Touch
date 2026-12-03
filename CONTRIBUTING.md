@@ -32,7 +32,7 @@ skills/human-touch/          the skill users install (everything shipped lives h
         └── verify.py        optional Crossref lookup (cite.py --verify)
 tests/                       test_scan.py (CI entry) + test_engine.py + test_v21.py + fixtures/ + bench/
 docs/                        website (GitHub Pages) and INSTALL.md
-scripts/build.sh             builds the zips, SHA256SUMS and docs/assets/rules.js; copies the version everywhere
+scripts/build.py             builds the zips, SHA256SUMS and docs/assets/rules.js; copies the version everywhere
 ```
 
 ## Common changes
@@ -48,7 +48,7 @@ scripts/build.sh             builds the zips, SHA256SUMS and docs/assets/rules.j
 ```bash
 python3 tests/test_scan.py      # legacy checks + both unittest suites (+ website parity if Node is installed)
 python3 tests/bench/run.py      # false positives on human text; report the numbers if you changed a rule
-bash scripts/build.sh           # rebuilds the zips, SHA256SUMS and docs/assets/rules.js
+python3 scripts/build.py        # rebuilds the zips, SHA256SUMS and docs/assets/rules.js (bash scripts/build.sh also works)
 ```
 
 Commit the regenerated `docs/assets/rules.js` with any `rules.json` change so the website stays in sync.
