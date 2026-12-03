@@ -43,7 +43,8 @@ A skill folder (`SKILL.md`, 10 reference files) plus one 252-line, standard-libr
 - `cite.py` checks format and consistency. Offline it never confirms that a reference exists; with `--verify` it confirms a DOI exists on Crossref, never that the work supports the claim. Reference parsing is heuristic and will misread unusual formats.
 - Readability formulas are rough for academic English; they flag unusually dense passages, nothing more.
 - The behaviour prompts in `tests/evals.md` require a person to run them in each assistant; their results aren't automated.
-- Not yet verified: Antigravity's `agy plugin install` with this repository.
+- Install routes confirmed by a real user (3 December 2026): `npx skills add syed-imadulla/Human-Touch`, and uploading `human-touch-plugin.zip` in ChatGPT (Plugins → Add → New Plugin). Not yet verified: Antigravity's `agy plugin install` with this repository.
+- Installing is confirmed; how well the skill refines a full paper inside each assistant has not been tested yet.
 - `track.py` skips paragraphs with fields, equations, images, hyperlinks, footnote references or mixed formatting, and doesn't insert or delete whole paragraphs. Those are listed for the author to edit by hand.
 - Tense, passive voice and acronym checks are pattern-based and approximate.
 
