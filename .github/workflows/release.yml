@@ -37,12 +37,12 @@ jobs:
           body: |
             ## Install
 
-            **Download `human-touch.zip`**, then:
+            **Download `human-touch.zip`** (ChatGPT plugins: `human-touch-plugin.zip`), then:
 
             | App | Steps |
             |---|---|
             | **Claude app** | Settings → Capabilities: code execution on. Customize → Skills → + → Create skill → Upload a skill → `human-touch.zip`, switch it on |
-            | **ChatGPT** (Business, Enterprise, Healthcare, Edu) | Plugins → Skills → Create → Upload from your computer → `human-touch.zip`, then `@human-touch` |
+            | **ChatGPT** | Plugins → Add → New Plugin → `human-touch-plugin.zip` (Business/Enterprise/Edu Skills tab: `human-touch.zip`), then `@human-touch` |
             | **Claude Code** | Unzip into `~/.claude/skills/`, or `/plugin marketplace add syed-imadulla/Human-Touch` then `/plugin install human-touch@human-touch-marketplace` |
             | **Antigravity** (app, IDE, CLI) | Unzip into `~/.gemini/config/skills/`, then `/human-touch` |
             | **Codex** | Unzip into `~/.agents/skills/`, then `$human-touch` |
