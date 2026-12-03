@@ -18,7 +18,7 @@ Works in **Claude, Antigravity and ChatGPT** with one command: `/human-touch`.
 [![Checks](https://github.com/syed-imadulla/Human-Touch/actions/workflows/check.yml/badge.svg)](https://github.com/syed-imadulla/Human-Touch/actions/workflows/check.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-[Website](https://syed-imadulla.github.io/Human-Touch/) · [Download](https://github.com/syed-imadulla/Human-Touch/releases/latest) · [Live scanner](https://syed-imadulla.github.io/Human-Touch/#scan) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
+[Website](https://syed-imadulla.github.io/Human-Touch/) · [Download skill](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip) · [ChatGPT plugin](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch-plugin.zip) · [Live scanner](https://syed-imadulla.github.io/Human-Touch/#scan) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
 
 </div>
 
@@ -82,6 +82,13 @@ Human Touch checks 40+ patterns in all. Full list: [`patterns.md`](skills/human-
 ---
 
 ## ⚡ Install
+
+**Two downloads, same skill inside:**
+
+| File | Use it for |
+|---|---|
+| [`human-touch.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip) | Claude app, Claude Code, Antigravity, Codex, and ChatGPT's **Skills** tab |
+| [`human-touch-plugin.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch-plugin.zip) | ChatGPT **Plugins → Add → New Plugin**, for accounts without the Skills option (also works in Codex and Claude Code) |
 
 | Where | Install | Then |
 |---|---|---|
