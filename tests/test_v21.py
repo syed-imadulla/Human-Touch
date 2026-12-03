@@ -295,7 +295,8 @@ class TestInstallDocs(unittest.TestCase):
             t = self.text(f)
             self.assertNotIn("curl -sL", t, f"{f}: use curl -fsSL so a failed download stops")
             self.assertNotIn("Capabilities → Skills", t, f"{f}: old Claude menu")
-            self.assertNotIn("New Plugin", t, f"{f}: unverified ChatGPT plugin route")
+            if "New Plugin" in t:  # ChatGPT's plugin screen only accepts the plugin zip
+                self.assertIn("human-touch-plugin.zip", t, f"{f}: New Plugin needs human-touch-plugin.zip")
             self.assertNotRegex(t, r"(?<!older )(?<!also )-d ~/\.(codex|gemini/antigravity)/skills", f"{f}: legacy folder causes duplicates")
 
     def test_every_platform_documented(self):
@@ -316,6 +317,24 @@ class TestInstallDocs(unittest.TestCase):
         self.assertNotIn('copy_skill "$HOME/.codex/skills"', sh)
         self.assertNotIn('copy_skill "$HOME/.gemini/antigravity/skills"', sh)
         self.assertNotRegex(ps, r"Copy-Skill \(Join-Path \$HomeDir \"\.(codex|gemini\\\\antigravity)")
+
+
+class TestPluginZip(unittest.TestCase):
+    def test_plugin_zip_meets_chatgpt_rule(self):
+        # ChatGPT "New Plugin": archive must contain .codex-plugin/plugin.json, .agent-plugin/plugin.json,
+        # .claude-plugin/plugin.json, or skills/*/SKILL.md at the top level.
+        with zipfile.ZipFile(ROOT / "dist" / "human-touch-plugin.zip") as z:
+            names = set(z.namelist())
+            for m in ("plugin.json", ".codex-plugin/plugin.json", ".claude-plugin/plugin.json"):
+                self.assertIn(m, names)
+                self.assertEqual(json.loads(z.read(m))["name"], "human-touch")
+                self.assertEqual(json.loads(z.read(m))["version"], __version__)
+            self.assertIn("skills/human-touch/SKILL.md", names)
+            self.assertIn("skills/human-touch/scripts/scan.py", names)
+
+    def test_skill_zip_keeps_skill_layout(self):
+        with zipfile.ZipFile(ROOT / "dist" / "human-touch.zip") as z:
+            self.assertEqual({n.split("/")[0] for n in z.namelist()}, {"human-touch"})
 
 
 class TestVersion(unittest.TestCase):

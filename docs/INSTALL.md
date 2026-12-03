@@ -10,7 +10,7 @@ Menus change. These steps were checked against each platform's documentation on 
 |---|---|---|
 | Claude app | uploaded zip | ask for Human Touch, or `/human-touch` |
 | Claude Code | `~/.claude/skills/human-touch/` or the plugin | `/human-touch` |
-| ChatGPT (Business, Enterprise, Healthcare, Edu) | uploaded zip | `@human-touch` |
+| ChatGPT | uploaded plugin zip (`human-touch-plugin.zip`) | `@human-touch` |
 | Antigravity app, IDE, CLI | `~/.gemini/config/skills/human-touch/` | `/human-touch` (IDE: mention *Human Touch*) |
 | Codex | `~/.agents/skills/human-touch/` | `$human-touch` |
 | Anything else | nothing to install | paste the prompt from the website's "Any chat AI" tab |
@@ -59,18 +59,26 @@ Start a new Claude Code session and type `/human-touch`. For one project only, p
 
 ## ChatGPT
 
-Skills are available on **ChatGPT Business, Enterprise, Healthcare and Edu**, and a workspace admin can turn uploads off. Free and Plus accounts don't have them yet.
+ChatGPT has two upload screens, and each wants a different zip. **Using the wrong one gives the error "Plugin archive must contain `.codex-plugin/plugin.json`… or `skills/*/SKILL.md`".**
 
-1. In the sidebar open **Plugins**, then the **Skills** tab.
-2. Select **Create** → **Upload from your computer** and choose `human-touch.zip`.
-3. ChatGPT scans the skill. Most skills are ready when the scan finishes; some show **Needs Review** first.
-4. In a chat type `@human-touch`, or just ask for writing help.
+**Plugins (most accounts):**
+
+1. Download [`human-touch-plugin.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch-plugin.zip). Don't unzip it.
+2. In the sidebar open **Plugins**, click **Add** → **New Plugin**, choose the zip, then **Add plugin**.
+3. In a chat type `@human-touch`, or just ask for writing help.
+
+**Skills (Business, Enterprise, Healthcare, Edu):**
+
+1. Download [`human-touch.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip).
+2. Open **Plugins** → **Skills** tab → **Create** → **Upload from your computer**, and choose the zip. ChatGPT scans it first; some skills show **Needs Review** before they can be used.
+3. In a chat type `@human-touch`.
 
 **Troubleshooting**
-- *No Skills tab:* your plan or workspace doesn't have Skills, or your admin turned off uploads. Use the website's "Any chat AI" prompt, or a Custom GPT: paste `SKILL.md` into Instructions and add the `references/` files as Knowledge. The scripts won't run there; the skill falls back to reading-based checks.
-- *Listed but "not available in this session":* start a new chat; if it persists, delete the skill and upload the zip again.
+- *"Plugin archive must contain…"*: you chose `human-touch.zip` in the **New Plugin** screen. Use `human-touch-plugin.zip` there.
+- *No Add button or Skills tab:* your plan or workspace admin hasn't enabled uploads. Use the website's "Any chat AI" prompt, or a Custom GPT: paste `SKILL.md` into Instructions and add the `references/` files as Knowledge. The scripts won't run there; the skill falls back to reading-based checks.
+- *Listed but "not available in this session":* start a new chat; if it persists, remove it and upload again.
 
-Docs: [Skills in ChatGPT](https://help.openai.com/en/articles/20001066)
+Docs: [Skills in ChatGPT](https://help.openai.com/en/articles/20001066) · [Building plugins](https://developers.openai.com/codex/plugins/build)
 
 ## Google Antigravity (app, IDE and CLI)
 

@@ -87,7 +87,7 @@ Human Touch checks 40+ patterns in all. Full list: [`patterns.md`](skills/human-
 |---|---|---|
 | **Claude Code** | One line below, or `/plugin marketplace add syed-imadulla/Human-Touch` then `/plugin install human-touch@human-touch-marketplace` | type `/human-touch` |
 | **Claude app** (web, desktop) | Turn on code execution in **Settings → Capabilities**, then **Customize → Skills → + → Create skill → Upload a skill** → [`human-touch.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip) (don't unzip it) and switch it on | ask *"use Human Touch on this"*, or type `/human-touch` |
-| **ChatGPT** (Business, Enterprise, Healthcare, Edu) | **Plugins → Skills → Create → Upload from your computer** → [`human-touch.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip) | type `@human-touch` |
+| **ChatGPT** | **Plugins → Add → New Plugin** → [`human-touch-plugin.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch-plugin.zip) (the plugin zip, not `human-touch.zip`). Business/Enterprise/Edu can also use **Plugins → Skills → Create → Upload from your computer** → `human-touch.zip` | type `@human-touch` |
 | **Antigravity** (app, IDE, CLI) | One line below | type `/human-touch` (IDE: mention *Human Touch*) |
 | **Codex** | One line below | type `$human-touch` |
 | **Any other AI** | No install: copy the prompt from the [website](https://syed-imadulla.github.io/Human-Touch/#install) ("Any chat AI" tab) | paste your text |
@@ -118,7 +118,7 @@ $ProgressPreference="SilentlyContinue"; [Net.ServicePointManager]::SecurityProto
 $ProgressPreference="SilentlyContinue"; [Net.ServicePointManager]::SecurityProtocol="Tls12"; $z="$env:TEMP\ht.zip"; iwr -UseBasicParsing https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -OutFile $z; Expand-Archive $z "$HOME\.agents\skills" -Force
 ```
 
-Restart the app or start a new chat afterwards (Antigravity CLI: `/skills reload`). To update, run the same line again. To check an install, run `python3 ~/.claude/skills/human-touch/scripts/doctor.py` (use your folder). ChatGPT Free and Plus don't have Skills yet; use the "Any chat AI" prompt there. Step-by-step help and troubleshooting: [`docs/INSTALL.md`](docs/INSTALL.md).
+Restart the app or start a new chat afterwards (Antigravity CLI: `/skills reload`). To update, run the same line again. To check an install, run `python3 ~/.claude/skills/human-touch/scripts/doctor.py` (use your folder). No **Add** button in ChatGPT's Plugins page? Use the "Any chat AI" prompt there. Step-by-step help and troubleshooting: [`docs/INSTALL.md`](docs/INSTALL.md).
 
 ---
 

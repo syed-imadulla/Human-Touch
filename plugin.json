@@ -1,0 +1,27 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "human-touch",
+  "version": "2.1.1",
+  "description": "Clear, specific writing in your own voice for research papers, theses, emails and posts. Keeps meaning, data and citations intact, shows every change, checks citations and drafts an AI-use disclosure.",
+  "author": {
+    "name": "Syed Imadulla"
+  },
+  "homepage": "https://syed-imadulla.github.io/Human-Touch/",
+  "repository": "https://github.com/syed-imadulla/Human-Touch",
+  "license": "MIT",
+  "keywords": [
+    "writing",
+    "editing",
+    "academic",
+    "research",
+    "clarity"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Human Touch",
+        "category": "Productivity"
+      }
+    }
+  }
+}

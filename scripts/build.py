@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the release artefacts into dist/ and docs/:
   dist/human-touch.zip         the skill (Claude app, ChatGPT Skills, Antigravity, Claude Code)
-  dist/human-touch-plugin.zip  Claude Code plugin layout (optional; same skill inside)
+  dist/human-touch-plugin.zip  plugin layout for ChatGPT Plugins, Codex and Claude Code (same skill inside)
   docs/assets/rules.js         website copy of the scanner rules, generated from rules.json
   dist/SHA256SUMS              checksums of the zips
 The version lives in one place, skills/human-touch/scripts/humantouch/__init__.py. This
@@ -30,7 +30,8 @@ def sync_json(path, setter):
         print("set version", VERSION, "in", os.path.relpath(path, root))
 
 sync_json(os.path.join(SKILL, "scripts", "humantouch", "rules.json"), lambda d: d.__setitem__("version", VERSION))
-sync_json(os.path.join(root, ".claude-plugin", "plugin.json"), lambda d: d.__setitem__("version", VERSION))
+for manifest in (("plugin.json",), (".claude-plugin", "plugin.json"), (".codex-plugin", "plugin.json")):
+    sync_json(os.path.join(root, *manifest), lambda d: d.__setitem__("version", VERSION))
 sync_json(os.path.join(root, ".claude-plugin", "marketplace.json"),
           lambda d: [p.__setitem__("version", VERSION) for p in d.get("plugins", [])])
 site = os.path.join(root, "docs", "index.html")
@@ -65,7 +66,23 @@ print("built", skill_zip)
 
 plugin_zip = os.path.join(root, "dist", "human-touch-plugin.zip")
 with zipfile.ZipFile(plugin_zip, "w") as z:
+    # One archive for ChatGPT (Plugins > Add > New Plugin), Codex and Claude Code:
+    # portable plugin.json at the root, plus the Codex and Claude manifests.
+    add(z, os.path.join(root, "plugin.json"), "plugin.json")
+    add(z, os.path.join(root, ".codex-plugin", "plugin.json"), ".codex-plugin/plugin.json")
     add(z, os.path.join(root, ".claude-plugin", "plugin.json"), ".claude-plugin/plugin.json")
+    readme = (f"# Human Touch {VERSION}\n\n"
+              "Refines academic and professional writing so it reads clearly and naturally in your own voice, "
+              "while keeping your meaning, claims, uncertainty, data, citations and technical content intact. "
+              "It shows every change with the reason, runs meaning and citation checks, and drafts an AI-use "
+              "disclosure for academic work. It is not for evading AI detectors.\n\n"
+              "Use: ask for Human Touch by name, or type @human-touch (ChatGPT), $human-touch (Codex) or "
+              "/human-touch (Claude Code).\n\n"
+              "More: https://github.com/syed-imadulla/Human-Touch\n")
+    info = zipfile.ZipInfo("README.md", STAMP)
+    info.external_attr = (0o100000 | 0o644) << 16
+    info.compress_type = zipfile.ZIP_DEFLATED
+    z.writestr(info, readme.encode("utf8"))
     add_tree(z, SKILL, "skills/human-touch")
 print("built", plugin_zip)
 
