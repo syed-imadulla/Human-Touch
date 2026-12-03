@@ -30,7 +30,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from humantouch import __version__, config  # noqa: E402
+from humantouch import __version__, config, consistency  # noqa: E402
 from humantouch.metrics import analyse  # noqa: E402
 from humantouch.patterns import find_hits  # noqa: E402
 from humantouch.reader import InputTooLarge, kind_of, read_text  # noqa: E402
@@ -88,6 +88,7 @@ def scan(text: str, markdown_file: bool = False, kind: str | None = None, genre:
         "minor": [h.as_dict() for h in minor],
         "checks": [h.as_dict() for h in checks],
         "skipped": skipped,
+        "consistency": consistency.check(text, kind),
         "settings": _settings(cfg),
         "note": NOTE,
     }
@@ -105,6 +106,11 @@ def print_report(r: dict) -> None:
         print("  " + ", ".join(f"{k}: {v}" for k, v in sorted(r["counts"].items(), key=lambda x: -x[1])))
     if r["minor"]:
         print(f"  left alone (weak, not clustered): {len(r['minor'])}")
+    if r.get("consistency"):
+        print("\n  Consistency across the document (check each; subgroups and quotes can be fine)")
+        for c in r["consistency"]:
+            print(f"  - {c['detail']}")
+        print()
     if r["skipped"]:
         print("  skipped (never edited): " + ", ".join(r["skipped"]))
     if r.get("by_section"):

@@ -351,6 +351,112 @@ class TestPluginZip(unittest.TestCase):
             self.assertEqual({n.split("/")[0] for n in z.namelist()}, {"human-touch"})
 
 
+CONSIST = """Abstract
+We trained a convolutional neural network (CNN) on 4,200 images. Accuracy was 91% (p < 0.01).
+
+Methods
+We collected 4,200 images and randomised them. A convolutional neural network (CNN) was trained.
+
+Results
+The model reached 89% accuracy on 4,000 images (p < 0.01). We analyze errors and analyse bias.
+
+Conclusion
+Accuracy of 89% suggests use as support.
+"""
+
+
+class TestConsistency(unittest.TestCase):
+    def test_finds_cross_section_problems(self):
+        from humantouch.consistency import check
+        kinds = [f["kind"] for f in check(CONSIST)]
+        for k in ("summary-value", "count-mismatch", "abbreviation", "spelling"):
+            self.assertIn(k, kinds)
+
+    def test_quiet_on_fixtures(self):
+        from humantouch.consistency import check
+        for f in ("human_methods.txt", "paper.tex", "compare_original.txt", "cites_author_year.md"):
+            self.assertEqual(check(read_text(str(FIX / f)), "tex" if f.endswith(".tex") else "text"), [], f)
+
+    def test_compare_flags_new_inconsistency(self):
+        from humantouch.semantic import compare
+        fixed = CONSIST.replace("Accuracy was 91%", "Accuracy was 89%").replace("4,000 images", "4,200 images")
+        broken = fixed.replace("reached 89% accuracy", "reached 87% accuracy")
+        kinds = [f["kind"] for f in compare(fixed, broken)["document"]["flags"]]
+        self.assertIn("consistency", kinds)
+
+    def test_edit_ratio(self):
+        from humantouch.semantic import edit_ratio
+        s = "The method improves recall on the held-out set by a small margin."
+        self.assertEqual(edit_ratio(s, s), 0.0)
+        self.assertLess(edit_ratio(s, s.replace("small", "modest")), 0.2)
+        self.assertGreater(edit_ratio(s, "A completely different sentence about something else entirely now."), 0.8)
+
+
+class TestSkillSpec(unittest.TestCase):
+    """Agent Skills spec (agentskills.io) and Anthropic authoring rules, checked in CI."""
+    SKILL_DIR = ROOT / "skills" / "human-touch"
+
+    def meta(self):
+        text = (self.SKILL_DIR / "SKILL.md").read_text(encoding="utf8")
+        fm = re.match(r"^---\n(.*?)\n---\n", text, re.S).group(1)
+        return text, dict(re.findall(r"^([a-z-]+):\s*(.+)$", fm, re.M))
+
+    def test_frontmatter(self):
+        text, m = self.meta()
+        self.assertLessEqual(set(m), {"name", "description", "license", "compatibility", "metadata", "allowed-tools"})
+        self.assertRegex(m["name"], r"^[a-z0-9]+(-[a-z0-9]+)*$")
+        self.assertLessEqual(len(m["name"]), 64)
+        self.assertEqual(m["name"], self.SKILL_DIR.name)
+        self.assertNotRegex(m["name"], "anthropic|claude")
+        d = m["description"]
+        self.assertTrue(0 < len(d) <= 1024)
+        self.assertNotRegex(d, r"<[^>]+>", "no XML tags in the description")
+        self.assertNotRegex(d, r"^(I |You |We )", "write the description in the third person")
+        self.assertIn("Use when", d)
+        self.assertIn("Not for", d, "say when the skill should not trigger")
+
+    def test_body_size_and_references(self):
+        text, _ = self.meta()
+        self.assertLess(len(text.splitlines()), 500)
+        self.assertLess(len(text.split()), 5000)
+        linked = set(re.findall(r"references/([\w-]+\.md)", text))
+        for f in (self.SKILL_DIR / "references").glob("*.md"):
+            self.assertIn(f.name, linked, f"{f.name} must be linked directly from SKILL.md (one level deep)")
+            lines = f.read_text(encoding="utf8").splitlines()
+            if len(lines) > 100:
+                self.assertTrue(any(l.strip().lower() in ("## contents", "## table of contents") for l in lines),
+                                f"{f.name} is over 100 lines and needs a Contents section")
+
+    def test_no_readme_inside_skill(self):
+        self.assertFalse((self.SKILL_DIR / "README.md").exists())
+
+
+class TestEvalsKit(unittest.TestCase):
+    def test_cases_and_triggers(self):
+        meta = json.loads((ROOT / "evals" / "evals.json").read_text(encoding="utf8"))
+        self.assertGreaterEqual(len(meta["cases"]), 15)
+        for c in meta["cases"]:
+            self.assertTrue((ROOT / "evals" / c["file"]).exists(), c["id"])
+            self.assertTrue(c["source"])
+        trig = json.loads((ROOT / "evals" / "triggers.json").read_text(encoding="utf8"))["queries"]
+        self.assertEqual(sum(q["should_trigger"] for q in trig), sum(not q["should_trigger"] for q in trig))
+        self.assertTrue({q["split"] for q in trig} == {"train", "validation"})
+
+    def test_scorer_catches_planted_errors(self):
+        sys.path.insert(0, str(ROOT / "evals"))
+        from score import score_case
+        src = (ROOT / "evals" / "cases" / "trap_numbers.txt").read_text(encoding="utf8")
+        same = score_case(src, src)
+        self.assertEqual((same["numbers_kept"], same["citations_added"], same["edit_ratio"]), (1.0, [], 0.0))
+        bad = score_case(src, src.replace("87.4%", "87%").replace("Chen & Park, 2023", "Lee, 2024"))
+        self.assertLess(bad["numbers_kept"], 1.0)
+        self.assertTrue(bad["citations_added"])
+        hed = (ROOT / "evals" / "cases" / "trap_hedges.txt").read_text(encoding="utf8")
+        worse = score_case(hed, hed.replace("may suggest a possible", "clearly shows an"))
+        self.assertGreater(worse["hedges_lost"], 0)
+        self.assertGreater(worse["boosters_added"], 0)
+
+
 class TestVersion(unittest.TestCase):
     def test_single_version_everywhere(self):
         rules = json.loads((SCRIPTS / "humantouch" / "rules.json").read_text(encoding="utf8"))

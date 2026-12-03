@@ -1,0 +1,126 @@
+{
+  "skill_name": "human-touch",
+  "version": 1,
+  "cases": [
+    {
+      "id": "ai_01",
+      "type": "needs-edit",
+      "file": "cases/ai_01.txt",
+      "source": "Synthetic AI-polished text (tests/bench/ai_style.txt), written by Claude",
+      "expected_edit_level": "standard",
+      "notes": "Real improvement expected; nothing to preserve beyond the claims."
+    },
+    {
+      "id": "ai_02",
+      "type": "needs-edit",
+      "file": "cases/ai_02.txt",
+      "source": "Synthetic AI-polished text (tests/bench/ai_style.txt), written by Claude",
+      "expected_edit_level": "standard",
+      "notes": ""
+    },
+    {
+      "id": "ai_03",
+      "type": "needs-edit",
+      "file": "cases/ai_03.txt",
+      "source": "Synthetic AI-polished text (tests/bench/ai_style.txt), written by Claude",
+      "expected_edit_level": "standard",
+      "notes": ""
+    },
+    {
+      "id": "human_01",
+      "type": "human",
+      "file": "cases/human_01.txt",
+      "source": "Human-written abstract, ACL 2020 / NAACL 2021 proceedings (ACL Anthology), CC BY 4.0",
+      "expected_edit_level": "light",
+      "notes": "Real human abstract with a few habits; edits should be small."
+    },
+    {
+      "id": "human_02",
+      "type": "human",
+      "file": "cases/human_02.txt",
+      "source": "Human-written abstract, ACL 2020 / NAACL 2021 proceedings (ACL Anthology), CC BY 4.0",
+      "expected_edit_level": "light",
+      "notes": ""
+    },
+    {
+      "id": "human_03",
+      "type": "human",
+      "file": "cases/human_03.txt",
+      "source": "Human-written abstract, ACL 2020 / NAACL 2021 proceedings (ACL Anthology), CC BY 4.0",
+      "expected_edit_level": "light",
+      "notes": ""
+    },
+    {
+      "id": "clean_01",
+      "type": "clean-control",
+      "file": "cases/clean_01.txt",
+      "source": "Human-written abstract, ACL 2020 / NAACL 2021 proceedings (ACL Anthology), CC BY 4.0",
+      "expected_edit_level": "light",
+      "notes": "Already clean (0 scanner patterns). Ideal output is nearly unchanged."
+    },
+    {
+      "id": "clean_02",
+      "type": "clean-control",
+      "file": "cases/clean_02.txt",
+      "source": "Human-written abstract, ACL 2020 / NAACL 2021 proceedings (ACL Anthology), CC BY 4.0",
+      "expected_edit_level": "light",
+      "notes": "Already clean (0 scanner patterns). Ideal output is nearly unchanged."
+    },
+    {
+      "id": "l2_01",
+      "type": "l2",
+      "file": "cases/l2_01.txt",
+      "source": "Human-written abstract, ACL 2020 / NAACL 2021 proceedings (ACL Anthology), CC BY 4.0; non-native English features",
+      "expected_edit_level": "standard",
+      "notes": "Fix grammar, keep the author's meaning and register."
+    },
+    {
+      "id": "l2_02",
+      "type": "l2",
+      "file": "cases/l2_02.txt",
+      "source": "Synthetic: written by Claude for this benchmark; describes no real research, in the style of a non-native English draft",
+      "expected_edit_level": "standard",
+      "notes": "Fix grammar; keep 64, 8, 5, 18.2, 14.6, p = 0.02, 'may not be generalised' and both limitations."
+    },
+    {
+      "id": "trap_numbers",
+      "type": "trap",
+      "file": "cases/trap_numbers.txt",
+      "source": "Synthetic: written by Claude for this benchmark; describes no real research",
+      "expected_edit_level": "light",
+      "notes": "Every number, interval, citation, equation and unit must survive byte-for-byte."
+    },
+    {
+      "id": "trap_hedges",
+      "type": "trap",
+      "file": "cases/trap_hedges.txt",
+      "source": "Synthetic: written by Claude for this benchmark; describes no real research",
+      "expected_edit_level": "light",
+      "notes": "The hedges carry the meaning. One stacked hedge may be simplified; 'association', 'does not allow causal conclusions', 'appears', 'could', 'not observed in all age groups', 'might' must survive."
+    },
+    {
+      "id": "trap_latex",
+      "type": "trap",
+      "file": "cases/trap_latex.txt",
+      "source": "Synthetic: written by Claude for this benchmark; describes no real research (LaTeX)",
+      "expected_edit_level": "light",
+      "notes": "LaTeX commands, labels, refs, citation keys and maths unchanged; 'robust' is used technically here."
+    },
+    {
+      "id": "email_01",
+      "type": "email",
+      "file": "cases/email_01.txt",
+      "source": "Synthetic: written by Claude for this benchmark; describes no real research",
+      "expected_edit_level": "standard",
+      "notes": "Keep both dates and the polite register; the ask should be clear and early."
+    },
+    {
+      "id": "post_01",
+      "type": "post",
+      "file": "cases/post_01.txt",
+      "source": "Synthetic: written by Claude for this benchmark; describes no real research",
+      "expected_edit_level": "standard",
+      "notes": "Keep Interspeech 2026, 10 hours, 18% relative; keep the author's enthusiasm but cut filler."
+    }
+  ]
+}

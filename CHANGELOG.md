@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.2.0 (2026-12-03)
+Evidence and polish, following research on skill-authoring best practice, text-revision evaluation and publisher policy.
+
+- **Benchmark kit** (`evals/`): 15 cases (real human abstracts, clean controls, non-native English, traps for numbers, hedges and LaTeX, an email and a post), a scorer for numbers, citations, LaTeX, hedges, boosters, meaning flags, consistency and edit ratio, a blind A/B judge for a model from another family, and a 20-query trigger test. Results are pending: the kit is ready to run.
+- **Cross-section consistency check**: values in the abstract or conclusion that the body never states, sample sizes that differ between sections, abbreviations defined twice or differently, mixed British/American spelling. In `scan.py`, `compare.py` (only new problems) and `evaluate.py`.
+- **Edit ratio** in `compare.py` and `evaluate.py`: the share of words changed, to catch over-editing.
+- **SKILL.md**: description now says when *not* to use the skill; light/standard/deep edit levels; a copyable checklist with a check → fix → re-check loop; exact commands; reasons behind the rules; a "Gotchas" list; `license` field.
+- **Publisher policies** moved to a dated `references/publisher-policies.md` with sources. Springer Nature now asks for AI-assisted copy editing to be declared; IEEE guidance keeps reference lists out of AI editing. Default: recommend disclosing.
+- **Scanner**: "In today's … world/era/landscape" caught with up to three words between (e.g. "rapidly evolving AI landscape"); human false-positive rate unchanged (10.3%).
+- **README**: "What it is / isn't" box and an Evidence section that separates measured claims from pending ones. Case-study guide in `docs/case-study/`. Issue templates for meaning changes, over-editing, triggering and install problems.
+- Tests check the skill against the Agent Skills spec and Anthropic's authoring rules.
+
 ## 2.1.1 (2026-12-03)
 Install fixes. Every route was re-checked against the platforms' current documentation.
 

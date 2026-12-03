@@ -41,6 +41,12 @@ Works in **Claude, ChatGPT, Antigravity and Codex** with one command: `/human-to
 
 > 🛡️ Human Touch **never invents** facts, numbers or citations. Missing details come back as `[placeholders]` for you to fill in.
 
+| ✅ What it is | ❌ What it isn't |
+|---|---|
+| An editor for writing **you** wrote (or drafted with AI and own) | A ghostwriter: it won't write papers, reviews or references from scratch |
+| Careful with claims, hedges, numbers, citations and LaTeX | A paraphraser that rewrites everything |
+| Built for researchers, thesis writers and non-native English authors | An AI-detector bypass: pattern flags are not evidence of AI use, and it never aims for detector scores |
+
 ---
 
 ## 👀 Before and after
@@ -184,7 +190,22 @@ It won't over-edit: strong tells are fixed on sight, weak ones (a lone "moreover
 | Phrases | "in today's fast-paced world", "plays a pivotal role", "paving the way" |
 | Patterns | "not only… but also", "…, highlighting the importance of", uncited "studies show" |
 | Chatbot leftovers | "Certainly!", "I hope this helps", `[insert citation]` |
+| Consistency | Values in the abstract that the results never state, sample sizes that differ between sections, abbreviations defined twice, mixed British/American spelling |
 | Kept as-is | *significant, robust, power, bias* when technical; code, equations, citations, links, the reference list |
+
+---
+
+## 📏 Evidence
+
+What has been measured so far, and what hasn't:
+
+| Claim | Evidence | Status |
+|---|---|---|
+| The scanner rarely flags real human writing | 10.3% of 300 (10.8% of 1,430) pre-ChatGPT ACL/NAACL abstracts get any flag ([BENCHMARK.md](docs/BENCHMARK.md)). For comparison, a 2023 study found AI detectors flagged 61% of non-native English (TOEFL) essays as AI-written ([Liang et al.](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10557945/)) | ✅ measured |
+| The meaning checker catches common meaning changes | Every incorrect edit in [`examples.md`](skills/human-touch/references/examples.md) is flagged (tested in CI) | ✅ measured |
+| Installs work | `npx skills add` and the ChatGPT plugin upload confirmed by a real user | ✅ confirmed |
+| Human Touch beats the same AI without it | 15-case benchmark with a blind cross-model judge: [`evals/`](evals/README.md) | ⏳ kit ready, results pending |
+| It handles a full paper end to end | Case study in Claude and ChatGPT: [`docs/case-study/`](docs/case-study/README.md) | ⏳ pending |
 
 ---
 

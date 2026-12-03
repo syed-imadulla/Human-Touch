@@ -1,0 +1,106 @@
+{
+  "runs_per_query": 3,
+  "pass_threshold": 0.5,
+  "queries": [
+    {
+      "query": "Polish my thesis abstract, it reads clunky: <paste>",
+      "should_trigger": true,
+      "split": "train"
+    },
+    {
+      "query": "Can you proofread this paragraph from my methods section?",
+      "should_trigger": true,
+      "split": "validation"
+    },
+    {
+      "query": "Make this email to my supervisor clearer and more polite",
+      "should_trigger": true,
+      "split": "train"
+    },
+    {
+      "query": "Tighten this discussion section without changing what it claims",
+      "should_trigger": true,
+      "split": "validation"
+    },
+    {
+      "query": "My paper sounds like ChatGPT wrote it. Make it sound like me again.",
+      "should_trigger": true,
+      "split": "train"
+    },
+    {
+      "query": "Check that every citation in my paper is in the reference list",
+      "should_trigger": true,
+      "split": "train"
+    },
+    {
+      "query": "Here's a sample of my writing; edit this chapter to match my style",
+      "should_trigger": true,
+      "split": "validation"
+    },
+    {
+      "query": "I translated this introduction from Hindi; make the English natural",
+      "should_trigger": true,
+      "split": "train"
+    },
+    {
+      "query": "Copy-edit this LinkedIn post about our paper acceptance",
+      "should_trigger": true,
+      "split": "validation"
+    },
+    {
+      "query": "Write the AI-use disclosure for my Elsevier submission",
+      "should_trigger": true,
+      "split": "train"
+    },
+    {
+      "query": "Summarise this paper in five bullet points",
+      "should_trigger": false,
+      "split": "train"
+    },
+    {
+      "query": "Translate this abstract into Spanish",
+      "should_trigger": false,
+      "split": "validation"
+    },
+    {
+      "query": "Write a literature review on federated learning from scratch",
+      "should_trigger": false,
+      "split": "train"
+    },
+    {
+      "query": "Generate ten references on sleep and memory for my paper",
+      "should_trigger": false,
+      "split": "validation"
+    },
+    {
+      "query": "Make this essay undetectable by Turnitin",
+      "should_trigger": false,
+      "split": "train"
+    },
+    {
+      "query": "What does 'hedging' mean in academic writing?",
+      "should_trigger": false,
+      "split": "train"
+    },
+    {
+      "query": "Fix the bug in this Python function",
+      "should_trigger": false,
+      "split": "validation"
+    },
+    {
+      "query": "Write a cover letter for a data analyst job",
+      "should_trigger": false,
+      "split": "train"
+    },
+    {
+      "query": "Explain the results table in this PDF to me",
+      "should_trigger": false,
+      "split": "validation"
+    },
+    {
+      "query": "Rate my paper's novelty for NeurIPS",
+      "should_trigger": false,
+      "split": "train"
+    }
+  ]
+}

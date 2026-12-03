@@ -15,6 +15,8 @@ Checks
   patterns     the edit did not add writing patterns (and how many it removed)
   readability  the edit did not make the text much harder to read
   stance       hedging did not collapse
+  consistency  no new mismatches between sections (values, counts, abbreviations, spelling)
+  edit size    share of words changed; a heavy rewrite of clear text is over-editing
 
 PASS means none of these automated checks failed. It does not prove the meaning is the same:
 read every flagged row in compare.py's table before accepting an edit.
@@ -61,6 +63,12 @@ def evaluate(original: str, revised: str, kind: str = "text", cfg: dict | None =
     ho = so["metrics"]["stance"]["hedges"]["per_1000"]
     hr = sr["metrics"]["stance"]["hedges"]["per_1000"]
     add("stance", not (ho >= 5 and hr < ho * 0.5), f"hedges {ho} → {hr} per 1000 words", warn=True)
+    new_c = [f for f in c["document"]["flags"] if f["kind"] == "consistency"]
+    add("consistency", not new_c, "no new cross-section inconsistencies" if not new_c else
+        f"{len(new_c)} new: " + "; ".join(f["detail"].replace("new inconsistency: ", "") for f in new_c)[:300], warn=True)
+    er = c["document"]["edit_ratio"]
+    add("edit size", er <= 0.6, f"{int(er * 100)}% of words changed" + ("" if er <= 0.6 else
+        "; that's a heavy rewrite: check the author's voice survived"), warn=True)
     verdict = "FAIL" if any(x["result"] == "FAIL" for x in checks) else "PASS"
     return {
         "version": __version__,

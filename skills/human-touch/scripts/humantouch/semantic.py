@@ -240,6 +240,17 @@ def check_pair(p: Pair, doc_orig: dict, doc_rev: dict) -> list[Flag]:
     return flags
 
 
+def edit_ratio(original: str, revised: str) -> float:
+    """Share of the original's words that were replaced, deleted or moved (0 = untouched).
+    A high ratio on text that was already clear means over-editing."""
+    a, b = original.split(), revised.split()
+    if not a:
+        return 0.0
+    sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
+    touched = sum(max(i2 - i1, j2 - j1) for op, i1, i2, j1, j2 in sm.get_opcodes() if op != "equal")
+    return round(min(touched / len(a), 1.0), 3)
+
+
 def compare(original: str, revised: str) -> dict:
     o_body, r_body = _strip_refs(original), _strip_refs(revised)
     doc_o = {"numbers": numbers(o_body), "citations": citations(o_body), "terms": terms(o_body)}
@@ -256,6 +267,10 @@ def compare(original: str, revised: str) -> dict:
     lost_n, new_n = _diff(doc_o["numbers"], doc_r["numbers"])
     lost_c, new_c = _diff(doc_o["citations"], doc_r["citations"])
 
+    from .consistency import new_issues
+    for issue in new_issues(original, revised):
+        doc_flags.append(Flag("consistency", "medium", "new inconsistency: " + issue["detail"]))
+
     changed = [p for p in pairs if p.op != "unchanged"]
     all_flags = [f for p in changed for f in p.flags] + doc_flags
     sev = Counter(f.severity for f in all_flags)
@@ -270,6 +285,7 @@ def compare(original: str, revised: str) -> dict:
             "citations_lost": [c.split(":", 1)[1] for c in lost_c],
             "citations_new": [c.split(":", 1)[1] for c in new_c],
             "flags": [f.__dict__ for f in doc_flags],
+            "edit_ratio": edit_ratio(o_body, r_body),
         },
         "pairs": [{"index": p.index, "op": p.op, "original": p.original, "revised": p.revised,
                    "flags": [f.__dict__ for f in p.flags]} for p in pairs],

@@ -37,7 +37,9 @@ def to_markdown(r: dict, flagged_only: bool = False) -> str:
     s, f = r["sentences"], r["flags"]
     out = ["# Human Touch change report", "",
            f"Sentences changed: {s['changed']} · removed: {s['removed']} · added: {s['added']}  ",
-           f"Flags: {f['high']} high · {f['medium']} medium · {f['info']} info", ""]
+           f"Flags: {f['high']} high · {f['medium']} medium · {f['info']} info  ",
+           f"Edit ratio: {int(r['document']['edit_ratio'] * 100)}% of the original's words changed "
+           "(text that was already clear should come back with a low ratio)", ""]
     d = r["document"]
     for fl in d["flags"]:
         out.append(f"- ⚠ **{fl['kind']}**: {fl['detail']}")

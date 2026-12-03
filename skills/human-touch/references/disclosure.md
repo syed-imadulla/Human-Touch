@@ -1,7 +1,5 @@
 # AI-use disclosure for academic work
 
-> **Policies last checked: December 2026.** If this date is more than 6 months old, tell the user that the rules may have changed and to check the journal's current author guidelines.
-
 Human Touch is itself an AI-assisted editing tool. Using it on a manuscript, thesis or assignment may create a disclosure obligation. Policies change often, so always tell the user to check the specific journal's or university's current guidelines on the day they submit.
 
 ## Required steps (end of every academic edit)
@@ -24,20 +22,9 @@ Human Touch is itself an AI-assisted editing tool. Using it on a manuscript, the
 **Thesis or dissertation (Indian universities, declaration page)**
 > I declare that generative AI tools ([tool name, version]) were used only for [language editing / grammar correction / …] in the preparation of this thesis. All ideas, analysis, results and conclusions are my own. I have reviewed all AI-assisted text and take full responsibility for the content.
 
-## Where to disclose (as of late 2026, verify before submitting)
+## Where to disclose
 
-| Body / publisher | Light grammar/language editing | Substantive AI help | Location |
-|---|---|---|---|
-| COPE | Not separately exempted | Disclose tool and how it was used | Methods (or similar) |
-| ICMJE journals | Describe writing assistance | Disclose at submission | Cover letter + Acknowledgments (writing) / Methods (data, analysis) |
-| Elsevier | Basic grammar/spelling checks need no declaration | Declaration required | Separate "Declaration of generative AI…" section before References |
-| Springer Nature | AI-assisted copy-editing generally exempt (some journals still ask) | Document it | Methods or equivalent |
-| IEEE | Generally outside the policy; disclosure recommended | Required: tool + sections + explanation | Acknowledgments |
-| Taylor & Francis | Allowed, but any GenAI use must be acknowledged | Required, with tool name and version | AI-usage disclosure statement |
-| Wiley | Basic language editing reportedly exempt | Declare | Methods / statement / Acknowledgments per journal |
-| Science (AAAS) | Note it | Required; may ask for prompts and version | Cover letter + Methods or Acknowledgments |
-
-AI tools can never be listed as authors, and authors remain fully responsible for everything in the manuscript.
+Publisher rules differ and change often: see `publisher-policies.md` (dated). **When unsure, recommend disclosing**: a disclosure nobody needed costs nothing; a missing one can be treated as misconduct.
 
 ## India
 
