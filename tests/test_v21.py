@@ -302,14 +302,28 @@ class TestInstallDocs(unittest.TestCase):
     def test_every_platform_documented(self):
         for f in ("README.md", "docs/INSTALL.md", "docs/index.html"):
             t = self.text(f)
-            for needle in ("~/.claude/skills", "~/.gemini/config/skills", "~/.agents/skills", "Expand-Archive",
-                           "Customize → Skills", "Upload from your computer", "Business"):
+            for needle in ("npx skills add syed-imadulla/Human-Touch -g -a claude-code",
+                           "npx skills add syed-imadulla/Human-Touch -g -a antigravity",
+                           "npx skills add syed-imadulla/Human-Touch -g -a codex",
+                           "Customize → Skills", "human-touch-plugin.zip", "New Plugin"):
                 self.assertIn(needle, t, f"{f} is missing {needle}")
+        guide = self.text("docs/INSTALL.md")  # fallback without Node.js
+        for needle in ("~/.claude/skills", "~/.gemini/config/skills", "~/.agents/skills", "Expand-Archive", "curl -fsSL"):
+            self.assertIn(needle, guide)
 
-    def test_one_liners_identical_everywhere(self):
-        rx = re.compile(r"mkdir -p ~/\.claude/skills &(?:amp;)?& curl [^<\n]+")
-        found = {f: {m.replace("&amp;", "&") for m in rx.findall(self.text(f))} for f in ("README.md", "docs/INSTALL.md", "docs/index.html")}
-        self.assertEqual(len(set.union(*found.values())), 1, found)
+    def test_plugin_zip_only_in_chatgpt_tab(self):
+        site = self.text("docs/index.html")
+        gpt = site[site.index('id="tab-gpt"'):site.index('id="tab-codex"')]
+        self.assertEqual(site.count("human-touch-plugin.zip"), gpt.count("human-touch-plugin.zip"))
+
+    def test_npx_commands_identical_everywhere(self):
+        rx = re.compile(r"npx skills add syed-imadulla/Human-Touch(?: -g -a [a-z-]+)?")
+        found = {f: set(rx.findall(self.text(f))) for f in ("README.md", "docs/INSTALL.md", "docs/index.html")}
+        for f, cmds in found.items():
+            self.assertTrue(cmds <= {"npx skills add syed-imadulla/Human-Touch",
+                                     "npx skills add syed-imadulla/Human-Touch -g -a claude-code",
+                                     "npx skills add syed-imadulla/Human-Touch -g -a antigravity",
+                                     "npx skills add syed-imadulla/Human-Touch -g -a codex"}, (f, cmds))
 
     def test_installers_use_current_folders(self):
         sh, ps = self.text("install.sh"), self.text("install.ps1")

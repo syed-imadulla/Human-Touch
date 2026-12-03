@@ -3,8 +3,9 @@
 ## 2.1.1 (2026-12-03)
 Install fixes. Every route was re-checked against the platforms' current documentation.
 
-- **ChatGPT plugins:** `human-touch-plugin.zip` is now a full plugin (portable `plugin.json`, `.codex-plugin/plugin.json`, `.claude-plugin/plugin.json`, README). Use it in **Plugins → Add → New Plugin**; `human-touch.zip` is a skill and that screen rejects it. Both zips are now offered side by side on the website, in the README and on every GitHub release.
+- **ChatGPT plugins:** `human-touch-plugin.zip` is now a full plugin (portable `plugin.json`, `.codex-plugin/plugin.json`, `.claude-plugin/plugin.json`, README). Use it in **Plugins → Add → New Plugin**; `human-touch.zip` is a skill and that screen rejects it.
 - **ChatGPT skills:** the upload menu is now Plugins → Skills → Create → Upload from your computer, and Skills are only on Business, Enterprise, Healthcare and Edu. The docs say so and point Free and Plus users to the copy-paste prompt.
+- **One short install command:** `npx skills add syed-imadulla/Human-Touch` (the open-source skills CLI) for Claude Code, Antigravity and Codex on every OS. The curl and PowerShell one-liners stay in INSTALL.md for machines without Node.js.
 - **Windows:** PowerShell one-line installs for Claude Code, Antigravity and Codex. The tools no longer crash when printing ✓ or → to a cp1252 console.
 - **No more duplicates:** the installers put one copy in `~/.gemini/config/skills` (read by the Antigravity app, IDE and CLI) and one in `~/.agents/skills` (Codex). They remove copies older installers left in `~/.gemini/antigravity/skills` and `~/.codex/skills`, which made the skill appear twice. `doctor.py` warns about duplicates.
 - **One-line installs fail loudly** (`curl -f`) instead of unzipping an error page, and fall back to Python when `unzip` isn't installed.

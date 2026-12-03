@@ -18,7 +18,7 @@ Works in **Claude, Antigravity and ChatGPT** with one command: `/human-touch`.
 [![Checks](https://github.com/syed-imadulla/Human-Touch/actions/workflows/check.yml/badge.svg)](https://github.com/syed-imadulla/Human-Touch/actions/workflows/check.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-[Website](https://syed-imadulla.github.io/Human-Touch/) · [Download skill](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip) · [ChatGPT plugin](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch-plugin.zip) · [Live scanner](https://syed-imadulla.github.io/Human-Touch/#scan) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
+[Website](https://syed-imadulla.github.io/Human-Touch/) · [Download](https://github.com/syed-imadulla/Human-Touch/releases/latest) · [Live scanner](https://syed-imadulla.github.io/Human-Touch/#scan) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
 
 </div>
 
@@ -83,49 +83,22 @@ Human Touch checks 40+ patterns in all. Full list: [`patterns.md`](skills/human-
 
 ## ⚡ Install
 
-**Two downloads, same skill inside:**
+```bash
+npx skills add syed-imadulla/Human-Touch
+```
 
-| File | Use it for |
-|---|---|
-| [`human-touch.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip) | Claude app, Claude Code, Antigravity, Codex, and ChatGPT's **Skills** tab |
-| [`human-touch-plugin.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch-plugin.zip) | ChatGPT **Plugins → Add → New Plugin**, for accounts without the Skills option (also works in Codex and Claude Code) |
+One command for Claude Code, Antigravity and Codex on macOS, Linux and Windows (needs [Node.js](https://nodejs.org) 22+). It asks which apps to install to; add `-g -a claude-code`, `-g -a antigravity` or `-g -a codex` to skip the questions.
 
 | Where | Install | Then |
 |---|---|---|
-| **Claude Code** | One line below, or `/plugin marketplace add syed-imadulla/Human-Touch` then `/plugin install human-touch@human-touch-marketplace` | type `/human-touch` |
-| **Claude app** (web, desktop) | Turn on code execution in **Settings → Capabilities**, then **Customize → Skills → + → Create skill → Upload a skill** → [`human-touch.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip) (don't unzip it) and switch it on | ask *"use Human Touch on this"*, or type `/human-touch` |
-| **ChatGPT** | **Plugins → Add → New Plugin** → [`human-touch-plugin.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch-plugin.zip) (the plugin zip, not `human-touch.zip`). Business/Enterprise/Edu can also use **Plugins → Skills → Create → Upload from your computer** → `human-touch.zip` | type `@human-touch` |
-| **Antigravity** (app, IDE, CLI) | One line below | type `/human-touch` (IDE: mention *Human Touch*) |
-| **Codex** | One line below | type `$human-touch` |
+| **Claude Code** | `npx skills add syed-imadulla/Human-Touch -g -a claude-code`, or the plugin: `/plugin marketplace add syed-imadulla/Human-Touch` then `/plugin install human-touch@human-touch-marketplace` | type `/human-touch` |
+| **Antigravity** (app, IDE, CLI) | `npx skills add syed-imadulla/Human-Touch -g -a antigravity` | type `/human-touch` (IDE: mention *Human Touch*) |
+| **Codex** | `npx skills add syed-imadulla/Human-Touch -g -a codex` | type `$human-touch` |
+| **Claude app** (web, desktop) | Turn on code execution in **Settings → Capabilities**, then **Customize → Skills → + → Create skill → Upload a skill** → [`human-touch.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip) and switch it on | ask *"use Human Touch on this"*, or type `/human-touch` |
+| **ChatGPT** | **Plugins → Add → New Plugin** → [`human-touch-plugin.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch-plugin.zip). Business/Enterprise/Edu can instead use **Plugins → Skills → Create → Upload from your computer** → `human-touch.zip` | type `@human-touch` |
 | **Any other AI** | No install: copy the prompt from the [website](https://syed-imadulla.github.io/Human-Touch/#install) ("Any chat AI" tab) | paste your text |
 
-**macOS / Linux / WSL**
-
-```bash
-# Claude Code
-mkdir -p ~/.claude/skills && curl -fsSL https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -o /tmp/ht.zip && (unzip -oq /tmp/ht.zip -d ~/.claude/skills 2>/dev/null || python3 -m zipfile -e /tmp/ht.zip ~/.claude/skills)
-
-# Antigravity
-mkdir -p ~/.gemini/config/skills && curl -fsSL https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -o /tmp/ht.zip && (unzip -oq /tmp/ht.zip -d ~/.gemini/config/skills 2>/dev/null || python3 -m zipfile -e /tmp/ht.zip ~/.gemini/config/skills)
-
-# Codex
-mkdir -p ~/.agents/skills && curl -fsSL https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -o /tmp/ht.zip && (unzip -oq /tmp/ht.zip -d ~/.agents/skills 2>/dev/null || python3 -m zipfile -e /tmp/ht.zip ~/.agents/skills)
-```
-
-**Windows (PowerShell)**
-
-```powershell
-# Claude Code
-$ProgressPreference="SilentlyContinue"; [Net.ServicePointManager]::SecurityProtocol="Tls12"; $z="$env:TEMP\ht.zip"; iwr -UseBasicParsing https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -OutFile $z; Expand-Archive $z "$HOME\.claude\skills" -Force
-
-# Antigravity
-$ProgressPreference="SilentlyContinue"; [Net.ServicePointManager]::SecurityProtocol="Tls12"; $z="$env:TEMP\ht.zip"; iwr -UseBasicParsing https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -OutFile $z; Expand-Archive $z "$HOME\.gemini\config\skills" -Force
-
-# Codex
-$ProgressPreference="SilentlyContinue"; [Net.ServicePointManager]::SecurityProtocol="Tls12"; $z="$env:TEMP\ht.zip"; iwr -UseBasicParsing https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -OutFile $z; Expand-Archive $z "$HOME\.agents\skills" -Force
-```
-
-Restart the app or start a new chat afterwards (Antigravity CLI: `/skills reload`). To update, run the same line again. To check an install, run `python3 ~/.claude/skills/human-touch/scripts/doctor.py` (use your folder). No **Add** button in ChatGPT's Plugins page? Use the "Any chat AI" prompt there. Step-by-step help and troubleshooting: [`docs/INSTALL.md`](docs/INSTALL.md).
+No Node.js? [`docs/INSTALL.md`](docs/INSTALL.md) has one-line `curl` and PowerShell commands, plus step-by-step help and troubleshooting for every app. To update, run the install again.
 
 ---
 

@@ -71,7 +71,6 @@
         <a class="btn ink-btn" href="downloads/human-touch.zip" download><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg> Download human-touch.zip</a>
         <a class="btn ghost" href="#spot">Spot the tells →</a>
       </div>
-      <p class="tiny">Using ChatGPT without the Skills option? <a href="downloads/human-touch-plugin.zip" download>Get the ChatGPT plugin zip</a> and add it in <b>Plugins → Add → New Plugin</b>.</p>
       <p class="tiny">Free and open source · Never invents facts, data or citations · Made by <a href="https://github.com/syed-imadulla" rel="noopener noreferrer">Syed Imadulla</a></p>
     </div>
 
@@ -258,15 +257,18 @@
     </div>
 
     <div class="tabpanel" id="tab-code" hidden>
-      <p><b>macOS / Linux / WSL</b></p><div class="term"><button class="copy" data-copy="mkdir -p ~/.claude/skills &amp;&amp; curl -fsSL https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -o /tmp/ht.zip &amp;&amp; (unzip -oq /tmp/ht.zip -d ~/.claude/skills 2&gt;/dev/null || python3 -m zipfile -e /tmp/ht.zip ~/.claude/skills)">copy</button><span class="p">$</span> mkdir -p ~/.claude/skills &amp;&amp; curl -fsSL https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -o /tmp/ht.zip &amp;&amp; (unzip -oq /tmp/ht.zip -d ~/.claude/skills 2&gt;/dev/null || python3 -m zipfile -e /tmp/ht.zip ~/.claude/skills)</div><p><b>Windows</b> (PowerShell)</p><div class="term"><button class="copy" data-copy="$ProgressPreference=&quot;SilentlyContinue&quot;; [Net.ServicePointManager]::SecurityProtocol=&quot;Tls12&quot;; $z=&quot;$env:TEMP\ht.zip&quot;; iwr -UseBasicParsing https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -OutFile $z; Expand-Archive $z &quot;$HOME\.claude\skills&quot; -Force">copy</button><span class="p">PS&gt;</span> $ProgressPreference="SilentlyContinue"; [Net.ServicePointManager]::SecurityProtocol="Tls12"; $z="$env:TEMP\ht.zip"; iwr -UseBasicParsing https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -OutFile $z; Expand-Archive $z "$HOME\.claude\skills" -Force</div>
+      <p><b>One command</b> (macOS, Linux, Windows; needs Node.js 22+):</p>
+      <div class="term"><button class="copy" data-copy="npx skills add syed-imadulla/Human-Touch -g -a claude-code">copy</button><span class="p">$</span> npx skills add syed-imadulla/Human-Touch -g -a claude-code</div>
       <p>Start a new Claude Code session and type <code>/human-touch</code>, then paste your text.</p>
-      <div class="note"><b>Prefer plugins?</b> Run <code>/plugin marketplace add syed-imadulla/Human-Touch</code>, then <code>/plugin install human-touch@human-touch-marketplace</code>. The command may show as <code>/human-touch:human-touch</code>.</div>
+      <div class="note"><b>Prefer plugins?</b> In Claude Code run <code>/plugin marketplace add syed-imadulla/Human-Touch</code>, then <code>/plugin install human-touch@human-touch-marketplace</code>.</div>
+      <div class="note"><b>No Node.js?</b> Download <a href="downloads/human-touch.zip" download>human-touch.zip</a> and unzip it into <code>~/.claude/skills/</code>, or see the <a href="https://github.com/syed-imadulla/Human-Touch/blob/main/docs/INSTALL.md" rel="noopener noreferrer">install guide</a> for one-line curl and PowerShell commands.</div>
     </div>
 
     <div class="tabpanel" id="tab-ag" hidden>
-      <p><b>macOS / Linux / WSL</b></p><div class="term"><button class="copy" data-copy="mkdir -p ~/.gemini/config/skills &amp;&amp; curl -fsSL https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -o /tmp/ht.zip &amp;&amp; (unzip -oq /tmp/ht.zip -d ~/.gemini/config/skills 2&gt;/dev/null || python3 -m zipfile -e /tmp/ht.zip ~/.gemini/config/skills)">copy</button><span class="p">$</span> mkdir -p ~/.gemini/config/skills &amp;&amp; curl -fsSL https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -o /tmp/ht.zip &amp;&amp; (unzip -oq /tmp/ht.zip -d ~/.gemini/config/skills 2&gt;/dev/null || python3 -m zipfile -e /tmp/ht.zip ~/.gemini/config/skills)</div><p><b>Windows</b> (PowerShell)</p><div class="term"><button class="copy" data-copy="$ProgressPreference=&quot;SilentlyContinue&quot;; [Net.ServicePointManager]::SecurityProtocol=&quot;Tls12&quot;; $z=&quot;$env:TEMP\ht.zip&quot;; iwr -UseBasicParsing https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -OutFile $z; Expand-Archive $z &quot;$HOME\.gemini\config\skills&quot; -Force">copy</button><span class="p">PS&gt;</span> $ProgressPreference="SilentlyContinue"; [Net.ServicePointManager]::SecurityProtocol="Tls12"; $z="$env:TEMP\ht.zip"; iwr -UseBasicParsing https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -OutFile $z; Expand-Archive $z "$HOME\.gemini\config\skills" -Force</div>
-      <p>App: open a new agent chat and type <code>/human-touch</code>. CLI: the same, after <code>/skills reload</code> if it was running. IDE: mention <i>Human Touch</i> in your request. For one project only, put the folder in <code>&lt;project&gt;/.agents/skills/</code>.</p>
-      <div class="note"><b>Listed twice?</b> Delete the old copy in <code>~/.gemini/antigravity/skills/human-touch</code>.</div>
+      <p><b>One command</b> (app, IDE and CLI; needs Node.js 22+):</p>
+      <div class="term"><button class="copy" data-copy="npx skills add syed-imadulla/Human-Touch -g -a antigravity">copy</button><span class="p">$</span> npx skills add syed-imadulla/Human-Touch -g -a antigravity</div>
+      <p>App: open a new agent chat and type <code>/human-touch</code>. CLI: the same, after <code>/skills reload</code> if it was running. IDE: mention <i>Human Touch</i> in your request.</p>
+      <div class="note"><b>No Node.js?</b> Download <a href="downloads/human-touch.zip" download>human-touch.zip</a> and unzip it into <code>~/.gemini/config/skills/</code>, or see the <a href="https://github.com/syed-imadulla/Human-Touch/blob/main/docs/INSTALL.md" rel="noopener noreferrer">install guide</a> for one-line curl and PowerShell commands.</div>
     </div>
 
     <div class="tabpanel" id="tab-gpt" hidden>
@@ -279,8 +281,10 @@
     </div>
 
     <div class="tabpanel" id="tab-codex" hidden>
-      <p><b>macOS / Linux / WSL</b></p><div class="term"><button class="copy" data-copy="mkdir -p ~/.agents/skills &amp;&amp; curl -fsSL https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -o /tmp/ht.zip &amp;&amp; (unzip -oq /tmp/ht.zip -d ~/.agents/skills 2&gt;/dev/null || python3 -m zipfile -e /tmp/ht.zip ~/.agents/skills)">copy</button><span class="p">$</span> mkdir -p ~/.agents/skills &amp;&amp; curl -fsSL https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -o /tmp/ht.zip &amp;&amp; (unzip -oq /tmp/ht.zip -d ~/.agents/skills 2&gt;/dev/null || python3 -m zipfile -e /tmp/ht.zip ~/.agents/skills)</div><p><b>Windows</b> (PowerShell)</p><div class="term"><button class="copy" data-copy="$ProgressPreference=&quot;SilentlyContinue&quot;; [Net.ServicePointManager]::SecurityProtocol=&quot;Tls12&quot;; $z=&quot;$env:TEMP\ht.zip&quot;; iwr -UseBasicParsing https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -OutFile $z; Expand-Archive $z &quot;$HOME\.agents\skills&quot; -Force">copy</button><span class="p">PS&gt;</span> $ProgressPreference="SilentlyContinue"; [Net.ServicePointManager]::SecurityProtocol="Tls12"; $z="$env:TEMP\ht.zip"; iwr -UseBasicParsing https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -OutFile $z; Expand-Archive $z "$HOME\.agents\skills" -Force</div>
+      <p><b>One command</b> (needs Node.js 22+):</p>
+      <div class="term"><button class="copy" data-copy="npx skills add syed-imadulla/Human-Touch -g -a codex">copy</button><span class="p">$</span> npx skills add syed-imadulla/Human-Touch -g -a codex</div>
       <p>Type <code>$human-touch</code>, or <code>/skills</code> to pick it.</p>
+      <div class="note"><b>No Node.js?</b> Download <a href="downloads/human-touch.zip" download>human-touch.zip</a> and unzip it into <code>~/.agents/skills/</code>, or see the <a href="https://github.com/syed-imadulla/Human-Touch/blob/main/docs/INSTALL.md" rel="noopener noreferrer">install guide</a> for one-line curl and PowerShell commands.</div>
     </div>
 
     <div class="tabpanel" id="tab-any" hidden>
@@ -288,21 +292,9 @@
       <div class="term prompt"><button class="copy" data-copy-from="promptText">copy</button><span id="promptText"></span></div>
     </div>
 
-    <div class="dl-pick reveal">
-      <div class="dl-card">
-        <span class="eyebrow">Skill</span>
-        <a class="btn ink-btn" href="downloads/human-touch.zip" download><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg> human-touch.zip</a>
-        <p>Claude app · Claude Code · Antigravity · Codex · ChatGPT <b>Skills</b> tab</p>
-      </div>
-      <div class="dl-card">
-        <span class="eyebrow">ChatGPT plugin</span>
-        <a class="btn ink-btn" href="downloads/human-touch-plugin.zip" download><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg> human-touch-plugin.zip</a>
-        <p>ChatGPT <b>Plugins → Add → New Plugin</b>, for accounts without the Skills option. Also works in Codex and Claude Code.</p>
-      </div>
-    </div>
-    <div class="dl">
+    <div class="dl reveal">
+      <a class="btn ink-btn" href="downloads/human-touch.zip" download><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg> human-touch.zip</a>
       <a class="btn ghost" href="https://github.com/syed-imadulla/Human-Touch/releases/latest" rel="noopener noreferrer">All releases ↗</a>
-      <a class="btn ghost" href="downloads/SHA256SUMS">Checksums</a>
     </div>
   </div>
 </section>
@@ -340,8 +332,7 @@
       <a href="#install">Install</a>
       <a href="#scan">Scanner</a>
       <a href="#spot">Spot the tells</a>
-      <a href="downloads/human-touch.zip" download>Download skill</a>
-      <a href="downloads/human-touch-plugin.zip" download>ChatGPT plugin</a>
+      <a href="downloads/human-touch.zip" download>Download</a>
     </div>
     <div>
       <h4>Project</h4>

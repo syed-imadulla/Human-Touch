@@ -4,15 +4,17 @@ Human Touch is an [Agent Skill](https://agentskills.io): one folder, `human-touc
 
 **Download:** [`human-touch.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip). It contains one top-level folder, `human-touch/`. Upload the zip as it is; don't unzip and re-zip it.
 
+**Quickest (Claude Code, Antigravity, Codex):** `npx skills add syed-imadulla/Human-Touch` (needs Node.js 22+). It uses the open-source [skills CLI](https://github.com/vercel-labs/skills), installs to each app's documented folder, and asks which apps you want. Set `DO_NOT_TRACK=1` to turn off its anonymous usage statistics.
+
 Menus change. These steps were checked against each platform's documentation on 3 December 2026. If a menu has moved, the platform's own help page (linked under each section) is the source of truth.
 
-| Platform | Where the skill goes | How to use it |
+| Platform | Install | How to use it |
 |---|---|---|
 | Claude app | uploaded zip | ask for Human Touch, or `/human-touch` |
-| Claude Code | `~/.claude/skills/human-touch/` or the plugin | `/human-touch` |
+| Claude Code | `npx skills add syed-imadulla/Human-Touch -g -a claude-code`, or the plugin | `/human-touch` |
 | ChatGPT | uploaded plugin zip (`human-touch-plugin.zip`) | `@human-touch` |
-| Antigravity app, IDE, CLI | `~/.gemini/config/skills/human-touch/` | `/human-touch` (IDE: mention *Human Touch*) |
-| Codex | `~/.agents/skills/human-touch/` | `$human-touch` |
+| Antigravity app, IDE, CLI | `npx skills add syed-imadulla/Human-Touch -g -a antigravity` | `/human-touch` (IDE: mention *Human Touch*) |
+| Codex | `npx skills add syed-imadulla/Human-Touch -g -a codex` | `$human-touch` |
 | Anything else | nothing to install | paste the prompt from the website's "Any chat AI" tab |
 
 ---
@@ -36,13 +38,17 @@ Docs: [Use skills in Claude](https://support.claude.com/en/articles/12512180) ·
 
 ## Claude Code
 
-macOS, Linux, WSL:
+```bash
+npx skills add syed-imadulla/Human-Touch -g -a claude-code
+```
+
+Without Node.js, on macOS, Linux, WSL:
 
 ```bash
 mkdir -p ~/.claude/skills && curl -fsSL https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -o /tmp/ht.zip && (unzip -oq /tmp/ht.zip -d ~/.claude/skills 2>/dev/null || python3 -m zipfile -e /tmp/ht.zip ~/.claude/skills)
 ```
 
-Windows PowerShell:
+Without Node.js, on Windows PowerShell:
 
 ```powershell
 $ProgressPreference="SilentlyContinue"; [Net.ServicePointManager]::SecurityProtocol="Tls12"; $z="$env:TEMP\ht.zip"; iwr -UseBasicParsing https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -OutFile $z; Expand-Archive $z "$HOME\.claude\skills" -Force
@@ -84,13 +90,17 @@ Docs: [Skills in ChatGPT](https://help.openai.com/en/articles/20001066) · [Buil
 
 All three read `~/.gemini/config/skills/`. For one project only, use `<project>/.agents/skills/`.
 
-macOS, Linux:
+```bash
+npx skills add syed-imadulla/Human-Touch -g -a antigravity
+```
+
+Without Node.js, on macOS, Linux:
 
 ```bash
 mkdir -p ~/.gemini/config/skills && curl -fsSL https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -o /tmp/ht.zip && (unzip -oq /tmp/ht.zip -d ~/.gemini/config/skills 2>/dev/null || python3 -m zipfile -e /tmp/ht.zip ~/.gemini/config/skills)
 ```
 
-Windows PowerShell:
+Without Node.js, on Windows PowerShell:
 
 ```powershell
 $ProgressPreference="SilentlyContinue"; [Net.ServicePointManager]::SecurityProtocol="Tls12"; $z="$env:TEMP\ht.zip"; iwr -UseBasicParsing https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -OutFile $z; Expand-Archive $z "$HOME\.gemini\config\skills" -Force
@@ -108,13 +118,17 @@ Docs: [Antigravity: Agent skills](https://antigravity.google/docs/skills)
 
 ## Codex (CLI, IDE extension, app)
 
-macOS, Linux:
+```bash
+npx skills add syed-imadulla/Human-Touch -g -a codex
+```
+
+Without Node.js, on macOS, Linux:
 
 ```bash
 mkdir -p ~/.agents/skills && curl -fsSL https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -o /tmp/ht.zip && (unzip -oq /tmp/ht.zip -d ~/.agents/skills 2>/dev/null || python3 -m zipfile -e /tmp/ht.zip ~/.agents/skills)
 ```
 
-Windows PowerShell:
+Without Node.js, on Windows PowerShell:
 
 ```powershell
 $ProgressPreference="SilentlyContinue"; [Net.ServicePointManager]::SecurityProtocol="Tls12"; $z="$env:TEMP\ht.zip"; iwr -UseBasicParsing https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -OutFile $z; Expand-Archive $z "$HOME\.agents\skills" -Force
@@ -153,7 +167,7 @@ The tools need Python 3.8 or newer. Without Python the skill still works; it doe
 
 ## Updating
 
-Run the same install line again, or delete the skill and upload the new zip.
+Run the same install command again, or delete the skill and upload the new zip.
 
 ## Checking the download
 
