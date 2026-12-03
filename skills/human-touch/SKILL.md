@@ -45,7 +45,7 @@ Correct and incorrect edits, with reasons: `references/examples.md`.
 
 ## Tools (run them when you can execute code)
 
-The scripts are in this skill's `scripts/` folder. Standard library only, Python 3.8+. In Claude use `python3 ${CLAUDE_SKILL_DIR}/scripts/<tool>.py`; elsewhere use the path of this skill's folder.
+The scripts are in this skill's `scripts/` folder. Standard library only, Python 3.8+. In Claude Code use `python3 ${CLAUDE_SKILL_DIR}/scripts/<tool>.py`. If that placeholder is not filled in (Claude app, ChatGPT, Antigravity, Codex), use the folder this SKILL.md was loaded from; if you don't know it, find it once with `find / -path '*human-touch/scripts/scan.py' 2>/dev/null | head -1` (Windows: `where /r %USERPROFILE% scan.py`). If no shell or Python is available, skip the tools and use the reading checks below.
 
 | Tool | Use | What it reports |
 |---|---|---|

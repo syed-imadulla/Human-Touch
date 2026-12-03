@@ -106,6 +106,12 @@ def run() -> list[dict]:
             found.append(f"{label}: {p}{ver}")
     add("installed in", True, "; ".join(found) if found else
         "no known skill folder has human-touch yet (Claude.ai and ChatGPT uploads are not visible from here)")
+    labels = {f.split(":")[0] for f in found}
+    dups = [pair for pair in (("Antigravity (global)", "Antigravity (older builds)"), ("Codex", "Codex (legacy)"))
+            if set(pair) <= labels]
+    add("duplicates", not dups, "none" if not dups else
+        "installed twice, so it may be listed twice: " + "; ".join(" and ".join(p) for p in dups)
+        + ". Delete the older copy, or re-run install.sh / install.ps1, which removes it", "WARN")
     return res
 
 

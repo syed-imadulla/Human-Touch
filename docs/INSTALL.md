@@ -1,86 +1,151 @@
 # Installing Human Touch
 
-Human Touch is an [Agent Skill](https://agentskills.io): one folder with a `SKILL.md`, reference files and three small Python scripts. Claude, ChatGPT and Google Antigravity all read this format, but each installs it differently. There is no MCP server, no backend and nothing to keep running.
+Human Touch is an [Agent Skill](https://agentskills.io): one folder, `human-touch/`, with a `SKILL.md`, reference files and small Python scripts. Claude, ChatGPT, Antigravity and Codex all read this format, but each installs it differently. There is no MCP server, no backend and nothing to keep running.
 
-**Download:** [`human-touch.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip) (one top-level folder, `human-touch/`, every file world-readable).
+**Download:** [`human-touch.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip). It contains one top-level folder, `human-touch/`. Upload the zip as it is; don't unzip and re-zip it.
 
-Menus change. These steps were checked against each platform's documentation in December 2026; if a menu has moved, the platform's own help page is the source of truth.
+Menus change. These steps were checked against each platform's documentation on 3 December 2026. If a menu has moved, the platform's own help page (linked under each section) is the source of truth.
+
+| Platform | Where the skill goes | How to use it |
+|---|---|---|
+| Claude app | uploaded zip | ask for Human Touch, or `/human-touch` |
+| Claude Code | `~/.claude/skills/human-touch/` or the plugin | `/human-touch` |
+| ChatGPT (Business, Enterprise, Healthcare, Edu) | uploaded zip | `@human-touch` |
+| Antigravity app, IDE, CLI | `~/.gemini/config/skills/human-touch/` | `/human-touch` (IDE: mention *Human Touch*) |
+| Codex | `~/.agents/skills/human-touch/` | `$human-touch` |
+| Anything else | nothing to install | paste the prompt from the website's "Any chat AI" tab |
 
 ---
 
-## Claude app (web, desktop, mobile)
+## Claude app (web and desktop)
 
-1. Turn on **Code execution and file creation** (Settings → Capabilities on Free/Pro/Max; on Team/Enterprise an owner enables it with Skills in Organization settings). Skills run in Claude's code sandbox, so this is required.
+1. Turn on **Code execution and file creation**: **Settings → Capabilities** on Free, Pro and Max. On Team and Enterprise an owner enables it, with Skills, in **Organization settings**. Skills need the code sandbox.
 2. Go to **Customize → Skills**, click **+** → **Create skill** → **Upload a skill**.
-3. Choose `human-touch.zip` (don't unzip it). The folder name inside matches the skill's `name`, as Claude requires.
-4. Switch **human-touch** on. Type `/human-touch` in any chat, or just ask for help with your writing.
+3. Choose `human-touch.zip`.
+4. Switch **human-touch** on.
+5. In a chat, ask *"Use Human Touch to tighten this abstract"*, or type `/human-touch` if your app lists skills after `/`.
 
-Uploaded skills are private to your account. Skills enabled in the Claude app also load in Claude Code when you sign in with the same account.
+Uploaded skills are private to your account. Skills in your Claude account also sync into Claude Code when you sign in there.
+
+**Troubleshooting**
+- *Upload fails:* make sure you chose the original zip. A zip whose `SKILL.md` sits at the top level (no `human-touch/` folder) or whose folder is renamed is rejected.
+- *No Skills section, or the skill never runs:* code execution is off. Turn it on (step 1).
+- *Claude ignores it:* check the switch is on, then name it: *"use the human-touch skill"*.
 
 Docs: [Use skills in Claude](https://support.claude.com/en/articles/12512180) · [Creating custom skills](https://claude.com/docs/skills/how-to)
 
 ## Claude Code
 
+macOS, Linux, WSL:
+
 ```bash
-mkdir -p ~/.claude/skills && curl -sL https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -o /tmp/ht.zip && unzip -oq /tmp/ht.zip -d ~/.claude/skills
+mkdir -p ~/.claude/skills && curl -fsSL https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -o /tmp/ht.zip && (unzip -oq /tmp/ht.zip -d ~/.claude/skills 2>/dev/null || python3 -m zipfile -e /tmp/ht.zip ~/.claude/skills)
 ```
 
-Restart Claude Code, then type `/human-touch`. For one project only, unzip into `<project>/.claude/skills/` instead.
+Windows PowerShell:
 
-Optional plugin route: `/plugin marketplace add syed-imadulla/Human-Touch`, then `/plugin install human-touch@human-touch-marketplace`. Plugin skills are namespaced, so the command may appear as `/human-touch:human-touch`.
+```powershell
+$ProgressPreference="SilentlyContinue"; [Net.ServicePointManager]::SecurityProtocol="Tls12"; $z="$env:TEMP\ht.zip"; iwr -UseBasicParsing https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -OutFile $z; Expand-Archive $z "$HOME\.claude\skills" -Force
+```
+
+Start a new Claude Code session and type `/human-touch`. For one project only, put the folder in `<project>/.claude/skills/` instead.
+
+**Plugin route** (works in Claude Code; the command may show as `/human-touch:human-touch`):
+
+```text
+/plugin marketplace add syed-imadulla/Human-Touch
+/plugin install human-touch@human-touch-marketplace
+```
 
 ## ChatGPT
 
-1. Download `human-touch.zip`.
-2. Open **Skills → Create → Upload from your computer** and choose the zip.
-3. ChatGPT scans the skill before it becomes available (usually immediately after the scan).
-4. Type `@human-touch` in a chat, or ask for writing help.
+Skills are available on **ChatGPT Business, Enterprise, Healthcare and Edu**, and a workspace admin can turn uploads off. Free and Plus accounts don't have them yet.
 
-Skills must be enabled for your account or workspace. If a skill shows in the list but "isn't available in this session", users have reported two causes: files inside the zip with private permissions (our zip stores every file as readable `0644`), and a short delay after upload.
+1. In the sidebar open **Plugins**, then the **Skills** tab.
+2. Select **Create** → **Upload from your computer** and choose `human-touch.zip`.
+3. ChatGPT scans the skill. Most skills are ready when the scan finishes; some show **Needs Review** first.
+4. In a chat type `@human-touch`, or just ask for writing help.
 
-No Skills menu on your plan? Create a Custom GPT, paste `SKILL.md` into Instructions and upload the `references/` files as Knowledge. The scripts won't run there; the skill falls back to reading-based checks.
+**Troubleshooting**
+- *No Skills tab:* your plan or workspace doesn't have Skills, or your admin turned off uploads. Use the website's "Any chat AI" prompt, or a Custom GPT: paste `SKILL.md` into Instructions and add the `references/` files as Knowledge. The scripts won't run there; the skill falls back to reading-based checks.
+- *Listed but "not available in this session":* start a new chat; if it persists, delete the skill and upload the zip again.
 
-Docs: [Skills in ChatGPT](https://help.openai.com/en/articles/20001066) · [OpenAI Academy: Skills](https://openai.com/academy/skills)
+Docs: [Skills in ChatGPT](https://help.openai.com/en/articles/20001066)
 
-> The repository also builds `human-touch-plugin.zip` (Claude Code plugin layout). ChatGPT's documented route is Skills upload, so use `human-touch.zip` there.
+## Google Antigravity (app, IDE and CLI)
 
-## Google Antigravity
+All three read `~/.gemini/config/skills/`. For one project only, use `<project>/.agents/skills/`.
 
-Skill locations, from the Antigravity docs:
-
-| Location | Scope |
-|---|---|
-| `<workspace-root>/.agents/skills/human-touch/` | This workspace |
-| `~/.gemini/config/skills/human-touch/` | All workspaces |
+macOS, Linux:
 
 ```bash
-mkdir -p ~/.gemini/config/skills && curl -sL https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -o /tmp/ht.zip && unzip -oq /tmp/ht.zip -d ~/.gemini/config/skills
+mkdir -p ~/.gemini/config/skills && curl -fsSL https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -o /tmp/ht.zip && (unzip -oq /tmp/ht.zip -d ~/.gemini/config/skills 2>/dev/null || python3 -m zipfile -e /tmp/ht.zip ~/.gemini/config/skills)
 ```
 
-Type `/human-touch` in the prompt panel, or let the agent pick the skill from your request. Antigravity can run the bundled scripts.
+Windows PowerShell:
 
-Antigravity also lists `agy plugin install <github-url>` for plugin bundles. This repository hasn't been tested with it, so the folder install above is the supported route. If you try `agy plugin install https://github.com/syed-imadulla/Human-Touch` and it works (or doesn't), please open an issue so this page can say so.
+```powershell
+$ProgressPreference="SilentlyContinue"; [Net.ServicePointManager]::SecurityProtocol="Tls12"; $z="$env:TEMP\ht.zip"; iwr -UseBasicParsing https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -OutFile $z; Expand-Archive $z "$HOME\.gemini\config\skills" -Force
+```
+
+- **App:** open a new agent chat and type `/human-touch`.
+- **CLI:** type `/human-touch`; if the CLI was already running, run `/skills reload` first.
+- **IDE:** the agent picks skills by context; mention *Human Touch* in your request. Check it's loaded under **Customizations** in the agent side panel.
+
+**Seeing it twice?** Older Human Touch installers also copied it into `~/.gemini/antigravity/skills/`, which the IDE still reads. Delete that copy, or re-run `install.sh` / `install.ps1`, which removes it.
+
+`agy plugin install <github-url>` exists for plugin bundles but hasn't been tested with this repository; use the folder install.
 
 Docs: [Antigravity: Agent skills](https://antigravity.google/docs/skills)
 
-## Codex and everything at once
+## Codex (CLI, IDE extension, app)
+
+macOS, Linux:
+
+```bash
+mkdir -p ~/.agents/skills && curl -fsSL https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -o /tmp/ht.zip && (unzip -oq /tmp/ht.zip -d ~/.agents/skills 2>/dev/null || python3 -m zipfile -e /tmp/ht.zip ~/.agents/skills)
+```
+
+Windows PowerShell:
+
+```powershell
+$ProgressPreference="SilentlyContinue"; [Net.ServicePointManager]::SecurityProtocol="Tls12"; $z="$env:TEMP\ht.zip"; iwr -UseBasicParsing https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -OutFile $z; Expand-Archive $z "$HOME\.agents\skills" -Force
+```
+
+Type `$human-touch`, or `/skills` to pick it. **Seeing it twice?** Older installers also used `~/.codex/skills/`; delete `~/.codex/skills/human-touch`.
+
+Docs: [Codex: Agent skills](https://developers.openai.com/codex/skills)
+
+## Everything at once, from a clone
 
 ```bash
 git clone https://github.com/syed-imadulla/Human-Touch.git && cd Human-Touch
-./install.sh            # Claude Code + Antigravity + Codex
-./install.sh codex      # or one of: claude | antigravity | codex
+./install.sh                  # Claude Code + Antigravity + Codex, and builds the zip
+./install.sh claude           # or: antigravity | codex | zip
 ```
 
-## Windows
-
-Download the repository (Code → Download ZIP) and unzip it, or `git clone` it. Then, in PowerShell inside that folder:
+Windows, in PowerShell inside the cloned or downloaded folder:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\install.ps1                  # Claude Code + Antigravity + Codex + zip
+powershell -ExecutionPolicy Bypass -File .\install.ps1
 powershell -ExecutionPolicy Bypass -File .\install.ps1 -Target claude   # or antigravity | codex | zip
 ```
 
-Skills go to `%USERPROFILE%\.claude\skills`, `%USERPROFILE%\.gemini\config\skills` and `%USERPROFILE%\.agents\skills`. The tools need Python 3.8 or newer (`py --version`). The Claude app and ChatGPT uploads work the same on Windows as anywhere else.
+## Checking it works
+
+Run the doctor from the installed folder. It checks Python, the folder name, files, permissions and duplicate copies, and runs a self-test:
+
+```bash
+python3 ~/.claude/skills/human-touch/scripts/doctor.py        # Windows: py %USERPROFILE%\.claude\skills\human-touch\scripts\doctor.py
+```
+
+Then ask the assistant: *"Use Human Touch to review this: Results suggest that the method may potentially improve accuracy."* You should get a review that keeps *suggest* and *may*, flags the stacked hedge "may potentially", and doesn't rewrite the sentence.
+
+The tools need Python 3.8 or newer. Without Python the skill still works; it does the checks by reading.
+
+## Updating
+
+Run the same install line again, or delete the skill and upload the new zip.
 
 ## Checking the download
 
@@ -91,21 +156,3 @@ sha256sum -c SHA256SUMS            # Linux
 shasum -a 256 -c SHA256SUMS        # macOS
 Get-FileHash human-touch.zip       # Windows PowerShell; compare with SHA256SUMS
 ```
-
-## Updating
-
-Run the same install command again, or upload the new zip and replace the old skill.
-
-## Checking it works
-
-Run the doctor from the installed skill folder. It checks Python, the folder name, files and permissions, and runs a self-test:
-
-```bash
-python3 ~/.claude/skills/human-touch/scripts/doctor.py
-```
-
-Then, in the assistant:
-
-Ask: `/human-touch Review this: "Results suggest that the method may potentially improve accuracy."`
-
-You should get a review that keeps *suggest* and *may*, flags the stacked hedge "may potentially", and doesn't rewrite the sentence.

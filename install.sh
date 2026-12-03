@@ -23,16 +23,24 @@ install_claude () {
   copy_skill "$HOME/.claude/skills"
 }
 
+# Remove a copy left by an older installer in a legacy folder, so the skill isn't listed twice.
+remove_old () {
+  if [ -f "$1/human-touch/SKILL.md" ]; then
+    rm -rf -- "$1/human-touch"
+    echo "  removed old duplicate: $1/human-touch"
+  fi
+}
+
 install_antigravity () {
-  echo "Antigravity (use /human-touch):"
-  copy_skill "$HOME/.gemini/config/skills"          # Antigravity 2.0 app / IDE (global)
-  copy_skill "$HOME/.gemini/antigravity/skills"     # older builds; current docs list ~/.gemini/config/skills
+  echo "Antigravity app, IDE and CLI (use /human-touch):"
+  copy_skill "$HOME/.gemini/config/skills"          # global folder shared by the app, IDE and CLI
+  remove_old "$HOME/.gemini/antigravity/skills"     # legacy folder, also read by the IDE: duplicate
 }
 
 install_codex () {
   echo "OpenAI Codex (use \$human-touch):"
-  copy_skill "$HOME/.agents/skills"
-  copy_skill "$HOME/.codex/skills"
+  copy_skill "$HOME/.agents/skills"                 # Codex user skills folder
+  remove_old "$HOME/.codex/skills"                  # older folder: would show the skill twice
 }
 
 build_zip () {

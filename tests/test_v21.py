@@ -283,6 +283,41 @@ class TestWebsiteParity(unittest.TestCase):
         self.assertEqual(py, js)
 
 
+class TestInstallDocs(unittest.TestCase):
+    """Install instructions users copy: README, INSTALL.md, website, release notes."""
+    FILES = ["README.md", "docs/INSTALL.md", "docs/index.html", "ci/release.yml"]
+
+    def text(self, f):
+        return (ROOT / f).read_text(encoding="utf8")
+
+    def test_no_outdated_routes(self):
+        for f in self.FILES:
+            t = self.text(f)
+            self.assertNotIn("curl -sL", t, f"{f}: use curl -fsSL so a failed download stops")
+            self.assertNotIn("Capabilities → Skills", t, f"{f}: old Claude menu")
+            self.assertNotIn("New Plugin", t, f"{f}: unverified ChatGPT plugin route")
+            self.assertNotRegex(t, r"(?<!older )(?<!also )-d ~/\.(codex|gemini/antigravity)/skills", f"{f}: legacy folder causes duplicates")
+
+    def test_every_platform_documented(self):
+        for f in ("README.md", "docs/INSTALL.md", "docs/index.html"):
+            t = self.text(f)
+            for needle in ("~/.claude/skills", "~/.gemini/config/skills", "~/.agents/skills", "Expand-Archive",
+                           "Customize → Skills", "Upload from your computer", "Business"):
+                self.assertIn(needle, t, f"{f} is missing {needle}")
+
+    def test_one_liners_identical_everywhere(self):
+        rx = re.compile(r"mkdir -p ~/\.claude/skills &(?:amp;)?& curl [^<\n]+")
+        found = {f: {m.replace("&amp;", "&") for m in rx.findall(self.text(f))} for f in ("README.md", "docs/INSTALL.md", "docs/index.html")}
+        self.assertEqual(len(set.union(*found.values())), 1, found)
+
+    def test_installers_use_current_folders(self):
+        sh, ps = self.text("install.sh"), self.text("install.ps1")
+        self.assertIn('copy_skill "$HOME/.gemini/config/skills"', sh)
+        self.assertNotIn('copy_skill "$HOME/.codex/skills"', sh)
+        self.assertNotIn('copy_skill "$HOME/.gemini/antigravity/skills"', sh)
+        self.assertNotRegex(ps, r"Copy-Skill \(Join-Path \$HomeDir \"\.(codex|gemini\\\\antigravity)")
+
+
 class TestVersion(unittest.TestCase):
     def test_single_version_everywhere(self):
         rules = json.loads((SCRIPTS / "humantouch" / "rules.json").read_text(encoding="utf8"))

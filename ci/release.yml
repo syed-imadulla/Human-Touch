@@ -41,12 +41,13 @@ jobs:
 
             | App | Steps |
             |---|---|
-            | **Claude app** | Customize → Skills → + → Create skill → Upload a skill → `human-touch.zip` (code execution must be on) |
-            | **ChatGPT** | Skills → Create → Upload from your computer → `human-touch.zip`, then use `@human-touch` |
-            | **Claude Code** | `/plugin marketplace add syed-imadulla/Human-Touch` then `/plugin install human-touch@human-touch-marketplace` |
-            | **Antigravity** | Unzip into `~/.gemini/config/skills/` (or `<project>/.agents/skills/`), then type `/human-touch` |
-            | **Codex** | Unzip into `~/.agents/skills/`, then use `$human-touch` |
-            | **Windows** | `powershell -ExecutionPolicy Bypass -File .\install.ps1` from the repository folder |
+            | **Claude app** | Settings → Capabilities: code execution on. Customize → Skills → + → Create skill → Upload a skill → `human-touch.zip`, switch it on |
+            | **ChatGPT** (Business, Enterprise, Healthcare, Edu) | Plugins → Skills → Create → Upload from your computer → `human-touch.zip`, then `@human-touch` |
+            | **Claude Code** | Unzip into `~/.claude/skills/`, or `/plugin marketplace add syed-imadulla/Human-Touch` then `/plugin install human-touch@human-touch-marketplace` |
+            | **Antigravity** (app, IDE, CLI) | Unzip into `~/.gemini/config/skills/`, then `/human-touch` |
+            | **Codex** | Unzip into `~/.agents/skills/`, then `$human-touch` |
+
+            One-line commands for macOS, Linux and Windows: https://github.com/syed-imadulla/Human-Touch/blob/main/docs/INSTALL.md
 
             Check the download: `sha256sum -c SHA256SUMS` (macOS: `shasum -a 256 -c SHA256SUMS`).
             Check the install: `python3 <skill folder>/scripts/doctor.py`.

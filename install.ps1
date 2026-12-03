@@ -29,16 +29,25 @@ function Install-Claude {
     Copy-Skill (Join-Path $HomeDir ".claude\skills")
 }
 
+# Remove a copy left by an older installer in a legacy folder, so the skill isn't listed twice.
+function Remove-Old([string]$Dir) {
+    $Old = Join-Path $Dir "human-touch"
+    if (Test-Path (Join-Path $Old "SKILL.md")) {
+        Remove-Item -Recurse -Force $Old
+        Write-Host "  removed old duplicate: $Old"
+    }
+}
+
 function Install-Antigravity {
-    Write-Host "Antigravity (use /human-touch):"
-    Copy-Skill (Join-Path $HomeDir ".gemini\config\skills")
-    Copy-Skill (Join-Path $HomeDir ".gemini\antigravity\skills")   # older builds
+    Write-Host "Antigravity app, IDE and CLI (use /human-touch):"
+    Copy-Skill (Join-Path $HomeDir ".gemini\config\skills")       # shared by the app, IDE and CLI
+    Remove-Old (Join-Path $HomeDir ".gemini\antigravity\skills")  # legacy: the IDE would list it twice
 }
 
 function Install-Codex {
     Write-Host "OpenAI Codex (use `$human-touch):"
     Copy-Skill (Join-Path $HomeDir ".agents\skills")
-    Copy-Skill (Join-Path $HomeDir ".codex\skills")
+    Remove-Old (Join-Path $HomeDir ".codex\skills")                # older folder: would show it twice
 }
 
 function Build-Zip {

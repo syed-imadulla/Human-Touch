@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.1.1 (2026-12-03)
+Install fixes. Every route was re-checked against the platforms' current documentation.
+
+- **ChatGPT:** the upload menu is now Plugins → Skills → Create → Upload from your computer, and Skills are only on Business, Enterprise, Healthcare and Edu. The docs say so and point Free and Plus users to the copy-paste prompt.
+- **Windows:** PowerShell one-line installs for Claude Code, Antigravity and Codex. The tools no longer crash when printing ✓ or → to a cp1252 console.
+- **No more duplicates:** the installers put one copy in `~/.gemini/config/skills` (read by the Antigravity app, IDE and CLI) and one in `~/.agents/skills` (Codex). They remove copies older installers left in `~/.gemini/antigravity/skills` and `~/.codex/skills`, which made the skill appear twice. `doctor.py` warns about duplicates.
+- **One-line installs fail loudly** (`curl -f`) instead of unzipping an error page, and fall back to Python when `unzip` isn't installed.
+- **Claude app and others:** SKILL.md tells the assistant how to find its scripts when `${CLAUDE_SKILL_DIR}` isn't filled in, and to fall back to reading checks without Python.
+- Antigravity CLI: `/skills reload`; IDE: mention *Human Touch* (no slash command documented).
+- Build moved to `scripts/build.py`; CI fixed for Windows and Python 3.9.
+
 ## 2.1.0 (2026-12-03)
 Better citations, a more accurate scanner, deeper writing analysis, Word tracked changes and easier installs. Details and evidence: [docs/AUDIT.md](docs/AUDIT.md#21-addendum).
 
@@ -37,7 +48,6 @@ Better citations, a more accurate scanner, deeper writing analysis, Word tracked
 - CI matrix for Windows, macOS and Linux on Python 3.8–3.13 (`ci/check.yml`; 3.8 and 3.9 run on Ubuntu 22.04).
 
 **Fixed**
-- Windows: the tools crashed when printing ✓ or → to a console using the cp1252 code page; output is now UTF-8 everywhere. The build runs through `scripts/build.py` (no bash or `python3` needed), and `.gitattributes` keeps LF line endings on every platform.
 - Field-code text in Word files (Zotero JSON, TOC codes) and deleted tracked text were read as prose.
 - The release notes still listed the old Claude path and the unverified ChatGPT Plugins route.
 
