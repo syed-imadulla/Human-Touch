@@ -285,7 +285,7 @@ class TestWebsiteParity(unittest.TestCase):
 
 class TestInstallDocs(unittest.TestCase):
     """Install instructions users copy: README, INSTALL.md, website, release notes."""
-    FILES = ["README.md", "docs/INSTALL.md", "docs/index.html", "ci/release.yml"]
+    FILES = ["README.md", "docs/INSTALL.md", "docs/index.html", ".github/workflows/release.yml"]
 
     def text(self, f):
         return (ROOT / f).read_text(encoding="utf8")

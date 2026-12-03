@@ -58,5 +58,5 @@ Faculty review asked for better citations, scanner accuracy, packaging and writi
 | Word | Field-code JSON no longer leaks into scanned text; tracked-changes output | Opened in LibreOffice: 5 of 5 revisions recognised |
 | Writing analysis | Stance against field ranges, passive voice, nominalisations, MTLD, acronyms, per-section tense and stats, hardest sentences | `tests/test_v21.py` |
 | Tools | `evaluate.py`, `report.py`, `doctor.py`, `track.py` | `tests/test_v21.py` |
-| Packaging | `install.ps1`; `SHA256SUMS`; one version source; CI on Windows/macOS/Linux and Python 3.8–3.13 | Python 3.8 and 3.13 runs pass locally; the CI matrix runs once `ci/check.yml` is moved into `.github/workflows/` |
+| Packaging | `install.ps1`; `SHA256SUMS`; one version source; CI on Windows/macOS/Linux and Python 3.8–3.13 | Python 3.8 and 3.13 runs pass locally; the CI matrix runs from `.github/workflows/check.yml` |
 | Website | Scanner ported to the new tiering and context rules | Same counts as `scan.py` on 312 texts (`TestWebsiteParity`) |

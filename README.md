@@ -7,7 +7,7 @@
 ### Cut the filler. Keep the facts. Sound like you.
 
 An Agent Skill that turns flat, padded, AI-sounding drafts into **clear, specific writing in your own voice**.<br>
-Works in **Claude, Antigravity and ChatGPT** with one command: `/human-touch`.
+Works in **Claude, ChatGPT, Antigravity and Codex** with one command: `/human-touch`.
 
 [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-1f3a5f)](skills/human-touch/SKILL.md)
 [![Claude](https://img.shields.io/badge/Claude-app%20%2B%20Code-D97757?logo=anthropic&logoColor=white)](#-install)
@@ -29,7 +29,7 @@ Works in **Claude, Antigravity and ChatGPT** with one command: `/human-touch`.
 | You get | Instead of |
 |---|---|
 | ✅ Writing that says **what you found, with numbers** | "This study underscores the pivotal role of…" |
-| ✅ **No em dashes**, no *delve*, no *tapestry*, no stock phrases | The usual chatbot fingerprints |
+| ✅ **No chatbot habits**: stock phrases, *delve*, *tapestry*, dash overuse | The usual chatbot fingerprints |
 | ✅ Your **claims kept at the same strength**: every *may*, *suggests* and limitation survives | "may improve" quietly becoming "significantly improves" |
 | ✅ An **automated meaning check** on every edit: numbers, citations, hedges, negations, equations | Hoping nothing changed |
 | ✅ **Every change shown**: original, revised, and why | A rewritten paper you have to re-read line by line |
@@ -47,22 +47,24 @@ Works in **Claude, Antigravity and ChatGPT** with one command: `/human-touch`.
 
 <table>
 <tr>
-<th width="50%">Before · 14 tells</th>
+<th width="50%">Before · 6 tells</th>
 <th width="50%">After · 0 tells</th>
 </tr>
 <tr>
 <td valign="top">
 
-In today's fast-paced world, artificial intelligence plays a pivotal role in healthcare — transforming diagnosis, treatment, and research. This study delves into the intricate interplay between data and outcomes, highlighting the importance of robust models.
+In today's fast-paced world, artificial intelligence plays a pivotal role in healthcare — transforming diagnosis, treatment, and research. This study delves into the use of a robust deep-learning model to flag diabetic retinopathy in 4,200 fundus images from two district hospitals. Notably, the model matched specialist grading in 91% of cases (κ = 0.82), highlighting its potential to support, not replace, specialist review.
 
 </td>
 <td valign="top">
 
-We tested whether a deep-learning model could flag diabetic retinopathy in 4,200 fundus images from two district hospitals. It matched specialist grading in 91% of cases (κ = 0.82), so it should support, not replace, specialist review.
+We tested whether a deep-learning model could flag diabetic retinopathy in 4,200 fundus images from two district hospitals. It matched specialist grading in 91% of cases (κ = 0.82), so it could support, not replace, specialist review.
 
 </td>
 </tr>
 </table>
+
+Same facts on both sides: every number, the hedge (*potential* → *could*) and the limitation survive; only the filler goes. Counts from `scan.py`.
 
 The numbers come from the author's own draft. Human Touch rewrites; it never adds facts.
 
