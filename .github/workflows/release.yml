@@ -1,7 +1,7 @@
 name: Release
 
-# Push a tag like v1.1.0 to publish a GitHub Release with human-touch.zip attached.
-#   git tag v1.1.0 && git push origin v1.1.0
+# Push a tag to publish a GitHub Release with the zips and their checksums attached.
+#   git tag v2.1.0 && git push origin v2.1.0
 on:
   push:
     tags: ["v*"]
@@ -12,7 +12,7 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,7 +20,11 @@ jobs:
           python-version: "3.12"
       - name: Run checks
         run: python3 tests/test_scan.py
-      - name: Build zip
+      - name: Check the tag matches the version
+        run: |
+          V=$(python3 -c "import re;print(re.search(r'__version__ = \"(.+?)\"', open('skills/human-touch/scripts/humantouch/__init__.py').read()).group(1))")
+          test "v$V" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} does not match version $V"; exit 1; }
+      - name: Build zips and checksums
         run: bash scripts/build.sh
       - name: Publish release
         uses: softprops/action-gh-release@v2
@@ -29,20 +33,23 @@ jobs:
           files: |
             dist/human-touch.zip
             dist/human-touch-plugin.zip
+            dist/SHA256SUMS
           body: |
-            ## ⬇️ Install
+            ## Install
 
-            **Download `human-touch.zip`** (or `human-touch-plugin.zip` for ChatGPT **Plugins → Add → New Plugin**), then:
+            **Download `human-touch.zip`**, then:
 
             | App | Steps |
             |---|---|
-            | **Claude app** | Settings → Capabilities → Skills → Upload skill → `human-touch.zip` |
-            | **ChatGPT (Skills)** | Sidebar → Skills → Create → Upload from your computer → `human-touch.zip` |
-            | **ChatGPT (Plugins)** | Plugins → Add → New Plugin → `human-touch-plugin.zip` |
+            | **Claude app** | Customize → Skills → + → Create skill → Upload a skill → `human-touch.zip` (code execution must be on) |
+            | **ChatGPT** | Skills → Create → Upload from your computer → `human-touch.zip`, then use `@human-touch` |
             | **Claude Code** | `/plugin marketplace add syed-imadulla/Human-Touch` then `/plugin install human-touch@human-touch-marketplace` |
             | **Antigravity** | Unzip into `~/.gemini/config/skills/` (or `<project>/.agents/skills/`), then type `/human-touch` |
             | **Codex** | Unzip into `~/.agents/skills/`, then use `$human-touch` |
+            | **Windows** | `powershell -ExecutionPolicy Bypass -File .\install.ps1` from the repository folder |
 
-            Full guide: https://syed-imadulla.github.io/Human-Touch/#install
+            Check the download: `sha256sum -c SHA256SUMS` (macOS: `shasum -a 256 -c SHA256SUMS`).
+            Check the install: `python3 <skill folder>/scripts/doctor.py`.
 
-            See [CHANGELOG.md](https://github.com/syed-imadulla/Human-Touch/blob/main/CHANGELOG.md) for what's new.
+            Full guide: https://syed-imadulla.github.io/Human-Touch/#install ·
+            [CHANGELOG](https://github.com/syed-imadulla/Human-Touch/blob/main/CHANGELOG.md)
