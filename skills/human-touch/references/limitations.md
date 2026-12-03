@@ -20,3 +20,11 @@ The author is accountable for every claim, number and citation, whoever or whate
 - Ask which tool produced the flag, and what score.
 - Point to the published evidence on false positives (above).
 - Ask for a conversation, not a verdict. Offer to walk through your reasoning and sources.
+
+## What the scanner's numbers mean
+
+`scan.py` reports writing characteristics: pattern counts, sentence-length variation, repeated openers and words, paragraph shape, readability, generic phrasing and connector density. Careful human writers often score "uniform" or "repetitive" on some of these. None of them is an AI probability, and none shows who wrote a text. Treat them as prompts for revision.
+
+## What the meaning check can and can't do
+
+`compare.py` catches common ways an edit changes a claim: dropped hedges, added certainty, changed numbers, citations, negations, equations, technical terms, and association turned into causation. It cannot understand meaning the way a reader does, so a clean report is not proof that nothing changed. Read the revision.

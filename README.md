@@ -30,10 +30,13 @@ Works in **Claude, Antigravity and ChatGPT** with one command: `/human-touch`.
 |---|---|
 | ✅ Writing that says **what you found, with numbers** | "This study underscores the pivotal role of…" |
 | ✅ **No em dashes**, no *delve*, no *tapestry*, no stock phrases | The usual chatbot fingerprints |
-| ✅ Claims **matched to your evidence** | Everything hedged, or everything "clearly proves" |
+| ✅ Your **claims kept at the same strength**: every *may*, *suggests* and limitation survives | "may improve" quietly becoming "significantly improves" |
+| ✅ An **automated meaning check** on every edit: numbers, citations, hedges, negations, equations | Hoping nothing changed |
+| ✅ **Every change shown**: original, revised, and why | A rewritten paper you have to re-read line by line |
 | ✅ Edits in **your own style** when you share a sample of your writing | One generic "clean" voice for everyone |
 | ✅ Technical terms **kept exactly** | "Friendlier" synonyms that change the meaning |
-| ✅ A **scan** before and after: `Tells: 14 → 0` | Guessing whether you caught everything |
+| ✅ A **scan** before and after, plus writing characteristics (rhythm, repetition, readability) | Guessing whether you caught everything |
+| ✅ **Citation checks**: missing references, uncited entries, malformed DOIs | Finding the gaps after a reviewer does |
 | ✅ A **ready-to-paste AI-use disclosure** | Not knowing what your journal requires |
 
 > 🛡️ Human Touch **never invents** facts, numbers or citations. Missing details come back as `[placeholders]` for you to fill in.
@@ -84,9 +87,8 @@ Human Touch checks 40+ patterns in all. Full list: [`patterns.md`](skills/human-
 |---|---|---|
 | **Claude Code** | One line below | `/human-touch` |
 | **Antigravity** | One line below | `/human-touch` |
-| **Claude app** | Upload [`human-touch.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip) in **Settings → Capabilities → Skills** | `/human-touch` |
-| **ChatGPT (Skills)** | Upload [`human-touch.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip) in **Skills → Create** | `@human-touch` |
-| **ChatGPT (Plugins)** | Upload [`human-touch-plugin.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch-plugin.zip) in **Plugins → Add → New Plugin** | `@human-touch` |
+| **Claude app** | Upload [`human-touch.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip) in **Customize → Skills** (code execution on) | `/human-touch` |
+| **ChatGPT** | Upload [`human-touch.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip) in **Skills → Create → Upload from your computer** | `@human-touch` |
 
 ```bash
 # Claude Code
@@ -96,7 +98,7 @@ mkdir -p ~/.claude/skills && curl -sL https://github.com/syed-imadulla/Human-Tou
 mkdir -p ~/.gemini/config/skills && curl -sL https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -o /tmp/ht.zip && unzip -oq /tmp/ht.zip -d ~/.gemini/config/skills
 ```
 
-To update, run the install again.
+To update, run the install again. Step-by-step instructions and troubleshooting for each platform: [`docs/INSTALL.md`](docs/INSTALL.md).
 
 ---
 
@@ -158,13 +160,14 @@ flowchart LR
 
 | Step | What happens |
 |---|---|
-| **Scan** | Counts every AI tell in your draft |
+| **Scan** | Counts writing patterns and measures rhythm, repetition and readability |
 | **Calibrate** | Matches each claim's certainty to its evidence |
 | **Specify** | Swaps vague importance for your numbers, or leaves a placeholder |
 | **Cut** | Removes tells and filler, keeps technical terms |
 | **Second look** | Re-reads the draft for tells that survived, then fixes them |
+| **Meaning check** | Compares original and revision: numbers, citations, hedges, negations, equations, terms |
 | **Re-scan** | Checks nothing is left: `Tells: 14 → 0` |
-| **Finish** | Lists anything to double-check and writes the disclosure |
+| **Finish** | Shows every change with a reason, lists anything to double-check, writes the disclosure |
 
 It won't over-edit: strong tells are fixed on sight, weak ones (a lone "moreover") only when they cluster, and casual writing is mostly left alone.
 
@@ -175,19 +178,37 @@ It won't over-edit: strong tells are fixed on sight, weak ones (a lone "moreover
 | Category | Examples |
 |---|---|
 | Punctuation | Em dashes, mixed quotes, chat symbols |
-| Words | *delve, underscore, pivotal, meticulous, realm, tapestry, leverage* and 30+ more |
+| Words | *delve, underscore, pivotal, meticulous, realm, tapestry* and 50+ more |
 | Phrases | "in today's fast-paced world", "plays a pivotal role", "paving the way" |
-| Patterns | "not only… but also", lists of three, "…, highlighting the importance of" |
+| Patterns | "not only… but also", "…, highlighting the importance of", uncited "studies show" |
 | Chatbot leftovers | "Certainly!", "I hope this helps", `[insert citation]` |
-| Kept as-is | *significant, robust, power, bias* when used technically; code, equations, citations, links |
+| Kept as-is | *significant, robust, power, bias* when technical; code, equations, citations, links, the reference list |
 
-Run the same checks yourself on any `.txt`, `.md`, `.tex` or `.docx`:
+---
+
+## 🧰 The tools
+
+Three small scripts ship inside the skill. The assistant runs them for you; you can also run them yourself. Standard library only, Python 3.8+, and they read `.txt`, `.md`, `.tex` and `.docx`.
+
+| Command | What it tells you |
+|---|---|
+| `scan.py paper.docx` | Writing patterns with line numbers, plus writing characteristics: sentence-length variation, repeated openers, repeated words and phrases, paragraph shape, readability, generic openings and closings, connector density |
+| `compare.py original.docx revised.docx` | A change table (original → revised) with meaning checks on every changed sentence |
+| `cite.py paper.docx` | Citations with no reference entry, references never cited, malformed DOIs, style slips, claims with no citation |
 
 ```bash
-python3 skills/human-touch/scripts/scan.py paper.docx
+python3 skills/human-touch/scripts/compare.py original.txt revised.txt
 ```
 
-Full list: [`patterns.md`](skills/human-touch/references/patterns.md) · Browser version: [live scanner](https://syed-imadulla.github.io/Human-Touch/#scan)
+```text
+| # | Original                                    | Revised                                   | Checks                                               |
+| 1 | Results suggest that the proposed method    | The proposed method significantly         | ⚠ hedges: uncertainty removed: may, suggest          |
+|   | may improve accuracy.                       | improves accuracy.                        | ⚠ boosters: certainty added: significantly           |
+| 3 | We did not test the method on paediatric    | We tested the method on paediatric data.  | ⚠ negations: negation changed                        |
+|   | data.                                       |                                           |                                                      |
+```
+
+None of these tools estimates whether a text was written by AI. The scanner describes writing characteristics; the meaning check catches common ways an edit changes a claim, but a clean report is not proof that nothing changed. Full list of patterns: [`patterns.md`](skills/human-touch/references/patterns.md) · Browser version: [live scanner](https://syed-imadulla.github.io/Human-Touch/#scan)
 
 ---
 
@@ -208,7 +229,7 @@ Often, yes. Most journals and many universities ask you to disclose AI help beyo
 <details>
 <summary><b>Will it change my meaning or invent references?</b></summary>
 <br>
-No. It keeps your claims and certainty, flags anything it isn't sure about, and never adds references. Always read the result.
+It's built not to: it keeps every hedge, number, citation and limitation, runs an automated meaning check on each edit, and never adds references. Automated checks can't catch everything, so you get a table of every change to accept or reject. Always read the result.
 </details>
 
 ---

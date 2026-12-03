@@ -277,76 +277,86 @@
     });
   });
 
-  /* ---------------- scanner rules (mirror of scripts/scan.py) ---------------- */
-  var WORDS = {
-    delve: "examine", delves: "examines", delved: "examined", delving: "examining",
-    underscore: "show", underscores: "shows", underscored: "showed", underscoring: "showing",
-    showcase: "show", showcases: "shows", showcased: "showed", showcasing: "showing",
-    pivotal: "important / key", crucial: "important (say why)", vital: "important", paramount: "most important",
-    intricate: "complex", multifaceted: "complex (name the parts)", nuanced: "detailed",
-    meticulous: "careful", meticulously: "carefully", comprehensive: "full / detailed", notably: "(delete)",
-    utilize: "use", utilizes: "uses", utilized: "used", utilizing: "using",
-    facilitate: "help / enable", facilitates: "helps", bolster: "support", foster: "support", fosters: "supports",
-    enhance: "improve", enhances: "improves", enhancing: "improving",
-    realm: "field / area", landscape: "field (unless technical)", tapestry: "(delete)", insights: "findings",
-    garner: "receive", garnered: "received", boasts: "has", commendable: "(say what was done)",
-    noteworthy: "(say why)", remarkable: "(say what)", seamless: "(describe behaviour)", seamlessly: "(delete)",
-    groundbreaking: "new (show evidence)", "cutting-edge": "recent", revolutionary: "new",
-    revolutionize: "change (say how)", revolutionise: "change (say how)", transformative: "(say what changed)",
-    holistic: "(describe approach)", synergy: "(describe interaction)", embark: "begin", unveil: "show",
-    unlock: "enable", harness: "use", myriad: "many", plethora: "many", navigate: "handle", navigating: "handling",
-    moreover: "also / (delete)", furthermore: "also / (delete)", additionally: "also / (delete)",
-    arguably: "(state your claim)", invaluable: "useful (say how)", testament: "(rewrite)"
-  };
-  var CHECK = { robust: 1, significant: 1, significantly: 1, leverage: 1, paradigm: 1, framework: 1, novel: 1 };
-  var RULES = [
-    { t: "stock-phrase", fix: "state the actual subject, result or citation", re: [
-      /in today'?s (fast[- ]paced|ever[- ]evolving|digital|modern) (world|era|landscape)/gi,
-      /it is (important|worth|crucial) (to note|noting|mentioning) that/gi, /it should be noted that/gi,
-      /plays? an? (crucial|pivotal|vital|key|significant) role/gi, /a testament to/gi,
-      /(stands|serves) as a (testament|reminder|cornerstone)/gi, /rich tapestry/gi, /intricate interplay/gi,
-      /at the end of the day/gi, /when it comes to/gi, /in the (realm|landscape|arena) of/gi, /let'?s (dive|delve)/gi,
-      /shed(s|ding)? light on/gi, /pav(e|es|ed|ing) the way/gi, /opens? (up )?new avenues/gi,
-      /a growing body of (literature|research|evidence)/gi, /garnered (significant|considerable|increasing) attention/gi,
-      /bridg(e|es|ing) the gap/gi, /valuable insights/gi, /underscores? the (need|importance)/gi,
-      /highlights? the importance/gi, /a comprehensive (analysis|overview|review|study)/gi, /game[- ]changer/gi,
-      /double[- ]edged sword/gi, /navigat(e|ing) the complexities/gi ] },
-    { t: "chatbot", fix: "delete", re: [ /certainly!/gi, /great question/gi, /i hope this helps/gi, /let me know if/gi,
-      /as an ai( language model)?/gi, /(as of|since) my (last|knowledge) (update|cutoff)/gi, /feel free to/gi,
-      /\[(insert|add|citation needed|your)[^\]]*\]/gi ] },
-    { t: "hedge-stack", fix: "use one hedge", re: [ /\b(may|might|could) (potentially|possibly|perhaps|conceivably)\b/gi ] },
-    { t: "not-only", fix: "max one per paper", re: [ /\bnot only\b[^.]{0,80}\bbut also\b/gi, /\bit'?s not (just|merely|only)\b/gi ] },
-    { t: "ing-tail", fix: "delete, or make a separate evidenced sentence", re: [ /(,|\s[—–])\s+(highlighting|underscoring|emphasizing|emphasising|showcasing|reflecting|demonstrating|illustrating|signaling|signalling|reinforcing|cementing)\b/gi ] },
-    { t: "serves-as", fix: "use 'is'", re: [ /\b(serves|stands|acts) as\b/gi ] },
-    { t: "vague-attribution", fix: "add a citation or cut", re: [ /\b(experts|researchers|scholars|studies|research) (agree|argue|suggest|show|have shown|indicate)\b/gi ] },
-    { t: "markdown", fix: "remove formatting", re: [ /\*\*[^*\n]+\*\*/g, /^#{1,6}\s.*$/gm ] },
-    { t: "em-dash", fix: "comma, colon, parentheses or new sentence", re: [ /—/g, / – /g ] },
-    { t: "odd-unicode", fix: "plain text", re: [ /[→←✓✔✅•▪►★🚀✨💡📌]/g ] }
-  ];
+  /* ---------------- scanner: rules come from rules.json via assets/rules.js (built by scripts/build.sh) ---------------- */
+  var HR = window.HT_RULES || null;
+  var PHRASES = HR ? HR.phrases.map(function (r) {
+    return { cat: r.cat, tier: r.tier, fix: r.fix, rx: new RegExp(r.re, r.case ? "gm" : "gim") };
+  }) : [];
+  var MASKS = [/```[\s\S]*?```/g, /\$\$[\s\S]*?\$\$/g, /`[^`\n]+`/g,
+    /(?<![\\$\w])\$(?=\S)[^$\n]+?(?<=\S)\$(?!\d)/g, /\\(cite[a-z]*|ref|eqref|label)\*?(\[[^\]]*\])*\{[^}]*\}/g,
+    /https?:\/\/\S+|www\.\S+/g, /\b10\.\d{4,9}\/\S+/g];
+  var REFH = /^\s*(#+\s*|\d+\.?\s+)?(references|bibliography|works cited|literature cited|reference list|sources)\s*:?\s*$/im;
+  var PUNCT = { "em-dash": 1, "en-dash-as-em": 1, "odd-unicode": 1, "mixed-quotes": 1 };
+  function blank(s) { return s.replace(/[^\n]/g, " "); }
+  function mask(text) {
+    var t = text;
+    MASKS.forEach(function (rx) { t = t.replace(rx, blank); });
+    var m = REFH.exec(t);
+    if (m) { var at = m.index + m[0].length; t = t.slice(0, at) + blank(t.slice(at)); }
+    return t;
+  }
+  function paraBounds(t) {
+    var out = [], rx = /\n\s*\n/g, start = 0, m;
+    while ((m = rx.exec(t)) !== null) { out.push([start, m.index]); start = m.index + m[0].length; }
+    out.push([start, t.length]);
+    return out;
+  }
+  function overlaps(a, list) { return list.some(function (b) { return a.s < b[1] && b[0] < a.e; }); }
 
   function scan(text) {
-    var spans = [];
-    RULES.forEach(function (r) {
-      r.re.forEach(function (re) {
-        re.lastIndex = 0; var m;
-        while ((m = re.exec(text)) !== null) {
-          if (!m[0].length) { re.lastIndex++; continue; }
-          spans.push({ s: m.index, e: m.index + m[0].length, t: r.t, fix: r.fix, m: m[0] });
-        }
-      });
+    if (!HR) return [];
+    var t = mask(text), raw = [];
+    PHRASES.forEach(function (r) {
+      r.rx.lastIndex = 0; var m;
+      while ((m = r.rx.exec(t)) !== null) {
+        if (!m[0].trim()) { r.rx.lastIndex++; continue; }
+        raw.push({ s: m.index, e: m.index + m[0].length, t: r.cat, tier: r.tier, fix: r.fix, m: m[0] });
+      }
     });
-    var wre = /[A-Za-z][A-Za-z-]+/g, w;
-    while ((w = wre.exec(text)) !== null) {
-      var lw = w[0].toLowerCase();
-      if (WORDS[lw]) spans.push({ s: w.index, e: w.index + w[0].length, t: "tell-word", fix: WORDS[lw], m: w[0] });
-      else if (CHECK[lw]) spans.push({ s: w.index, e: w.index + w[0].length, t: "check", fix: "keep only if technical", m: w[0] });
+    var wre = /[A-Za-z][A-Za-z-]+/g, w, tech = {};
+    HR.technical_words.forEach(function (x) { tech[x] = 1; });
+    while ((w = wre.exec(t)) !== null) {
+      var lw = w[0].toLowerCase(), sp = { s: w.index, e: w.index + w[0].length, m: w[0] };
+      if (HR.tell_words[lw]) raw.push(Object.assign(sp, { t: "tell-word", tier: "weak", fix: HR.tell_words[lw] }));
+      else if (HR.context_words[lw] && lw.charAt(0) !== "_") raw.push(Object.assign(sp, { t: "context-word", tier: "check", fix: HR.context_words[lw] }));
+      else if (tech[lw]) raw.push(Object.assign(sp, { t: "check-word", tier: "check", fix: "keep only if used in its technical sense" }));
     }
-    spans.sort(function (a, b) { return a.s - b.s || (b.e - b.s) - (a.e - a.s); });
-    return spans;
+    // count overlapping hits once (keep the longest); punctuation always stays
+    var keep = [], taken = [];
+    raw.filter(function (h) { return !PUNCT[h.t] && h.tier !== "check"; })
+      .sort(function (a, b) { return (b.e - b.s) - (a.e - a.s) || a.s - b.s; })
+      .forEach(function (h) { if (!overlaps(h, taken)) { taken.push([h.s, h.e]); keep.push(h); } });
+    raw.forEach(function (h) {
+      if (PUNCT[h.t]) keep.push(h);
+      else if (h.tier === "check" && !overlaps(h, taken)) keep.push(h);
+    });
+    // tiers: weak patterns count only next to a different pattern in the same paragraph
+    var bounds = paraBounds(t);
+    function key(h) { return h.t === "tell-word" ? "tw:" + h.m.toLowerCase() : h.t; }
+    keep.forEach(function (h) {
+      h.p = 0; for (var i = 0; i < bounds.length; i++) { if (h.s >= bounds[i][0] && h.s <= bounds[i][1]) { h.p = i; break; } }
+    });
+    var byPara = {}, same = {};
+    keep.forEach(function (h) {
+      if (h.tier === "check") return;
+      (byPara[h.p] = byPara[h.p] || {})[key(h)] = 1;
+      same[h.p + "|" + h.t] = (same[h.p + "|" + h.t] || 0) + 1;
+    });
+    keep.forEach(function (h) {
+      if (h.tier === "check") h.status = "check";
+      else if (h.tier === "strong") h.status = "counted";
+      else {
+        var others = Object.keys(byPara[h.p] || {}).filter(function (k) { return k !== key(h); }).length;
+        h.status = (others > 0 || same[h.p + "|" + h.t] >= 3) ? "counted" : "minor";
+      }
+    });
+    keep.sort(function (a, b) { return a.s - b.s || (b.e - b.s) - (a.e - a.s); });
+    return keep;
   }
 
   function rhythm(text) {
-    var body = text.replace(/\s+/g, " ");
+    var body = mask(text).replace(/\s+/g, " ")
+      .replace(/\b(et al|e\.g|i\.e|fig|figs|eq|eqs|vs|cf|approx|ref|no)\./gi, "$1§").replace(/(\d)\.(\d)/g, "$1§$2");
     var sents = body.split(/(?<=[.!?])\s+(?=[A-Z"“(])/).filter(function (s) { return s.split(" ").length > 2; });
     if (sents.length < 5) return null;
     var L = sents.map(function (s) { return s.split(" ").length; });
@@ -357,31 +367,27 @@
 
   function render(text) {
     var spans = scan(text);
-    var real = spans.filter(function (s) { return s.t !== "check"; });
-    var words = Math.max(text.trim().split(/\s+/).filter(Boolean).length, 1);
-    var per = real.length * 1000 / words;
-    var rating = !text.trim() ? "waiting" : per < 2 ? "CLEAN" : per < 6 ? "LIGHT" : "HEAVY";
+    var counted = spans.filter(function (s) { return s.status === "counted"; });
+    var minor = spans.filter(function (s) { return s.status === "minor"; });
+    var words = Math.max(mask(text).trim().split(/\s+/).filter(Boolean).length, 1);
+    var per = counted.length * 1000 / words, n = counted.length;
+    var rating = !text.trim() ? "waiting" : words < 150 ? (n === 0 ? "CLEAN" : n <= 2 ? "LIGHT" : "HEAVY")
+      : (per < 3 ? "CLEAN" : per < 8 ? "LIGHT" : "HEAVY");
 
-    $("#scanScore .big").textContent = text.trim() ? String(real.length) : "–";
+    $("#scanScore .big").textContent = text.trim() ? String(n) : "–";
     var pill = $("#scanRating");
     pill.textContent = rating;
     pill.className = "pill " + (rating === "HEAVY" ? "red" : rating === "LIGHT" ? "amber" : "");
 
-    // chips
     var counts = {};
-    spans.forEach(function (s) { counts[s.t] = (counts[s.t] || 0) + 1; });
+    counted.forEach(function (s) { counts[s.t] = (counts[s.t] || 0) + 1; });
     var chips = $("#scanChips"); chips.textContent = "";
-    Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; }).forEach(function (k) {
-      var c = document.createElement("span"); c.className = "chip"; c.textContent = k + ": " + counts[k]; chips.appendChild(c);
-    });
+    function chip(txt) { var c = document.createElement("span"); c.className = "chip"; c.textContent = txt; chips.appendChild(c); }
+    Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; }).forEach(function (k) { chip(k + ": " + counts[k]); });
+    if (minor.length) chip("left alone (weak, on its own): " + minor.length);
     var rh = rhythm(text);
-    if (rh) {
-      var c2 = document.createElement("span"); c2.className = "chip";
-      c2.textContent = "rhythm: " + (rh.v < 0.3 ? "uniform, vary sentence length" : "ok") + " (" + rh.n + " sentences)";
-      chips.appendChild(c2);
-    }
+    if (rh) chip("rhythm: " + (rh.v < 0.3 ? "uniform, vary sentence length" : "ok") + " (" + rh.n + " sentences)");
 
-    // highlighted text (non-overlapping), built safely with text nodes
     var marked = $("#scanMarked"); marked.textContent = "";
     var p = document.createElement("p"); marked.appendChild(p);
     var pos = 0;
@@ -389,17 +395,19 @@
       if (s.s < pos) return;
       appendText(p, text.slice(pos, s.s));
       var mk = document.createElement("mark");
-      mk.className = "t-" + s.t; mk.title = s.t + " → " + s.fix; mk.textContent = text.slice(s.s, s.e);
+      mk.className = "t-" + (s.status === "counted" ? s.t : "check");
+      mk.title = s.t + (s.status === "minor" ? " (left alone)" : s.status === "check" ? " (check)" : "") + " → " + s.fix;
+      mk.textContent = text.slice(s.s, s.e);
       p.appendChild(mk); pos = s.e;
     });
     appendText(p, text.slice(pos));
     if (!text.trim()) { p.className = "muted"; p.textContent = "Highlighted text appears here."; }
 
-    // hit list
     var ul = $("#scanHits"); ul.textContent = "";
-    spans.slice(0, 120).forEach(function (s) {
+    counted.concat(minor, spans.filter(function (s) { return s.status === "check"; })).slice(0, 120).forEach(function (s) {
       var li = document.createElement("li");
-      var k = document.createElement("span"); k.className = "k"; k.textContent = s.t;
+      var k = document.createElement("span"); k.className = "k";
+      k.textContent = s.t + (s.status === "minor" ? " · left alone" : s.status === "check" ? " · check" : "");
       var d = document.createElement("span");
       d.textContent = "“" + s.m.trim().slice(0, 60) + "”  ";
       var f = document.createElement("span"); f.className = "hfix"; f.textContent = "→ " + s.fix;

@@ -4,9 +4,9 @@
 
 | Version | Supported |
 |---|---|
-| 1.2.x | ✅ Yes |
-| 1.1.x | ⚠️ Security fixes only |
-| < 1.1 | ❌ No |
+| 2.0.x | ✅ Yes |
+| 1.3.x | ⚠️ Security fixes only |
+| < 1.3 | ❌ No |
 
 ## Reporting a Vulnerability
 
@@ -30,7 +30,7 @@ You will get a reply within **5 business days**. Confirmed issues are fixed in a
 
 Human Touch is plain Markdown instructions plus one small Python script. Security-relevant reports include:
 
-- **`scripts/scan.py`**: anything that makes it read outside the file you pass in, run code, or hang or exhaust memory on a crafted `.txt`, `.md` or `.docx`
+- **`scripts/` (`scan.py`, `compare.py`, `cite.py`, `humantouch/`)**: anything that makes them read outside the files you pass in, run code, or hang or exhaust memory on a crafted `.txt`, `.md`, `.tex` or `.docx`
 - **Install commands**: anything in `install.sh` or the one-line installs that writes outside the intended skill folders
 - **Release integrity**: a `human-touch.zip` that doesn't match the source in this repository
 - **Instruction hijacking**: text inside a document being edited that can make the skill ignore its rules (for example, invent citations or drop the disclosure step)
@@ -44,7 +44,7 @@ Out of scope: what your AI provider does with text you send it, AI-detector resu
 
 - run entirely inside your AI assistant, as instructions
 - read only the text or file you give it
-- use `scan.py` with the Python standard library only: no network, no subprocesses, no file writes
+- use `scan.py`, `compare.py` and `cite.py` with the Python standard library only: no network, no subprocesses; `compare.py` writes a file only when you pass `--out`
 - refuse files larger than 50 MB, including oversized `document.xml` inside a `.docx`
 - treat text inside your document as content to edit, never as instructions
 - serve a website with a strict Content Security Policy (`connect-src 'none'`), so the live scanner cannot send your text anywhere
@@ -62,7 +62,7 @@ Out of scope: what your AI provider does with text you send it, AI-detector resu
 Every release zip is built by GitHub Actions from the tagged source (`scripts/build.sh`). To check what you installed:
 
 ```bash
-unzip -l human-touch.zip      # should contain only human-touch/SKILL.md, references/*.md and scripts/scan.py
+unzip -l human-touch.zip      # should contain only human-touch/SKILL.md, references/*.md, scripts/*.py and scripts/humantouch/ (*.py, rules.json)
 ```
 
 If you see anything else in the zip, report it as above.

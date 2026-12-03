@@ -1,5 +1,7 @@
 # Citation style checks
 
+> **Automated check:** run `scripts/cite.py FILE` (add `--bib refs.bib` for LaTeX). It reports citations with no reference entry, references never cited, malformed DOIs, style inconsistencies and research claims with no citation. It checks format and consistency only: it never confirms a reference exists or supports the claim, and DOIs are not looked up.
+
 The skill never invents, completes or "corrects" a reference it cannot verify. It only **flags** problems for the author.
 
 ## What to flag in any style

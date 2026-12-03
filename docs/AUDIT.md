@@ -1,0 +1,46 @@
+# Human Touch 2.0 audit (December 2026)
+
+A review of v1.3.0, the problems found, and what 2.0 changed. Every problem below was reproduced before it was fixed, and each fix has a test in `tests/test_engine.py`.
+
+## What v1.3.0 was
+
+A skill folder (`SKILL.md`, 10 reference files) plus one 252-line, standard-library scanner (`scan.py`), a 25-check test script, packaging scripts, two GitHub workflows and a website with a hand-copied JavaScript scanner. All meaning protection lived in the instructions; nothing in code checked it.
+
+## Problems found
+
+| # | Area | Problem | Evidence | Fixed in 2.0 |
+|---|---|---|---|---|
+| 1 | Packaging | Download zips stored files with private permissions (0600/0700) | `zipfile` attributes of `docs/downloads/*.zip`; ChatGPT users report such zips fail to load | `build.sh` writes 0644/0755 with fixed timestamps; tested |
+| 2 | Docs | Claude install path "Settings → Capabilities → Skills" was out of date | Claude help now says Customize → Skills | README, site, INSTALL.md |
+| 3 | Docs | "ChatGPT Plugins" zip route advertised without evidence it works | ChatGPT documents Skills upload only | Removed from README and site; zip still built for Claude Code |
+| 4 | Scanner | Short texts rated HEAVY from one tell | one "moreover" in 60 words → HEAVY | count-based rating under 150 words |
+| 5 | Scanner | Weak-tier rule existed only in SKILL.md | lone "moreover" counted | tiers applied in code; lone weak patterns reported as "left alone" |
+| 6 | Scanner | Double counting | "plays a pivotal role" = 2 | overlapping hits counted once |
+| 7 | Scanner | Field terms flagged | "agricultural landscape", "robots navigate", "foster care" | `context_words`, reported as checks |
+| 8 | Scanner | Sentence splitter broke on abbreviations | "Smith et al. (2021)" split in two | abbreviation-, initial- and decimal-safe splitter |
+| 9 | Scanner | LaTeX comments scanned | `% moreover` counted | masked for .tex |
+| 10 | Scanner | Appendices after References ignored | appendix prose skipped | scanning resumes at Appendix / Supplementary |
+| 11 | Scanner | Word footnotes and endnotes ignored | only `document.xml` read | footnotes and endnotes read (separators skipped) |
+| 12 | Website | JS scanner was a drifting copy | no masking, older rules | reads `rules.json` via generated `rules.js`; results match Python on the sample (16 = 16) |
+| 13 | Skill | Script paths relative to an unknown working directory | `scripts/scan.py` | `${CLAUDE_SKILL_DIR}` on Claude, skill-folder path elsewhere |
+| 14 | Skill | No strategy for long papers | 8,000-word papers overflow one reply | section-by-section workflow |
+| 15 | Skill | No sentence-level transparency | bullets only | change table: original, revised, why, meaning check |
+| 16 | Engine | No meaning check in code | — | `compare.py` |
+| 17 | Engine | No citation check in code | — | `cite.py` |
+| 18 | Engine | No writing analysis beyond pattern counts and basic rhythm | — | `metrics.py` |
+
+## What 2.0 adds
+
+- **`humantouch/` engine** (standard library, Python 3.8+): `reader`, `protect`, `text`, `patterns`, `metrics`, `semantic`, `citations`, with all rules in one `rules.json`.
+- **`scan.py`** (same command as before): tiered patterns plus writing characteristics: sentence-length variation, repeated openers, repeated words and phrases, paragraph shape, readability, generic openings and closings, connector density.
+- **`compare.py`**: aligns original and revised sentences and flags dropped or added numbers and citations, removed hedges, added boosters, flipped negations, strengthened modals, association turned into causation, changed equations/code/links, dropped technical terms, substantial rewrites and edits to the reference list.
+- **`cite.py`**: in-text citation ↔ reference matching (numeric, author-year, LaTeX with `\bibitem` or `--bib`), uncited entries, DOI format, style consistency, research claims with no citation.
+- **SKILL.md 2.0**: semantic-preservation rules, technical-content protection, tool usage, change table, long-paper workflow, and correct/incorrect edit examples (`references/examples.md`), every one of which `compare.py` is tested to flag.
+
+## Known limits
+
+- `compare.py` uses word lists and alignment, not understanding. It catches the common ways edits change claims; it cannot prove meaning is preserved. Paraphrases that change meaning without changing any checked word can slip through.
+- `cite.py` checks format and consistency. It never confirms that a reference exists or supports a claim, and doesn't look up DOIs.
+- Readability formulas are rough for academic English; they flag unusually dense passages, nothing more.
+- The behaviour prompts in `tests/evals.md` require a person to run them in each assistant; their results aren't automated.
+- Not yet verified: Antigravity's `agy plugin install` with this repository.

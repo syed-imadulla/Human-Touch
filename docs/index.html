@@ -60,7 +60,7 @@
 <section class="hero" id="top">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <span class="eyebrow">Agent Skill · Claude · Antigravity · ChatGPT · v1.3.0</span>
+      <span class="eyebrow">Agent Skill · Claude · Antigravity · ChatGPT · v2.0.0</span>
       <h1>Cut the filler.<br>Keep the facts.<br><span class="sweep">Sound like you.</span></h1>
       <p class="lead">Human Touch turns flat, padded, AI-sounding drafts into clear, specific writing in your own voice: research papers, theses, emails, posts and docs. One <code>SKILL.md</code>, every assistant.</p>
       <div class="askbar" aria-label="Example prompt">
@@ -248,8 +248,8 @@
     <div class="tabpanel" id="tab-claude">
       <ol class="steps">
         <li><b>Download</b> <a href="downloads/human-touch.zip" download>human-touch.zip</a>. Don't unzip it.</li>
-        <li>Open <b>Settings → Capabilities</b> and make sure <b>Code execution and file creation</b> is on.</li>
-        <li>Under <b>Skills</b>, click <b>Upload skill</b>, choose the zip and switch <b>human-touch</b> on.</li>
+        <li>Make sure <b>Code execution and file creation</b> is on (<b>Settings → Capabilities</b>).</li>
+        <li>Open <b>Customize → Skills</b>, click <b>+</b> → <b>Create skill</b> → <b>Upload a skill</b>, choose the zip and switch <b>human-touch</b> on.</li>
         <li>In any chat:</li>
       </ol>
       <div class="term"><button class="copy" data-copy="/human-touch Tighten this abstract: ">copy</button><span class="p">›</span> /human-touch Tighten this abstract: …</div>
@@ -270,8 +270,8 @@
 
     <div class="tabpanel" id="tab-gpt" hidden>
       <ol class="steps">
-        <li><b>Using the Skills tab:</b> download <a href="downloads/human-touch.zip" download>human-touch.zip</a>, open <b>Skills → Create → Upload from your computer</b>, and upload it.</li>
-        <li><b>Using Plugins → Add → New Plugin:</b> download <a href="downloads/human-touch-plugin.zip" download>human-touch-plugin.zip</a> instead (it includes <code>.claude-plugin/plugin.json</code> and <code>skills/human-touch/SKILL.md</code>).</li>
+        <li><b>Download</b> <a href="downloads/human-touch.zip" download>human-touch.zip</a>. Don't unzip it.</li>
+        <li>Open <b>Skills → Create → Upload from your computer</b> and choose the zip. ChatGPT scans it before it becomes available.</li>
         <li>In any chat type <code>@human-touch</code>, or just ask for writing help.</li>
       </ol>
       <div class="note"><b>No Skills menu?</b> Your plan may not have it yet. Create a <b>Custom GPT</b>, paste <code>SKILL.md</code> into Instructions and upload the <code>references/</code> files as Knowledge, or use the "Any chat AI" tab.</div>
@@ -351,6 +351,7 @@
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="assets/rules.js" defer></script>
 <script src="assets/app.js" defer></script>
 </body>
 </html>

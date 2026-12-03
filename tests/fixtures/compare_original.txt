@@ -1,0 +1,5 @@
+Results suggest that the proposed method may improve accuracy. The model reached an AUC of 0.91 on MIMIC-III (Smith et al., 2021). We did not test the method on paediatric data. Accuracy was 87.5% with ResNet-50 [12]. The loss is defined as $L = \sum_i w_i$. Several studies have examined this problem.
+
+References
+
+Smith, J., Lee, K. (2021). Deep learning for ICU data. Journal of AI, 3, 1–9.

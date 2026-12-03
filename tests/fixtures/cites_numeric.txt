@@ -1,0 +1,9 @@
+Prior work used CNNs [1], [2]. Transformers improved results [3–5]. Data augmentation is common [7].
+
+References
+[1] A. Author, "Paper one," J. One, 2018.
+[2] B. Author, "Paper two," J. Two, 2019.
+[3] C. Author, "Paper three," 2020.
+[4] D. Author, "Paper four," 2020.
+[5] E. Author, "Paper five," 2021.
+[6] F. Author, "Paper six," 2021.

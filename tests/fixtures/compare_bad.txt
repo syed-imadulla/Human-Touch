@@ -1,0 +1,5 @@
+The proposed method significantly improves accuracy. The model reached an AUC of 0.92 on the dataset. We tested the method on paediatric data. Accuracy was 87.5% with the network [12], [14]. The loss is defined as $L = \sum w$. In addition, the approach will transform clinical practice.
+
+References
+
+Smith, J., Lee, K. (2021). Deep learning for intensive care data. Journal of AI, 3, 1–9.

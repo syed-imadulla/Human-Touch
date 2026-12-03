@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.0.0 (2026-12-03)
+A full audit and rebuild of the engine. See [docs/AUDIT.md](docs/AUDIT.md) for every problem found and how it was fixed.
+
+**New**
+- `compare.py`: meaning check between original and revised text. Flags dropped or added numbers and citations, removed hedges, added certainty, flipped negations, stronger modals, association turned into causation, changed equations/code/links, dropped technical terms, substantial rewrites and edits to the reference list. Outputs an original → revised change table.
+- `cite.py`: citation ↔ reference matching (numeric, author-year, LaTeX), uncited entries, DOI format, style consistency, claims with no citation. Format checks only; nothing is looked up.
+- Writing characteristics in `scan.py`: sentence-length variation, repeated openers, repeated words and phrases, paragraph shape, readability, generic openings and closings, connector density. Described as characteristics, never as an AI score.
+- `humantouch/` engine package (standard library only) with all rules in one `rules.json`, shared with the website.
+- SKILL.md 2.0: semantic-preservation and technical-content rules, change table (original, revised, why, meaning check), long-paper workflow, tool usage with `${CLAUDE_SKILL_DIR}`.
+- `references/examples.md`: 12 correct vs incorrect edits; a test checks `compare.py` flags every incorrect one.
+- `docs/INSTALL.md`, `CONTRIBUTING.md`, `docs/AUDIT.md`; 41 unit tests.
+
+**Fixed**
+- Download zips now store files as readable (0644); private permissions have been reported to break ChatGPT skill uploads.
+- Claude install path updated to Customize → Skills; unverified "ChatGPT Plugins" route removed from the docs.
+- Scanner: weak patterns are counted only when they cluster; overlapping hits counted once; field terms (*landscape*, *navigate*, *foster*) are checks, not tells; abbreviation-safe sentence splitting; LaTeX comments and `thebibliography` skipped; appendices after the reference list scanned; Word footnotes and endnotes read; stable ratings for short texts.
+- Website scanner now uses the same rules as `scan.py` and gives the same counts.
+
+**Changed**
+- Scanner totals are lower than 1.x for the same text, because double counts are gone and lone weak patterns are no longer counted.
+
 ## 1.3.0 (2026-12-03)
 Ideas adopted from [blader/humanizer](https://github.com/blader/humanizer), adapted for academic writing:
 - **Voice matching**: give a sample of your own writing and the edit follows your sentence length, word choice and punctuation. The sample overrides the pattern list (`references/voice.md`).

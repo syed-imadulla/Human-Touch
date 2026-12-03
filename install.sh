@@ -26,7 +26,7 @@ install_claude () {
 install_antigravity () {
   echo "Antigravity (use /human-touch):"
   copy_skill "$HOME/.gemini/config/skills"          # Antigravity 2.0 app / IDE (global)
-  copy_skill "$HOME/.gemini/antigravity/skills"     # older Antigravity builds
+  copy_skill "$HOME/.gemini/antigravity/skills"     # older builds; current docs list ~/.gemini/config/skills
 }
 
 install_codex () {
