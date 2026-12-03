@@ -222,10 +222,6 @@ No. It keeps your claims and certainty, flags anything it isn't sure about, and 
 
 Full bibliography: [`sources.md`](skills/human-touch/references/sources.md).
 
-## 🕘 Version history
-
-See [CHANGELOG.md](CHANGELOG.md).
-
 ## 🔒 Security
 
 Plain Markdown instructions plus one Python script. No network, no telemetry, no hooks: Human Touch itself never sends your text anywhere. To report a problem, see [SECURITY.md](SECURITY.md).
