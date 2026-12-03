@@ -63,6 +63,19 @@ We tested whether a deep-learning model could flag diabetic retinopathy in 4,200
 
 The numbers come from the author's own draft. Human Touch rewrites; it never adds facts.
 
+> [!NOTE]
+> Human Touch is for human readers: reviewers, examiners, editors. It does not try to beat AI detectors, and no tool can promise a detector score.
+
+### The five strongest tells
+
+1. **Em dashes everywhere.** "AI is changing healthcare — fast." → a comma, colon or full stop.
+2. **Inflated words.** *delve, underscore, pivotal, tapestry, realm* → *examine, show, important*, or the actual detail.
+3. **Stock phrases.** "In today's fast-paced world…", "plays a pivotal role", "paving the way" → start with the real subject.
+4. **Significance riders.** "…, highlighting the importance of X" → cut it, or make it a sentence with evidence.
+5. **Claims with no source.** "Experts agree…", "Studies show…" → name the source and cite it, or cut.
+
+Human Touch checks 40+ patterns in all. Full list: [`patterns.md`](skills/human-touch/references/patterns.md).
+
 ---
 
 ## ⚡ Install
@@ -89,21 +102,46 @@ To update, run the install again.
 
 ## 💬 Usage
 
-One command. Ask in plain words and it picks the right job:
+Paste your text after the command:
+
+```text
+/human-touch Tighten this abstract for an Elsevier journal: <paste your text>
+```
+
+Or just ask in plain words, and it picks the right job:
 
 | You type | You get |
 |---|---|
-| `/human-touch` + your text | A full edit: revised text, what changed, flags |
+| `/human-touch` + your text | Draft, second look, final text, what changed, flags |
 | `/human-touch Review my post, don't rewrite it` | Scores and suggestions only |
 | `/human-touch Check my references (IEEE)` | Citation problems flagged |
 | `/human-touch Clean up my draft translated from Hindi` | A full edit with translation fixes |
 | `/human-touch Write my AI-use disclosure for Springer` | A disclosure statement and where it goes |
-| `/human-touch Match my style:` + a sample, then your text | An edit that sounds like you |
-| `/human-touch Edit chapter2.tex` | A copy with prose edited; equations, code and references untouched |
+| `/human-touch Just the text, for a form: <paste>` | Only the final text |
+
+### Match your voice
+
+Give it a paragraph or more that you wrote yourself, then the text to edit:
+
+```text
+/human-touch Match my style. Sample: <your own writing>  Text to edit: <draft>
+```
+
+The edit follows your sentence length, word choice and punctuation. If you use semicolons or "thus" in your own writing, they stay.
+
+### Edit a file
+
+```text
+/human-touch Edit chapter2.tex
+```
+
+It edits only the prose and saves `chapter2.edited.tex` next to the original. Code, equations, citation keys, links and the reference list are never touched.
 
 ---
 
 ## 🗺️ How it works
+
+Language models pick the most likely next word, so drafts drift toward the same safe phrases ("plays a pivotal role"), the same rhythm, and claims that are confident but unspecific. Human Touch reverses that: it finds those habits, puts your real evidence back in, and checks the result twice.
 
 ```mermaid
 flowchart LR
@@ -124,8 +162,11 @@ flowchart LR
 | **Calibrate** | Matches each claim's certainty to its evidence |
 | **Specify** | Swaps vague importance for your numbers, or leaves a placeholder |
 | **Cut** | Removes tells and filler, keeps technical terms |
+| **Second look** | Re-reads the draft for tells that survived, then fixes them |
 | **Re-scan** | Checks nothing is left: `Tells: 14 → 0` |
 | **Finish** | Lists anything to double-check and writes the disclosure |
+
+It won't over-edit: strong tells are fixed on sight, weak ones (a lone "moreover") only when they cluster, and casual writing is mostly left alone.
 
 ---
 
@@ -140,7 +181,7 @@ flowchart LR
 | Chatbot leftovers | "Certainly!", "I hope this helps", `[insert citation]` |
 | Kept as-is | *significant, robust, power, bias* when used technically; code, equations, citations, links |
 
-Run the same checks yourself on any `.txt`, `.md` or `.docx`:
+Run the same checks yourself on any `.txt`, `.md`, `.tex` or `.docx`:
 
 ```bash
 python3 skills/human-touch/scripts/scan.py paper.docx
@@ -171,6 +212,19 @@ No. It keeps your claims and certainty, flags anything it isn't sure about, and 
 </details>
 
 ---
+
+## 📚 Sources
+
+- Kobak et al. (2025), [*Delving into LLM-assisted writing in biomedical publications through excess vocabulary*](https://doi.org/10.1126/sciadv.adt3813), Science Advances
+- Jiang & Hyland (2025–26), studies of stance and metadiscourse in ChatGPT vs student writing
+- Liang et al. (2023), [*GPT detectors are biased against non-native English writers*](https://www.cell.com/patterns/fulltext/S2666-3899(23)00130-7), Patterns
+- Wikipedia, [*Signs of AI writing*](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing)
+
+Full bibliography: [`sources.md`](skills/human-touch/references/sources.md).
+
+## 🕘 Version history
+
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## 🔒 Security
 
