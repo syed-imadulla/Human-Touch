@@ -31,6 +31,7 @@ Works in **Claude, Antigravity and ChatGPT** with one command: `/human-touch`.
 | ✅ Writing that says **what you found, with numbers** | "This study underscores the pivotal role of…" |
 | ✅ **No em dashes**, no *delve*, no *tapestry*, no stock phrases | The usual chatbot fingerprints |
 | ✅ Claims **matched to your evidence** | Everything hedged, or everything "clearly proves" |
+| ✅ Edits in **your own style** when you share a sample of your writing | One generic "clean" voice for everyone |
 | ✅ Technical terms **kept exactly** | "Friendlier" synonyms that change the meaning |
 | ✅ A **scan** before and after: `Tells: 14 → 0` | Guessing whether you caught everything |
 | ✅ A **ready-to-paste AI-use disclosure** | Not knowing what your journal requires |
@@ -97,6 +98,8 @@ One command. Ask in plain words and it picks the right job:
 | `/human-touch Check my references (IEEE)` | Citation problems flagged |
 | `/human-touch Clean up my draft translated from Hindi` | A full edit with translation fixes |
 | `/human-touch Write my AI-use disclosure for Springer` | A disclosure statement and where it goes |
+| `/human-touch Match my style:` + a sample, then your text | An edit that sounds like you |
+| `/human-touch Edit chapter2.tex` | A copy with prose edited; equations, code and references untouched |
 
 ---
 
@@ -135,7 +138,7 @@ flowchart LR
 | Phrases | "in today's fast-paced world", "plays a pivotal role", "paving the way" |
 | Patterns | "not only… but also", lists of three, "…, highlighting the importance of" |
 | Chatbot leftovers | "Certainly!", "I hope this helps", `[insert citation]` |
-| Kept as-is | *significant, robust, power, bias* when used technically |
+| Kept as-is | *significant, robust, power, bias* when used technically; code, equations, citations, links |
 
 Run the same checks yourself on any `.txt`, `.md` or `.docx`:
 

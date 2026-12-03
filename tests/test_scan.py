@@ -70,6 +70,15 @@ with zipfile.ZipFile(plugin_zip) as z:
 check("human-touch-plugin.zip has .claude-plugin/plugin.json", ".claude-plugin/plugin.json" in pnames)
 check("human-touch-plugin.zip has skills/human-touch/SKILL.md", "skills/human-touch/SKILL.md" in pnames)
 
+print("Protected regions")
+doc = open(ROOT / "tests" / "fixtures" / "protected.md", encoding="utf8").read()
+r3 = scan.scan(doc, markdown_file=True)
+check("code, math, URLs, citation keys and references skipped", r3["tells"] == 4)
+check("reports what was skipped", {"code blocks", "inline math", "URLs", "reference list"} <= set(r3["skipped"]))
+check("prose tells still found (dash, delves, -ing tail)", r3["counts"].get("em-dash") == 1 and r3["counts"].get("ing-tail") == 1)
+check("'$5' money is not treated as math", "costs $5" in doc and r3["tells"] == 4)
+check("headings in .md files are not flagged", r3["counts"].get("markdown/bold", 0) == 0)
+
 print()
 if failures:
     print(f"{len(failures)} check(s) failed")

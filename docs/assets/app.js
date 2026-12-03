@@ -316,7 +316,7 @@
       /\[(insert|add|citation needed|your)[^\]]*\]/gi ] },
     { t: "hedge-stack", fix: "use one hedge", re: [ /\b(may|might|could) (potentially|possibly|perhaps|conceivably)\b/gi ] },
     { t: "not-only", fix: "max one per paper", re: [ /\bnot only\b[^.]{0,80}\bbut also\b/gi, /\bit'?s not (just|merely|only)\b/gi ] },
-    { t: "ing-tail", fix: "delete, or make a separate evidenced sentence", re: [ /,\s+(highlighting|underscoring|emphasizing|emphasising|showcasing|reflecting|demonstrating|illustrating|signaling|signalling|reinforcing|cementing)\b/gi ] },
+    { t: "ing-tail", fix: "delete, or make a separate evidenced sentence", re: [ /(,|\s[—–])\s+(highlighting|underscoring|emphasizing|emphasising|showcasing|reflecting|demonstrating|illustrating|signaling|signalling|reinforcing|cementing)\b/gi ] },
     { t: "serves-as", fix: "use 'is'", re: [ /\b(serves|stands|acts) as\b/gi ] },
     { t: "vague-attribution", fix: "add a citation or cut", re: [ /\b(experts|researchers|scholars|studies|research) (agree|argue|suggest|show|have shown|indicate)\b/gi ] },
     { t: "markdown", fix: "remove formatting", re: [ /\*\*[^*\n]+\*\*/g, /^#{1,6}\s.*$/gm ] },

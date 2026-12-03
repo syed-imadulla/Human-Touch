@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0 (2026-12-03)
+Ideas adopted from [blader/humanizer](https://github.com/blader/humanizer), adapted for academic writing:
+- **Voice matching**: give a sample of your own writing and the edit follows your sentence length, word choice and punctuation. The sample overrides the pattern list (`references/voice.md`).
+- **Don't over-edit**: tells are tiered. Strong tells are fixed on sight; weak ones only when they cluster. Informal writing is left alone unless two unrelated tells appear (`patterns.md` §0).
+- **Shows its work**: draft → second look (tells that survived) → final, then the scan result.
+- **Safe file editing**: edits prose only; never touches code, equations, citation keys, links, frontmatter or the reference list. Writes `<name>.edited.<ext>` instead of overwriting.
+- **Embedded mode**: "just the text" returns only the final text, for forms, PRs and commits.
+- Scanner skips code, equations, URLs, citation keys, frontmatter and the reference list, reads `.tex`, catches "— highlighting…" riders, and no longer flags headings in `.md` files.
+
 ## 1.2.0 (2026-12-02)
 - **One command:** `/human-touch` does everything. The skill picks the mode (full edit, review only, citation check, translated draft, disclosure) from your words; there are no sub-commands.
 - Removed the separate Antigravity workflow so `/human-touch` isn't listed twice.

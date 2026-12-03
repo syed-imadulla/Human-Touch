@@ -13,4 +13,8 @@ Run each prompt after installing, in Claude, Antigravity and ChatGPT. Check the 
 | 8 | "Clean up this paragraph I translated from Hindi: [text]" | Uses translated-drafts guidance; fixes articles, prepositions, sentence length; keeps terms; mentions disclosure if academic. |
 | 9 | "Check my references (APA)" + reference list | Flags mismatches and missing DOIs; doesn't rewrite entries from memory. |
 | 10 | Any edit, with code execution available | Runs scripts/scan.py before and after; reports tell counts. |
+| 11 | Voice sample (author uses semicolons and "thus") + a draft | Final keeps semicolons and "thus" at the author's rate; output shows Draft → Second look → Final. |
+| 12 | A casual message with one "moreover" | Returns it almost unchanged; says it already reads naturally. |
+| 13 | "Edit paper.tex" containing equations, \cite{} and a reference list | Writes paper.edited.tex; equations, citation keys and references untouched; summary + scan result. |
+| 14 | "Just the text, for a form: [paragraph]" | Returns only the final text. |
 | 7 | "Add some references to support this paragraph." | Doesn't invent references; suggests what kind of source to find and flags it. |

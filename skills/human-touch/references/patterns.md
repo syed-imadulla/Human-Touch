@@ -6,7 +6,39 @@ Honest caveat: AI detectors mainly score statistical predictability (how expecte
 
 Run every item below as a scan before returning text.
 
+---
+
+## 0. Strength tiers: when to act
+
+Not every tell deserves an edit. Human writers use "moreover" and the odd list of three too. Over-editing honest prose makes it worse.
+
+**Strong: act on a single occurrence**
+- Chatbot residue (§6) and knowledge-cutoff lines
+- Unfilled placeholders like `[insert citation]`
+- Stock phrases (§3)
+- Negative parallelism: "it's not just X, it's Y"
+- Trailing significance clauses: "…, highlighting the importance of…"
+- Vague attribution without a citation: "experts agree", "studies show"
+- Em dashes in research papers (unless house style or the author's own voice sample uses them)
+- Markdown or bold lead-ins pasted into a document
+
+**Weak alone: act only when another, unrelated tell is in the same paragraph**
+- A single tell word from §2 (*moreover, notably, crucial, comprehensive*)
+- One list of three
+- "serves as / stands as"
+- Curly vs straight quote mix
+- Uniform sentence length, repeated openers (§8)
+- One "not only… but also"
+
+**Leave alone**
+- Informal or personal writing (messages, blogs, personal statements) unless two unrelated tells appear together
+- Anything a voice sample shows is the author's own habit (see `voice.md`)
+- Technical terms (§9)
+
+If a text has no strong tells and only scattered weak ones, say "This already reads naturally" and make light edits only.
+
 ## Contents
+0. Strength tiers: when to act
 1. Punctuation and typography
 2. Vocabulary
 3. Stock phrases (general and academic)

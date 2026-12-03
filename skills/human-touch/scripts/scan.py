@@ -3,7 +3,7 @@
 human-touch scan: finds common AI-writing tells in a text.
 
 Usage:
-    python3 scan.py paper.txt            # .txt, .md or .docx
+    python3 scan.py paper.txt            # .txt, .md, .tex or .docx
     python3 scan.py paper.docx --json    # machine-readable output
     cat draft.txt | python3 scan.py -    # read from stdin
 
@@ -54,7 +54,7 @@ STOCK_PHRASES = [
     r"in the (realm|landscape|arena) of", r"let'?s (dive|delve)", r"shed(s|ding)? light on",
     r"pav(e|es|ed|ing) the way", r"opens? (up )?new avenues", r"a growing body of (literature|research|evidence)",
     r"garnered (significant|considerable|increasing) attention", r"bridg(e|es|ing) the gap",
-    r"valuable insights", r"underscores? the (need|importance)", r"highlights? the importance",
+    r"valuable insights", r"underscores? the (need|importance)", r"highlight(s|ing)? the importance",
     r"in conclusion,? (this|it is clear)", r"a comprehensive (analysis|overview|review|study)",
     r"ever[- ]evolving", r"fast[- ]paced", r"game[- ]changer", r"double[- ]edged sword",
     r"navigat(e|ing) the complexities",
@@ -67,7 +67,7 @@ CHATBOT_RESIDUE = [
 ]
 HEDGE_STACK = r"\b(may|might|could) (potentially|possibly|perhaps|conceivably)\b"
 NOT_ONLY = r"\bnot only\b.{0,80}\bbut also\b|\bit'?s not (just|merely|only)\b|\bnot just\b.{0,60}\bbut\b"
-ING_TAIL = r",\s+(highlighting|underscoring|emphasizing|emphasising|showcasing|reflecting|demonstrating|illustrating|signaling|signalling|marking|reinforcing|cementing)\b"
+ING_TAIL = r"(,|\s[—–])\s+(highlighting|underscoring|emphasizing|emphasising|showcasing|reflecting|demonstrating|illustrating|signaling|signalling|marking|reinforcing|cementing)\b"
 SERVES_AS = r"\b(serves|stands|acts) as\b"
 VAGUE_ATTR = r"\b(experts|researchers|scholars|studies|research) (agree|argue|suggest|show|have shown|indicate)\b(?![^.]*[\(\[]\d|[^.]*\([A-Z][a-z]+)"
 MARKDOWN = r"(\*\*[^*]+\*\*|^#{1,6}\s|^\s*[-*]\s\*\*|^---$)"
@@ -95,7 +95,46 @@ def read_text(path: str) -> str:
     return p.read_text(encoding="utf8", errors="replace")
 
 
-def scan(text: str) -> dict:
+REF_HEADING = re.compile(r"^\s*(#+\s*|\\section\*?\{)?(references|bibliography|works cited|literature cited|reference list)\}?\s*:?\s*$", re.I)
+
+
+def _blank(m: re.Match) -> str:
+    """Replace a protected span with spaces, keeping newlines so line numbers stay right."""
+    return re.sub(r"[^\n]", " ", m.group(0))
+
+
+def mask_protected(text: str) -> tuple[str, list[str]]:
+    """Blank out code, equations, URLs, frontmatter, citation keys and the reference list.
+
+    These are never edited by the skill, so they shouldn't be counted as tells.
+    Returns the masked text and a list of what was skipped.
+    """
+    skipped = []
+    rules = [
+        ("frontmatter", r"\A---\n.*?\n---\n"),
+        ("code blocks", r"```.*?```|~~~.*?~~~"),
+        ("equations", r"\$\$.*?\$\$|\\\[.*?\\\]|\\begin\{(equation|align|gather|math|displaymath)\*?\}.*?\\end\{\1\*?\}"),
+        ("inline code", r"`[^`\n]+`"),
+        ("inline math", r"(?<![\\$\w])\$(?=\S)[^$\n]+?(?<=\S)\$(?!\d)"),
+        ("citation keys", r"\\(cite|citep|citet|ref|eqref|label)\{[^}]*\}"),
+        ("URLs", r"https?://\S+|www\.\S+"),
+    ]
+    for name, pat in rules:
+        new = re.sub(pat, _blank, text, flags=re.S)
+        if new != text:
+            skipped.append(name)
+        text = new
+    lines = text.split("\n")
+    for i, line in enumerate(lines):
+        if REF_HEADING.match(line):
+            lines[i + 1:] = [""] * (len(lines) - i - 1)
+            skipped.append("reference list")
+            break
+    return "\n".join(lines), skipped
+
+
+def scan(text: str, markdown_file: bool = False) -> dict:
+    text, skipped = mask_protected(text)
     lines = text.splitlines()
     hits = []
 
@@ -131,6 +170,8 @@ def scan(text: str) -> dict:
         for m in re.finditer(VAGUE_ATTR, line, flags=re.I):
             add("vague-attribution", i, m.group(), "add a citation or cut")
         for m in re.finditer(MARKDOWN, line):
+            if markdown_file and not m.group(0).startswith("**"):
+                continue  # headings and rules are normal in .md files
             add("markdown/bold", i, m.group(), "remove formatting")
         for ch in UNICODE_ODD:
             if ch in line:
@@ -176,6 +217,7 @@ def scan(text: str) -> dict:
         "counts": counts,
         "rhythm": rhythm,
         "hits": hits,
+        "skipped": skipped,
         "note": "Counts style tells only. It does not predict any AI-detector score.",
     }
 
@@ -190,6 +232,8 @@ def print_report(r: dict) -> None:
         print(f"  rhythm: {rh['sentences']} sentences, mean {rh['mean_words']} words, "
               f"variation {rh['variation']} ({rh['verdict']}), triads {rh['triads']}"
               + (f", repeated openers {rh['repeated_openers']}" if rh.get("repeated_openers") else ""))
+    if r.get("skipped"):
+        print("  skipped (never edited): " + ", ".join(r["skipped"]))
     print()
     for h in r["hits"]:
         print(f"  L{h['line']:<5} {h['type']:<18} “{h['match']}”" + (f"  → {h['fix']}" if h["fix"] else ""))
@@ -200,7 +244,8 @@ if __name__ == "__main__":
     if len(sys.argv) < 2:
         print(__doc__)
         sys.exit(1)
-    result = scan(read_text(sys.argv[1]))
+    src = sys.argv[1]
+    result = scan(read_text(src), markdown_file=src.lower().endswith((".md", ".markdown")))
     if "--json" in sys.argv:
         print(json.dumps(result, indent=2, ensure_ascii=False))
     else:
