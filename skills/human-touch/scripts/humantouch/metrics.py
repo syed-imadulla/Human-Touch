@@ -12,7 +12,7 @@ import statistics
 from collections import Counter
 
 from .patterns import rules
-from .text import paragraphs, sentences, syllables, words
+from .text import paragraphs, section_at, sections, sentences, syllables, words
 
 
 def _round(x: float, n: int = 1) -> float:
@@ -146,9 +146,139 @@ def triads(text: str) -> int:
     return len(re.findall(r"\b[\w-]+, [\w-]+(?: [\w-]+)?,? and [\w-]+\b", text))
 
 
-def analyse(masked_text: str) -> dict:
+PASSIVE_RE = re.compile(
+    r"\b(?:is|are|was|were|be|been|being)\s+(?:\w+ly\s+)?(?:\w+ed|\w+en|built|done|made|found|shown|given|known|seen|taken|held|led|set|put|run|kept|thought|brought|taught|sought|understood|chosen|drawn|grown|written)\b",
+    re.I)
+# Finite-verb tense, roughly: auxiliaries plus simple-past "-ed" verbs not preceded by an auxiliary
+# (so "is scored" counts as present, "was scored" and "we scored" as past).
+PAST_RE = re.compile(r"\b(?:was|were|did|had)\b|(?<!\bis )(?<!\bare )(?<!\bbe )(?<!\bbeen )(?<!\bhas )(?<!\bhave )(?<!\bwas )(?<!\bwere )(?<!\bhad )\b\w{3,}ed\b", re.I)
+PRESENT_RE = re.compile(r"\b(?:is|are|does|do|has|have)\b|\b(?:we|they|I)\s+(?!(?:was|were|had|did|will|would|could|should|may|might|can|also)\b)(?!\w+ed\b)[a-z]+\b", re.I)
+ACRO_RE = re.compile(r"\b([A-Z][A-Z0-9]{1,9}s?)\b")
+
+
+def stance(text: str, field: str = "academic") -> dict:
+    R = rules()
+    ws = [w.lower() for w in words(text)]
+    n = max(len(ws), 1)
+    hedges = sum(1 for w in ws if w in set(R["hedges"]))
+    boosters = sum(1 for w in ws if w in set(R["boosters"]))
+    selfm = sum(1 for w in ws if w in set(R["self_mention"]))
+    prof = R["profiles"].get(field, R["profiles"]["academic"])["stance"]
+    out = {}
+    for name, count in (("hedges", hedges), ("boosters", boosters), ("self_mention", selfm)):
+        per = round(count * 1000 / n, 1)
+        lo, hi = prof[name]
+        out[name] = {"per_1000": per, "range": [lo, hi],
+                     "verdict": "low" if per < lo else "high" if per > hi else "typical"}
+    out["note"] = ("Typical ranges for published research writing in this field (approximate). "
+                   "AI-polished drafts often run low on hedges and self-mention.")
+    if n < 300:
+        out["note"] += " Under 300 words these rates are unreliable."
+    return out
+
+
+def acronyms(text: str) -> dict:
+    R = rules()
+    common = set(R["common_acronyms"])
+    first_use, defined_at = {}, {}
+    for m in ACRO_RE.finditer(text):
+        a = m.group(1).rstrip("s") if m.group(1).endswith("s") and m.group(1)[:-1].isupper() else m.group(1)
+        if a in common or a.isdigit() or len(a) < 2 or re.fullmatch(r"[IVXLC]+", a):
+            continue
+        first_use.setdefault(a, m.start())
+        before = text[max(0, m.start() - 2): m.start()]
+        after = text[m.end(): m.end() + 1]
+        if before.endswith("(") and after == ")":
+            defined_at.setdefault(a, m.start())
+        elif after == " " and re.match(r"\s*\(", text[m.end():m.end() + 3]):
+            defined_at.setdefault(a, m.start())  # "ACR (expanded form)"
+    undefined = sorted(a for a in first_use if a not in defined_at)
+    late = sorted(a for a in first_use if a in defined_at and defined_at[a] - first_use[a] > 60)
+    return {"found": len(first_use), "undefined": undefined[:20], "used_before_definition": late[:20],
+            "note": "Acronyms should be spelled out at first use, e.g. 'convolutional neural network (CNN)'. Common ones (DNA, GPU, WHO…) are skipped."}
+
+
+def mtld(ws: list[str], threshold: float = 0.72) -> float:
+    """Measure of Textual Lexical Diversity (McCarthy & Jarvis, 2010), forward+backward mean."""
+    def one(seq):
+        factors, types, count = 0.0, set(), 0
+        for w in seq:
+            count += 1
+            types.add(w)
+            if len(types) / count <= threshold:
+                factors += 1
+                types, count = set(), 0
+        if count:
+            ttr = len(types) / count
+            factors += (1 - ttr) / (1 - threshold) if ttr < 1 else 0
+        return len(seq) / factors if factors else float(len(seq))
+    if len(ws) < 50:
+        return 0.0
+    return round((one(ws) + one(list(reversed(ws)))) / 2, 1)
+
+
+def voice_and_style(sents) -> dict:
+    R = rules()
+    n = max(len(sents), 1)
+    passive = sum(1 for s in sents if PASSIVE_RE.search(s.text))
+    frames = [re.compile(p, re.I) for p in R["nominalisation_frames"]]
+    noms = sum(len(f.findall(s.text)) for f in frames for s in sents)
+    return {"passive_sentences": passive, "passive_share": round(passive / n, 2),
+            "nominalisation_frames": noms,
+            "note": "Passive voice is normal in methods; 'the measurement of X' can often become 'we measured X'."}
+
+
+def hardest(sents, k: int = 5) -> list:
+    scored = []
+    for s in sents:
+        ws = words(s.text)
+        if len(ws) < 8:
+            continue
+        syl = sum(syllables(w) for w in ws) / len(ws)
+        score = len(ws) + 12 * syl + 2 * s.text.count(",") + 3 * len(re.findall(r"\b\w+(?:tion|sion|ment|ance|ence)\b", s.text))
+        scored.append((round(score, 1), s.line, s.text))
+    scored.sort(reverse=True)
+    return [{"line": ln, "words": len(words(tx)), "sentence": tx[:220]} for _, ln, tx in scored[:k]]
+
+
+def by_section(masked_text: str, sents, field: str) -> list:
+    R = rules()
+    secs = sections(masked_text, R["section_names"])
+    names = [n for _, n in secs]
+    if len(set(names) - {"body"}) < 2:
+        return []
+    groups: dict = {}
+    for s in sents:
+        groups.setdefault(section_at(s.start, secs), []).append(s)
+    out = []
+    order = []
+    for _, n in secs:
+        if n not in order:
+            order.append(n)
+    for name in order:
+        ss = groups.get(name)
+        if not ss:
+            continue
+        txt = " ".join(s.text for s in ss)
+        ws = words(txt)
+        lens = [len(words(s.text)) for s in ss]
+        past, present = len(PAST_RE.findall(txt)), len(PRESENT_RE.findall(txt))
+        st = stance(txt, field)
+        row = {"section": name, "sentences": len(ss), "words": len(ws),
+               "mean_sentence": round(statistics.mean(lens), 1) if lens else 0,
+               "passive_share": round(sum(1 for s in ss if PASSIVE_RE.search(s.text)) / len(ss), 2),
+               "hedges_per_1000": st["hedges"]["per_1000"], "boosters_per_1000": st["boosters"]["per_1000"],
+               "tense": "past" if past > present * 1.5 else "present" if present > past * 1.5 else "mixed"}
+        if name in ("methods", "results") and row["tense"] == "present" and len(ss) >= 3:
+            row["note"] = f"{name} are usually reported in the past tense"
+        out.append(row)
+    return out
+
+
+def analyse(masked_text: str, field: str = "academic") -> dict:
     """All metrics for already-masked text."""
     sents = sentences(masked_text)
+    ws = [w.lower() for w in words(masked_text)]
     return {
         "rhythm": rhythm(sents),
         "openers": openers(sents),
@@ -158,5 +288,12 @@ def analyse(masked_text: str) -> dict:
         "generic_phrasing": generic_phrasing(masked_text, sents),
         "transitions": transitions(sents),
         "lists_of_three": triads(masked_text),
+        "stance": stance(masked_text, field),
+        "voice": voice_and_style(sents),
+        "acronyms": acronyms(masked_text),
+        "lexical_diversity": {"mtld": mtld(ws), "note": "MTLD; published academic prose is usually 60-110. Low values mean the same words recur."},
+        "hardest_sentences": hardest(sents),
+        "sections": by_section(masked_text, sents, field),
+        "field": field,
         "note": "Writing characteristics only. Nothing here estimates whether a text was written by AI.",
     }

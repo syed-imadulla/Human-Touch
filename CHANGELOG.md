@@ -1,5 +1,45 @@
 # Changelog
 
+## 2.1.0 (2026-12-03)
+Better citations, a more accurate scanner, deeper writing analysis, Word tracked changes and easier installs. Details and evidence: [docs/AUDIT.md](docs/AUDIT.md#21-addendum).
+
+**Accuracy**
+- Rules retuned on 1,430 human-written abstracts: human abstracts flagged fell from 19.0% to 10.8% ([docs/BENCHMARK.md](docs/BENCHMARK.md)).
+- Weak patterns count only within one sentence of a different pattern. Context rules skip technical senses (*significant* near a p-value, *landscape* in ecology).
+- Field profiles (`--field`: general, academic, medicine, science, engineering, cs, social, humanities).
+- `.humantouch.json` settings: field, genre, words to allow, pattern types to disable.
+- Each finding reports its section (abstract, introduction, methods, results, discussion, conclusion).
+- The website scanner gives the same counts as `scan.py` (tested on 312 texts).
+
+**Writing analysis**
+- Stance: hedges, boosters and self-mention against the field's typical range.
+- Passive voice, nominalisation frames, vocabulary variety (MTLD), acronyms used before or without a definition.
+- Per-section stats and tense, with a note when methods or results are in the present tense.
+- The hardest sentences to read.
+
+**Citations**
+- Reference fields parsed (authors, year, title, venue, volume, pages, DOI).
+- "Did you mean" for citations with no entry (year off by one, misspelt name).
+- Numbering order of first appearance, gaps and repeats; duplicate entries; missing BibTeX fields; APA "&" check.
+- Zotero, Mendeley and EndNote citations read from Word files, with a warning to edit them in the reference manager.
+- `cite.py --verify`: optional Crossref lookup. Off by default and sends DOIs only.
+
+**New tools**
+- `evaluate.py`: PASS/FAIL scorecard for an edit.
+- `track.py`: writes the revision into a copy of the .docx as Word tracked changes; skips paragraphs it can't edit safely.
+- `report.py` (and `scan.py --html`, `evaluate.py --html`): a self-contained HTML report.
+- `doctor.py`: checks an install.
+
+**Packaging**
+- `install.ps1` for Windows.
+- `SHA256SUMS` with every build and release.
+- One version source (`humantouch/__init__.py`); `build.sh` copies it everywhere and a test checks it.
+- CI matrix for Windows, macOS and Linux on Python 3.8–3.13 (`ci/check.yml`).
+
+**Fixed**
+- Field-code text in Word files (Zotero JSON, TOC codes) and deleted tracked text were read as prose.
+- The release notes still listed the old Claude path and the unverified ChatGPT Plugins route.
+
 ## 2.0.0 (2026-12-03)
 A full audit and rebuild of the engine. See [docs/AUDIT.md](docs/AUDIT.md) for every problem found and how it was fixed.
 

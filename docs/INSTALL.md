@@ -59,7 +59,7 @@ mkdir -p ~/.gemini/config/skills && curl -sL https://github.com/syed-imadulla/Hu
 
 Type `/human-touch` in the prompt panel, or let the agent pick the skill from your request. Antigravity can run the bundled scripts.
 
-Antigravity also lists `agy plugin install <github-url>` for plugin bundles; this repository hasn't been tested with it yet, so the folder install above is the supported route.
+Antigravity also lists `agy plugin install <github-url>` for plugin bundles. This repository hasn't been tested with it, so the folder install above is the supported route. If you try `agy plugin install https://github.com/syed-imadulla/Human-Touch` and it works (or doesn't), please open an issue so this page can say so.
 
 Docs: [Antigravity: Agent skills](https://antigravity.google/docs/skills)
 
@@ -71,11 +71,40 @@ git clone https://github.com/syed-imadulla/Human-Touch.git && cd Human-Touch
 ./install.sh codex      # or one of: claude | antigravity | codex
 ```
 
+## Windows
+
+Download the repository (Code → Download ZIP) and unzip it, or `git clone` it. Then, in PowerShell inside that folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install.ps1                  # Claude Code + Antigravity + Codex + zip
+powershell -ExecutionPolicy Bypass -File .\install.ps1 -Target claude   # or antigravity | codex | zip
+```
+
+Skills go to `%USERPROFILE%\.claude\skills`, `%USERPROFILE%\.gemini\config\skills` and `%USERPROFILE%\.agents\skills`. The tools need Python 3.8 or newer (`py --version`). The Claude app and ChatGPT uploads work the same on Windows as anywhere else.
+
+## Checking the download
+
+Each release has a `SHA256SUMS` file next to the zips.
+
+```bash
+sha256sum -c SHA256SUMS            # Linux
+shasum -a 256 -c SHA256SUMS        # macOS
+Get-FileHash human-touch.zip       # Windows PowerShell; compare with SHA256SUMS
+```
+
 ## Updating
 
 Run the same install command again, or upload the new zip and replace the old skill.
 
 ## Checking it works
+
+Run the doctor from the installed skill folder. It checks Python, the folder name, files and permissions, and runs a self-test:
+
+```bash
+python3 ~/.claude/skills/human-touch/scripts/doctor.py
+```
+
+Then, in the assistant:
 
 Ask: `/human-touch Review this: "Results suggest that the method may potentially improve accuracy."`
 

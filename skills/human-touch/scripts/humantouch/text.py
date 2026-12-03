@@ -98,3 +98,47 @@ def syllables(word: str) -> int:
     w = re.sub(r"(?:[^laeiouy]es|ed|[^laeiouy]e)$", "", w)
     w = re.sub(r"^y", "", w)
     return max(1, len(re.findall(r"[aeiouy]{1,2}", w)))
+
+
+# ---------------------------------------------------------------- sections
+_HEAD_MD = re.compile(r"^\s*#{1,6}\s+(.+?)\s*#*\s*$")
+_HEAD_TEX = re.compile(r"^\s*\\(?:sub)*section\*?\{([^}]*)\}")
+_HEAD_NUM = re.compile(r"^\s*(?:\d+(?:\.\d+)*\.?|[IVX]+\.)\s+([A-Z][A-Za-z &-]{2,60})\s*$")
+_HEAD_PLAIN = re.compile(r"^\s*([A-Z][A-Za-z &-]{2,40})\s*:?\s*$")
+
+
+def section_of_heading(line: str, names: dict) -> str | None:
+    """Return a canonical section name if the line is a recognised heading."""
+    for rx in (_HEAD_MD, _HEAD_TEX, _HEAD_NUM, _HEAD_PLAIN):
+        m = rx.match(line)
+        if not m:
+            continue
+        title = re.sub(r"[^a-z &]", "", m.group(1).lower()).strip()
+        for canon, variants in names.items():
+            if title in variants or any(title.startswith(v + " ") for v in variants):
+                return canon
+        if rx is not _HEAD_PLAIN:
+            return "other"
+    return None
+
+
+def sections(text: str, names: dict) -> list[tuple[int, str]]:
+    """Return [(start_offset, section_name)], always starting at offset 0 ('body' if no heading)."""
+    out = [(0, "body")]
+    off = 0
+    for line in text.split("\n"):
+        name = section_of_heading(line, names)
+        if name:
+            out.append((off, name))
+        off += len(line) + 1
+    return out
+
+
+def section_at(offset: int, secs: list[tuple[int, str]]) -> str:
+    name = secs[0][1]
+    for start, n in secs:
+        if start <= offset:
+            name = n
+        else:
+            break
+    return name

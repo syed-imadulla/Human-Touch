@@ -98,7 +98,9 @@ mkdir -p ~/.claude/skills && curl -sL https://github.com/syed-imadulla/Human-Tou
 mkdir -p ~/.gemini/config/skills && curl -sL https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip -o /tmp/ht.zip && unzip -oq /tmp/ht.zip -d ~/.gemini/config/skills
 ```
 
-To update, run the install again. Step-by-step instructions and troubleshooting for each platform: [`docs/INSTALL.md`](docs/INSTALL.md).
+**Windows:** download the repository and run `powershell -ExecutionPolicy Bypass -File .\install.ps1`.
+
+To update, run the install again. To check an install, run `python3 <skill folder>/scripts/doctor.py`. Step-by-step instructions and troubleshooting for each platform: [`docs/INSTALL.md`](docs/INSTALL.md).
 
 ---
 
@@ -188,13 +190,19 @@ It won't over-edit: strong tells are fixed on sight, weak ones (a lone "moreover
 
 ## 🧰 The tools
 
-Three small scripts ship inside the skill. The assistant runs them for you; you can also run them yourself. Standard library only, Python 3.8+, and they read `.txt`, `.md`, `.tex` and `.docx`.
+Small scripts ship inside the skill. The assistant runs them for you; you can also run them yourself. Standard library only, Python 3.8+, offline, and they read `.txt`, `.md`, `.tex` and `.docx`.
 
 | Command | What it tells you |
 |---|---|
-| `scan.py paper.docx` | Writing patterns with line numbers, plus writing characteristics: sentence-length variation, repeated openers, repeated words and phrases, paragraph shape, readability, generic openings and closings, connector density |
+| `scan.py paper.docx --field medicine` | Writing patterns with line numbers and section, plus writing characteristics: rhythm, openers, repetition, readability, stance (hedges, boosters, self-mention against the field's typical range), passive voice, vocabulary variety, undefined acronyms, tense per section, hardest sentences |
 | `compare.py original.docx revised.docx` | A change table (original → revised) with meaning checks on every changed sentence |
-| `cite.py paper.docx` | Citations with no reference entry, references never cited, malformed DOIs, style slips, claims with no citation |
+| `evaluate.py original.docx revised.docx` | A PASS/FAIL scorecard for the edit: meaning flags, references, citations, patterns, readability, hedging |
+| `cite.py paper.docx` | Missing and uncited references with "did you mean" hints, numbering order, duplicates, malformed DOIs, missing BibTeX fields, Zotero/Mendeley fields, claims with no citation. `--verify` looks DOIs up on Crossref (opt-in; sends DOIs only) |
+| `track.py paper.docx revised.txt` | `paper.edited.docx` with every edit as a Word tracked change you accept or reject |
+| `report.py paper.docx -o report.html` | One self-contained HTML report you can open offline or share |
+| `doctor.py` | Checks that the skill is installed correctly |
+
+Put a `.humantouch.json` next to your paper to set your field and silence words you use on purpose: `{"field": "medicine", "allow": ["robust"]}`.
 
 ```bash
 python3 skills/human-touch/scripts/compare.py original.txt revised.txt
@@ -208,7 +216,7 @@ python3 skills/human-touch/scripts/compare.py original.txt revised.txt
 |   | data.                                       |                                           |                                                      |
 ```
 
-None of these tools estimates whether a text was written by AI. The scanner describes writing characteristics; the meaning check catches common ways an edit changes a claim, but a clean report is not proof that nothing changed. Full list of patterns: [`patterns.md`](skills/human-touch/references/patterns.md) · Browser version: [live scanner](https://syed-imadulla.github.io/Human-Touch/#scan)
+None of these tools estimates whether a text was written by AI. The scanner describes writing characteristics; the meaning check catches common ways an edit changes a claim, but a clean report is not proof that nothing changed. How often the scanner flags real human writing is measured in [`docs/BENCHMARK.md`](docs/BENCHMARK.md). Full list of patterns: [`patterns.md`](skills/human-touch/references/patterns.md) · Browser version: [live scanner](https://syed-imadulla.github.io/Human-Touch/#scan)
 
 ---
 

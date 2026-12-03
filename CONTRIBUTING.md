@@ -17,18 +17,22 @@ skills/human-touch/          the skill users install (everything shipped lives h
 ├── references/              loaded on demand by SKILL.md
 └── scripts/
     ├── scan.py · compare.py · cite.py      command-line tools
+    ├── evaluate.py · report.py · track.py · doctor.py
     └── humantouch/                          the engine
         ├── rules.json       ALL pattern rules (shared with the website)
         ├── reader.py        txt / md / tex / docx input
         ├── protect.py       content never analysed or edited
         ├── text.py          sentence and paragraph splitting
         ├── patterns.py      pattern detection, tiers, de-duplication
-        ├── metrics.py       writing characteristics
+        ├── config.py        .humantouch.json settings and field names
+        ├── metrics.py       writing characteristics, stance, sections
         ├── semantic.py      original vs revised meaning checks
-        └── citations.py     citation and reference checks
-tests/                       test_scan.py (CI entry) + test_engine.py (unittest) + fixtures/
+        ├── citations.py     citation and reference checks
+        ├── refs.py          reference parsing, BibTeX, Zotero/Mendeley fields
+        └── verify.py        optional Crossref lookup (cite.py --verify)
+tests/                       test_scan.py (CI entry) + test_engine.py + test_v21.py + fixtures/ + bench/
 docs/                        website (GitHub Pages) and INSTALL.md
-scripts/build.sh             builds the zips and docs/assets/rules.js
+scripts/build.sh             builds the zips, SHA256SUMS and docs/assets/rules.js; copies the version everywhere
 ```
 
 ## Common changes
@@ -42,11 +46,14 @@ scripts/build.sh             builds the zips and docs/assets/rules.js
 ## Before you open a pull request
 
 ```bash
-python3 tests/test_scan.py      # runs the legacy checks and the full unittest suite
-bash scripts/build.sh           # rebuilds the zips and docs/assets/rules.js
+python3 tests/test_scan.py      # legacy checks + both unittest suites (+ website parity if Node is installed)
+python3 tests/bench/run.py      # false positives on human text; report the numbers if you changed a rule
+bash scripts/build.sh           # rebuilds the zips, SHA256SUMS and docs/assets/rules.js
 ```
 
 Commit the regenerated `docs/assets/rules.js` with any `rules.json` change so the website stays in sync.
+
+**Release a version.** Change `__version__` in `skills/human-touch/scripts/humantouch/__init__.py` (the only place), add a CHANGELOG entry, run `bash scripts/build.sh`, commit, then `git tag vX.Y.Z && git push origin vX.Y.Z`.
 
 ## Reporting problems
 

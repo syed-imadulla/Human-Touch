@@ -1,0 +1,7 @@
+Early models were small [1]. Larger ones followed [3], then mid-sized variants [2].
+
+References
+[1] A. Author, "Paper one," J. One, 2018.
+[2] B. Author, "Paper two," J. Two, 2019.
+[3] C. Author, "Paper three," J. Three, 2020.
+[5] E. Author, "Paper five," J. Five, 2021.

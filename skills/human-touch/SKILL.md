@@ -49,11 +49,17 @@ The scripts are in this skill's `scripts/` folder. Standard library only, Python
 
 | Tool | Use | What it reports |
 |---|---|---|
-| `scan.py FILE` | before and after editing | Writing patterns with line numbers (tiered), plus writing characteristics: rhythm, repeated openers, repeated words and phrases, paragraph shape, readability, generic openings/closings, connector density |
-| `compare.py ORIGINAL REVISED` | after every edit | Change table (original → revised) with meaning checks: numbers, citations, hedges, boosters, negations, modal verbs, equations/code/links, technical terms, reference list |
-| `cite.py FILE [--bib refs.bib]` | academic work, citation mode | Citations with no reference entry, uncited references, malformed DOIs, style inconsistencies, claims with no citation |
+| `scan.py FILE [--field F]` | before and after editing | Writing patterns with line numbers and section (tiered), plus characteristics: rhythm, openers, repetition, readability, stance (hedges, boosters, self-mention vs the field's typical range), passive voice, nominalisations, vocabulary variety (MTLD), acronyms not defined, per-section tense, hardest sentences |
+| `compare.py ORIGINAL REVISED` | after every edit | Change table (original → revised) with meaning checks: numbers, citations, hedges, boosters, negations, modals, causation, equations/code/links, terms, reference list |
+| `evaluate.py ORIGINAL REVISED` | before handing back | PASS/FAIL scorecard: meaning flags, references unchanged, citations unchanged, patterns not increased, readability, hedging |
+| `cite.py FILE [--bib refs.bib]` | academic work | Citations with no entry (with "did you mean" hints), uncited entries, numbering order and gaps, duplicates, malformed DOIs, missing BibTeX fields, style issues, Zotero/Mendeley/EndNote fields, claims with no citation |
+| `track.py ORIGINAL.docx REVISED` | Word files | Writes `<name>.edited.docx` with the edits as Word tracked changes; skips paragraphs it can't edit safely and lists them |
+| `report.py FILE [REVISED] -o report.html` | on request | One self-contained HTML report (scan, citations, scorecard, change table) |
+| `doctor.py` | install problems | Checks Python, folder name, files, permissions and runs a self-test |
 
-All accept .txt, .md, .tex and .docx, and `--json`. They skip code, equations, citation keys, URLs and the reference list. **None of them estimates whether text was written by AI.** Describe their output as writing characteristics, never as an AI score.
+All read .txt, .md, .tex and .docx, and take `--json`. Fields (`--field`): general, academic, medicine, science, engineering, cs, social, humanities. They set stance ranges and whether em dashes are strong. A `.humantouch.json` next to the document can set `field`, `genre`, `allow` (words never flagged) and `disable` (pattern types never flagged); respect it. They skip code, equations, citation keys, URLs and the reference list. **None of them estimates whether text was written by AI.** Describe their output as writing characteristics, never as an AI score.
+
+`cite.py --verify` looks DOIs up on Crossref. It sends the DOIs to an outside service, so run it only when the user asks. Without it, nothing leaves the machine.
 
 If you can't run code, apply the same checks by reading: `references/patterns.md` §10 for patterns, and the meaning checklist in this file for comparison.
 
@@ -79,8 +85,8 @@ If the user gives a sample of their own writing, match its sentence length, word
 4. **Structure.** Check each section and paragraph does its job (IMRaD moves, the ask first in an email). Improve transitions only where the logic is unclear.
 5. **Draft.** Fix awkward constructions, cut verbosity and generic phrasing, vary rhythm where it helps meaning, and remove strong patterns (weak ones only where they cluster). Restate points naturally rather than swapping single words.
 6. **Second look.** Re-read as a sceptical editor: list patterns that survived (dashes, triads, "-ing" riders, stacked hedges, tidy one-line closers) and anything that no longer sounds like the author. Fix them.
-7. **Verify meaning.** Save the revision and run `compare.py original revised`. For every flag: restore the original wording, or keep the change and explain why it's safe. Never leave a high flag unexplained.
-8. **Citations (academic).** Run `cite.py`. Report problems; never add, complete or "fix" a reference.
+7. **Verify meaning.** Save the revision and run `compare.py original revised`. For every flag: restore the original wording, or keep the change and explain why it's safe. Never leave a high flag unexplained. Then run `evaluate.py`; don't hand back a FAIL without saying why.
+8. **Citations (academic).** Run `cite.py`. Report problems and "did you mean" hints for the author to confirm; never add, complete or "fix" a reference yourself.
 9. **Re-scan and report.** Run `scan.py` on the final text and give before → after counts. Then disclosure (academic work).
 
 **Meaning checklist** (when you can't run `compare.py`): same numbers and units · same citations · every hedge kept · no new boosters · negations unchanged · equations, code and terms untouched · no sentence lost or added · reference list untouched.
@@ -88,6 +94,8 @@ If the user gives a sample of their own writing, match its sentence length, word
 ## Files and long papers
 
 - **Files:** edit only prose. Never change code, equations, tables of data, figure/table labels, citation keys, links, frontmatter or the reference list. Never overwrite the original: write `<name>.edited.<ext>` next to it.
+- **Word files:** prefer `track.py original.docx revised.txt` so the author accepts or rejects each change in Word. Tell them which paragraphs it skipped (citation fields, equations, mixed formatting) so they edit those by hand.
+- **Reference-manager citations** (Zotero, Mendeley, EndNote): never retype or move them. A refresh overwrites manual edits; tell the author to change them in their reference manager.
 - **Long papers (over ~1,500 words):** work section by section (abstract, introduction, methods, results, discussion, conclusion). Scan the whole paper first. For each section: edit, show its change table, and keep a running list of flags. At the end run `compare.py` and `scan.py` on the whole paper and give one summary. Methods and results usually need the lightest touch; never alter reported values.
 - If a reply would get too long, finish the current section, say which sections remain, and continue when the user says so.
 

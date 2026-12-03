@@ -287,6 +287,24 @@
     /https?:\/\/\S+|www\.\S+/g, /\b10\.\d{4,9}\/\S+/g];
   var REFH = /^\s*(#+\s*|\d+\.?\s+)?(references|bibliography|works cited|literature cited|reference list|sources)\s*:?\s*$/im;
   var PUNCT = { "em-dash": 1, "en-dash-as-em": 1, "odd-unicode": 1, "mixed-quotes": 1 };
+  var CTX = {};
+  if (HR && HR.context_rules) Object.keys(HR.context_rules).forEach(function (k) {
+    if (k.charAt(0) === "_") return;
+    var r = HR.context_rules[k], o = {};
+    if (r.near) o.near = new RegExp(r.near, "i");
+    if (r.doc) o.doc = new RegExp(r.doc, "i");
+    CTX[k] = o;
+  });
+  var EMDASH = HR && HR.profiles ? HR.profiles.academic.em_dash : "strong";   // site uses the academic profile
+  function sentStarts(t) {
+    var out = [0], rx = /[.!?]["”')\]]*\s+(?=[A-Z"“(\[])/g, m;
+    while ((m = rx.exec(t)) !== null) {
+      var before = t.slice(Math.max(0, m.index - 6), m.index + 1);
+      if (/\b(et al|e\.g|i\.e|fig|figs|eq|eqs|vs|cf|approx|ref|no|dr|mr|ms|prof)\.$/i.test(before) || /\b[A-Z]\.$/.test(before)) continue;
+      out.push(m.index + m[0].length);
+    }
+    return out;
+  }
   function blank(s) { return s.replace(/[^\n]/g, " "); }
   function mask(text) {
     var t = text;
@@ -310,16 +328,22 @@
       r.rx.lastIndex = 0; var m;
       while ((m = r.rx.exec(t)) !== null) {
         if (!m[0].trim()) { r.rx.lastIndex++; continue; }
-        raw.push({ s: m.index, e: m.index + m[0].length, t: r.cat, tier: r.tier, fix: r.fix, m: m[0] });
+        raw.push({ s: m.index, e: m.index + m[0].length, t: r.cat, tier: r.cat === "em-dash" ? EMDASH : r.tier, fix: r.fix, m: m[0] });
       }
     });
     var wre = /[A-Za-z][A-Za-z-]+/g, w, tech = {};
     HR.technical_words.forEach(function (x) { tech[x] = 1; });
+    function ctxOk(lw, s, e) {   // same rule as scan.py: the technical/field sense is nearby
+      var rule = CTX[lw]; if (!rule) return false;
+      if (rule.near && rule.near.test(t.slice(Math.max(0, s - 150), e + 150))) return true;
+      return !!(rule.doc && rule.doc.test(t));
+    }
     while ((w = wre.exec(t)) !== null) {
       var lw = w[0].toLowerCase(), sp = { s: w.index, e: w.index + w[0].length, m: w[0] };
       if (HR.tell_words[lw]) raw.push(Object.assign(sp, { t: "tell-word", tier: "weak", fix: HR.tell_words[lw] }));
-      else if (HR.context_words[lw] && lw.charAt(0) !== "_") raw.push(Object.assign(sp, { t: "context-word", tier: "check", fix: HR.context_words[lw] }));
-      else if (tech[lw]) raw.push(Object.assign(sp, { t: "check-word", tier: "check", fix: "keep only if used in its technical sense" }));
+      else if (((HR.context_words[lw] && lw.charAt(0) !== "_") || tech[lw]) && !ctxOk(lw, sp.s, sp.e))
+        raw.push(Object.assign(sp, HR.context_words[lw] ? { t: "context-word", tier: "check", fix: HR.context_words[lw] }
+                                                        : { t: "check-word", tier: "check", fix: "keep only if used in its technical sense" }));
     }
     // count overlapping hits once (keep the longest); punctuation always stays
     var keep = [], taken = [];
@@ -330,24 +354,31 @@
       if (PUNCT[h.t]) keep.push(h);
       else if (h.tier === "check" && !overlaps(h, taken)) keep.push(h);
     });
-    // tiers: weak patterns count only next to a different pattern in the same paragraph
-    var bounds = paraBounds(t);
+    // tiers (same as scan.py): a weak pattern counts when a different pattern is within one sentence
+    // in the same paragraph, its category repeats 3+ times there, or the paragraph has 3+ distinct patterns
+    var bounds = paraBounds(t), starts = sentStarts(t);
     function key(h) { return h.t === "tell-word" ? "tw:" + h.m.toLowerCase() : h.t; }
     keep.forEach(function (h) {
       h.p = 0; for (var i = 0; i < bounds.length; i++) { if (h.s >= bounds[i][0] && h.s <= bounds[i][1]) { h.p = i; break; } }
+      h.sn = 0; for (var j = 0; j < starts.length && starts[j] <= h.s; j++) h.sn = j;
     });
-    var byPara = {}, same = {};
+    var byPara = {}, bySent = {}, same = {};
     keep.forEach(function (h) {
       if (h.tier === "check") return;
       (byPara[h.p] = byPara[h.p] || {})[key(h)] = 1;
+      (bySent[h.p + "|" + h.sn] = bySent[h.p + "|" + h.sn] || {})[key(h)] = 1;
       same[h.p + "|" + h.t] = (same[h.p + "|" + h.t] || 0) + 1;
     });
     keep.forEach(function (h) {
       if (h.tier === "check") h.status = "check";
       else if (h.tier === "strong") h.status = "counted";
       else {
-        var others = Object.keys(byPara[h.p] || {}).filter(function (k) { return k !== key(h); }).length;
-        h.status = (others > 0 || same[h.p + "|" + h.t] >= 3) ? "counted" : "minor";
+        var k = key(h), near = false;
+        [h.sn - 1, h.sn, h.sn + 1].forEach(function (s) {
+          Object.keys(bySent[h.p + "|" + s] || {}).forEach(function (o) { if (o !== k) near = true; });
+        });
+        var dense = Object.keys(byPara[h.p] || {}).length >= 3;
+        h.status = (near || dense || same[h.p + "|" + h.t] >= 3) ? "counted" : "minor";
       }
     });
     keep.sort(function (a, b) { return a.s - b.s || (b.e - b.s) - (a.e - a.s); });

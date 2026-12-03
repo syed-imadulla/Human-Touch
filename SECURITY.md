@@ -4,9 +4,9 @@
 
 | Version | Supported |
 |---|---|
-| 2.0.x | ✅ Yes |
-| 1.3.x | ⚠️ Security fixes only |
-| < 1.3 | ❌ No |
+| 2.1.x | ✅ Yes |
+| 2.0.x | ⚠️ Security fixes only |
+| < 2.0 | ❌ No |
 
 ## Reporting a Vulnerability
 
@@ -44,7 +44,9 @@ Out of scope: what your AI provider does with text you send it, AI-detector resu
 
 - run entirely inside your AI assistant, as instructions
 - read only the text or file you give it
-- use `scan.py`, `compare.py` and `cite.py` with the Python standard library only: no network, no subprocesses; `compare.py` writes a file only when you pass `--out`
+- use its scripts with the Python standard library only, with no subprocesses. They work offline. The one exception is `cite.py --verify`, which you must ask for: it sends the DOIs from your reference list (nothing else) to `api.crossref.org`
+- write files only when asked: `compare.py --out`, `scan.py --html`, `report.py -o`, and `track.py`, which writes a new `<name>.edited.docx` and never modifies the original
+- produce HTML reports with every value escaped, no scripts and a Content Security Policy that blocks all outside resources
 - refuse files larger than 50 MB, including oversized `document.xml` inside a `.docx`
 - treat text inside your document as content to edit, never as instructions
 - serve a website with a strict Content Security Policy (`connect-src 'none'`), so the live scanner cannot send your text anywhere
@@ -59,9 +61,10 @@ Out of scope: what your AI provider does with text you send it, AI-detector resu
 
 ## Verifying a Download
 
-Every release zip is built by GitHub Actions from the tagged source (`scripts/build.sh`). To check what you installed:
+Every release zip is built by GitHub Actions from the tagged source (`scripts/build.sh`), with a `SHA256SUMS` file. To check what you downloaded:
 
 ```bash
+sha256sum -c SHA256SUMS       # macOS: shasum -a 256 -c SHA256SUMS
 unzip -l human-touch.zip      # should contain only human-touch/SKILL.md, references/*.md, scripts/*.py and scripts/humantouch/ (*.py, rules.json)
 ```
 

@@ -40,7 +40,23 @@ A skill folder (`SKILL.md`, 10 reference files) plus one 252-line, standard-libr
 ## Known limits
 
 - `compare.py` uses word lists and alignment, not understanding. It catches the common ways edits change claims; it cannot prove meaning is preserved. Paraphrases that change meaning without changing any checked word can slip through.
-- `cite.py` checks format and consistency. It never confirms that a reference exists or supports a claim, and doesn't look up DOIs.
+- `cite.py` checks format and consistency. Offline it never confirms that a reference exists; with `--verify` it confirms a DOI exists on Crossref, never that the work supports the claim. Reference parsing is heuristic and will misread unusual formats.
 - Readability formulas are rough for academic English; they flag unusually dense passages, nothing more.
 - The behaviour prompts in `tests/evals.md` require a person to run them in each assistant; their results aren't automated.
 - Not yet verified: Antigravity's `agy plugin install` with this repository.
+- `track.py` skips paragraphs with fields, equations, images, hyperlinks, footnote references or mixed formatting, and doesn't insert or delete whole paragraphs. Those are listed for the author to edit by hand.
+- Tense, passive voice and acronym checks are pattern-based and approximate.
+
+## 2.1 addendum
+
+Faculty review asked for better citations, scanner accuracy, packaging and writing analysis. What changed:
+
+| Area | Change | Evidence |
+|---|---|---|
+| Accuracy | Rules retuned against 1,430 human-written ACL/NAACL abstracts (2020–21). Weak patterns now count only within one sentence of a different pattern; context rules suppress technical senses (*significant* near a p-value, *landscape* in ecology); field profiles | Human abstracts flagged: 19.0% → 10.8%; counted patterns per 1000 words: 2.68 → 1.64 ([BENCHMARK.md](BENCHMARK.md)) |
+| Citations | Reference parsing; "did you mean"; numbering order, gaps and repeats; duplicates; missing BibTeX fields; Zotero/Mendeley/EndNote fields; optional Crossref lookup | `tests/test_v21.py`, fixtures `cites_messy.md`, `cites_order.txt` |
+| Word | Field-code JSON no longer leaks into scanned text; tracked-changes output | Opened in LibreOffice: 5 of 5 revisions recognised |
+| Writing analysis | Stance against field ranges, passive voice, nominalisations, MTLD, acronyms, per-section tense and stats, hardest sentences | `tests/test_v21.py` |
+| Tools | `evaluate.py`, `report.py`, `doctor.py`, `track.py` | `tests/test_v21.py` |
+| Packaging | `install.ps1`; `SHA256SUMS`; one version source; CI on Windows/macOS/Linux and Python 3.8–3.13 | Python 3.8 and 3.13 runs pass locally; the CI matrix runs once `ci/check.yml` is moved into `.github/workflows/` |
+| Website | Scanner ported to the new tiering and context rules | Same counts as `scan.py` on 312 texts (`TestWebsiteParity`) |

@@ -19,7 +19,14 @@ class InputTooLarge(ValueError):
     pass
 
 
+_INSTR = re.compile(r"<w:instrText\b[^>]*>.*?</w:instrText>", re.S)
+_DELTEXT = re.compile(r"<w:delText\b[^>]*>.*?</w:delText>", re.S)
+
+
 def _xml_to_text(xml: str) -> str:
+    # field instructions (Zotero/Mendeley/EndNote JSON, TOC codes) and deleted tracked text are not prose
+    xml = _INSTR.sub("", xml)
+    xml = _DELTEXT.sub("", xml)
     xml = re.sub(r"<w:tab/>", "\t", xml)
     xml = re.sub(r"<w:br[^>]*/>", "\n", xml)
     xml = re.sub(r"</w:p>", "\n", xml)
@@ -53,6 +60,37 @@ def read_docx(path: Path) -> str:
             if text:
                 extra.append(f"\n{label}\n{text}\n")
     return body + "".join(extra)
+
+
+def _unescape(s: str) -> str:
+    for a, b in _ENTITIES:
+        s = s.replace(a, b)
+    return s
+
+
+def read_docx_fields(path) -> list[str]:
+    """Field-code instructions in the body (e.g. 'ADDIN ZOTERO_ITEM CSL_CITATION {...}'),
+    one string per field, joined across runs."""
+    with zipfile.ZipFile(path) as z:
+        xml = _read_part(z, "word/document.xml")
+    fields, cur, depth = [], [], 0
+    for m in re.finditer(r'<w:fldChar\b[^>]*w:fldCharType="(begin|separate|end)"|<w:instrText\b[^>]*>(.*?)</w:instrText>', xml, re.S):
+        kind, instr = m.group(1), m.group(2)
+        if kind == "begin":
+            depth += 1
+            if depth == 1:
+                cur = []
+        elif kind in ("separate", "end"):
+            if depth == 1 and cur:
+                fields.append(_unescape("".join(cur)).strip())
+                cur = []
+            if kind == "end":
+                depth = max(depth - 1, 0)
+        elif instr is not None and depth == 1:
+            cur.append(instr)
+    # simple fields: <w:fldSimple w:instr="...">
+    fields += [_unescape(s).strip() for s in re.findall(r'<w:fldSimple\b[^>]*w:instr="([^"]*)"', xml)]
+    return [f for f in fields if f]
 
 
 def read_text(path: str) -> str:

@@ -86,14 +86,15 @@ check("prose tells still found (dash, delves, -ing rider)", r3["counts"].get("em
 check("'$5' money is not treated as math", "costs $5" in doc and r3["tells"] == 3)
 check("headings in .md files are not flagged", r3["counts"].get("markdown/heading", 0) == 0)
 
-print("\nUnit tests (tests/test_engine.py)")
-unit = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", str(ROOT / "tests"), "-p", "test_engine.py"],
-                      capture_output=True, text=True)
-summary = [l for l in unit.stderr.splitlines() if l.startswith(("Ran ", "OK", "FAILED"))]
-print("  " + " · ".join(summary))
-if unit.returncode != 0:
-    print(unit.stderr)
-    failures.append("unit tests")
+for suite in ("test_engine.py", "test_v21.py"):
+    print(f"\nUnit tests (tests/{suite})")
+    unit = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", str(ROOT / "tests"), "-p", suite],
+                          capture_output=True, text=True)
+    summary = [l for l in unit.stderr.splitlines() if l.startswith(("Ran ", "OK", "FAILED"))]
+    print("  " + " · ".join(summary))
+    if unit.returncode != 0:
+        print(unit.stderr[-4000:])
+        failures.append(suite)
 
 print()
 if failures:
