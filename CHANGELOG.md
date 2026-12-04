@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.4 (2026-12-04)
+Free plugin install for Codex.
+
+- **Codex plugin marketplace** (`.agents/plugins/marketplace.json`): `codex plugin marketplace add syed-imadulla/Human-Touch`, then `codex plugin add human-touch@human-touch-marketplace`. Tested with Codex CLI 0.174 against this GitHub repository: it installs the plugin with "Syed Imadulla" as developer, and `codex plugin marketplace upgrade` refreshes it from GitHub.
+- The ChatGPT plugin directory is marked optional: submitting needs a verified OpenAI platform organization, which can involve billing details. Claude Code and Codex installs from this repository are free and keep the developer name and updates.
+
 ## 2.2.3 (2026-12-04)
 Ready for the ChatGPT plugin directory.
 

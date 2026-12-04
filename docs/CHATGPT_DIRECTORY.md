@@ -1,5 +1,7 @@
 # Publishing Human Touch in the ChatGPT plugin directory
 
+> **Optional.** Submitting requires a verified OpenAI platform organization, and for a personal account verification can involve billing details. Human Touch doesn't need it: Claude Code and Codex users install the plugin free from this repository (`/plugin marketplace add` / `codex plugin marketplace add syed-imadulla/Human-Touch`), with your developer name and updates from GitHub. This guide is here for when a directory listing is worth it.
+
 Listing Human Touch in ChatGPT's official directory fixes the two problems zip uploads can't:
 
 - **Your name shows as the developer.** The directory shows your *verified* identity, not whatever a manifest says.

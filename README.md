@@ -101,7 +101,7 @@ One command for Claude Code, Antigravity and Codex on macOS, Linux and Windows (
 |---|---|---|
 | **Claude Code** | **Recommended, updates itself:** `/plugin marketplace add syed-imadulla/Human-Touch`, then `/plugin install human-touch@human-touch-marketplace`, then turn on auto-update for the marketplace in `/plugin`. Or `npx skills add syed-imadulla/Human-Touch -g -a claude-code` | type `/human-touch` |
 | **Antigravity** (app, IDE, CLI) | `npx skills add syed-imadulla/Human-Touch -g -a antigravity` | type `/human-touch` (IDE: mention *Human Touch*) |
-| **Codex** | `npx skills add syed-imadulla/Human-Touch -g -a codex` | type `$human-touch` |
+| **Codex** | **As a plugin (shows your developer name, updates from GitHub):** `codex plugin marketplace add syed-imadulla/Human-Touch`, then `codex plugin add human-touch@human-touch-marketplace` (or pick it in `/plugins`). Or `npx skills add syed-imadulla/Human-Touch -g -a codex` | type `$human-touch` |
 | **Claude app** (web, desktop) | Turn on code execution in **Settings → Capabilities**, then **Customize → Skills → + → Create skill → Upload a skill** → [`human-touch.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip) and switch it on | ask *"use Human Touch on this"*, or type `/human-touch` |
 | **ChatGPT** | **Plugins → Add → New Plugin** → [`human-touch-plugin.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch-plugin.zip). Business/Enterprise/Edu can instead use **Plugins → Skills → Create → Upload from your computer** → `human-touch.zip` | type `@human-touch` |
 | **Any other AI** | No install: copy the prompt from the [website](https://syed-imadulla.github.io/Human-Touch/#install) ("Any chat AI" tab) | paste your text |
@@ -116,6 +116,7 @@ Human Touch improves often. How you get new versions depends on how you installe
 |---|---|
 | Claude Code plugin | Automatically, if auto-update is on for the marketplace in `/plugin`; otherwise `/plugin marketplace update human-touch-marketplace`, then update it in `/plugin` |
 | `npx skills add` | `npx skills check` shows available updates; `npx skills update human-touch` installs them |
+| Codex plugin | `codex plugin marketplace upgrade`, then `codex plugin add human-touch@human-touch-marketplace` if `codex plugin list` still shows the old version |
 | Zip upload (Claude app, ChatGPT) | **Doesn't update by itself.** Download the [latest zip](https://github.com/syed-imadulla/Human-Touch/releases/latest), remove the old skill or plugin, and upload the new one |
 
 Not sure which version you have? Run `python3 <skill folder>/scripts/doctor.py --check-update`. To hear about new releases, **Watch → Custom → Releases** on this repository.

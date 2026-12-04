@@ -556,6 +556,19 @@ class TestDirectoryListing(unittest.TestCase):
             self.assertTrue((ROOT / "docs" / page).exists(), page)
 
 
+class TestCodexMarketplace(unittest.TestCase):
+    def test_codex_marketplace_matches_claude(self):
+        cx = json.loads((ROOT / ".agents" / "plugins" / "marketplace.json").read_text(encoding="utf8"))
+        cl = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf8"))
+        self.assertEqual(cx["name"], cl["name"], "same marketplace name for codex and claude installs")
+        entry = cx["plugins"][0]
+        self.assertEqual(entry["name"], "human-touch")
+        self.assertEqual(entry["source"]["source"], "local")
+        plugin_root = ROOT / entry["source"]["path"]
+        self.assertTrue((plugin_root / ".codex-plugin" / "plugin.json").exists())
+        self.assertTrue((plugin_root / "skills" / "human-touch" / "SKILL.md").exists())
+
+
 class TestVersion(unittest.TestCase):
     def test_single_version_everywhere(self):
         rules = json.loads((SCRIPTS / "humantouch" / "rules.json").read_text(encoding="utf8"))

@@ -1,0 +1,20 @@
+{
+  "name": "human-touch-marketplace",
+  "interface": {
+    "displayName": "Human Touch"
+  },
+  "plugins": [
+    {
+      "name": "human-touch",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

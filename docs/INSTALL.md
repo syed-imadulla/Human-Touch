@@ -118,6 +118,17 @@ Docs: [Antigravity: Agent skills](https://antigravity.google/docs/skills)
 
 ## Codex (CLI, IDE extension, app)
 
+**As a plugin** (recommended: listed under your marketplace with the developer name, and updatable from GitHub):
+
+```bash
+codex plugin marketplace add syed-imadulla/Human-Touch
+codex plugin add human-touch@human-touch-marketplace     # or open /plugins in Codex and pick it
+```
+
+Update later with `codex plugin marketplace upgrade`.
+
+**As a skill:**
+
 ```bash
 npx skills add syed-imadulla/Human-Touch -g -a codex
 ```
@@ -171,6 +182,7 @@ The tools need Python 3.8 or newer. Without Python the skill still works; it doe
 |---|---|
 | Claude Code plugin | Turn on auto-update for `human-touch-marketplace` in `/plugin`, or run `/plugin marketplace update human-touch-marketplace` and update the plugin in `/plugin` |
 | `npx skills add` | `npx skills check` to see updates, `npx skills update human-touch` to install them |
+| Codex plugin | `codex plugin marketplace upgrade`, then `codex plugin add human-touch@human-touch-marketplace` if the version didn't change |
 | `curl` / PowerShell line, `install.sh`, `install.ps1` | Run it again |
 | Zip upload (Claude app, ChatGPT) | Uploaded copies never update. Remove the old one and upload the [latest zip](https://github.com/syed-imadulla/Human-Touch/releases/latest) |
 | ChatGPT workspace marketplace import (admins) | Syncs from GitHub daily |
