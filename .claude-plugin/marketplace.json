@@ -8,7 +8,12 @@
       "name": "human-touch",
       "source": "./",
       "description": "Clear, specific, well-calibrated writing with AI-use disclosure built in.",
-      "version": "2.2.1"
+      "version": "2.2.2",
+      "author": {
+        "name": "Syed Imadulla"
+      },
+      "homepage": "https://syed-imadulla.github.io/Human-Touch/",
+      "repository": "https://github.com/syed-imadulla/Human-Touch"
     }
   ]
 }

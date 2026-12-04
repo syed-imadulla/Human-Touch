@@ -99,14 +99,30 @@ One command for Claude Code, Antigravity and Codex on macOS, Linux and Windows (
 
 | Where | Install | Then |
 |---|---|---|
-| **Claude Code** | `npx skills add syed-imadulla/Human-Touch -g -a claude-code`, or the plugin: `/plugin marketplace add syed-imadulla/Human-Touch` then `/plugin install human-touch@human-touch-marketplace` | type `/human-touch` |
+| **Claude Code** | **Recommended, updates itself:** `/plugin marketplace add syed-imadulla/Human-Touch`, then `/plugin install human-touch@human-touch-marketplace`, then turn on auto-update for the marketplace in `/plugin`. Or `npx skills add syed-imadulla/Human-Touch -g -a claude-code` | type `/human-touch` |
 | **Antigravity** (app, IDE, CLI) | `npx skills add syed-imadulla/Human-Touch -g -a antigravity` | type `/human-touch` (IDE: mention *Human Touch*) |
 | **Codex** | `npx skills add syed-imadulla/Human-Touch -g -a codex` | type `$human-touch` |
 | **Claude app** (web, desktop) | Turn on code execution in **Settings → Capabilities**, then **Customize → Skills → + → Create skill → Upload a skill** → [`human-touch.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip) and switch it on | ask *"use Human Touch on this"*, or type `/human-touch` |
 | **ChatGPT** | **Plugins → Add → New Plugin** → [`human-touch-plugin.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch-plugin.zip). Business/Enterprise/Edu can instead use **Plugins → Skills → Create → Upload from your computer** → `human-touch.zip` | type `@human-touch` |
 | **Any other AI** | No install: copy the prompt from the [website](https://syed-imadulla.github.io/Human-Touch/#install) ("Any chat AI" tab) | paste your text |
 
-No Node.js? [`docs/INSTALL.md`](docs/INSTALL.md) has one-line `curl` and PowerShell commands, plus step-by-step help and troubleshooting for every app. To update, run the install again.
+No Node.js? [`docs/INSTALL.md`](docs/INSTALL.md) has one-line `curl` and PowerShell commands, plus step-by-step help and troubleshooting for every app.
+
+### 🔄 Updating
+
+Human Touch improves often. How you get new versions depends on how you installed it:
+
+| Installed with | How it updates |
+|---|---|
+| Claude Code plugin | Automatically, if auto-update is on for the marketplace in `/plugin`; otherwise `/plugin marketplace update human-touch-marketplace`, then update it in `/plugin` |
+| `npx skills add` | Run the same command again |
+| Zip upload (Claude app, ChatGPT) | **Doesn't update by itself.** Download the [latest zip](https://github.com/syed-imadulla/Human-Touch/releases/latest), remove the old skill or plugin, and upload the new one |
+
+Not sure which version you have? Run `python3 <skill folder>/scripts/doctor.py --check-update`. To hear about new releases, **Watch → Custom → Releases** on this repository.
+
+**Organisations:** ChatGPT workspace admins can import this repository as a plugin marketplace (Workspace settings → Plugins → Add → Import marketplace). It syncs from GitHub daily, so everyone in the workspace stays up to date.
+
+> When you upload a zip yourself, the app may list *you* as its owner, because it treats uploads as your own skills. Installing through the plugin marketplace or `npx` keeps the link to this repository.
 
 ---
 

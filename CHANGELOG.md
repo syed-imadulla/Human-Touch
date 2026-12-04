@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.2 (2026-12-04)
+Credit and updates.
+
+- **Your installs show the developer.** `.codex-plugin/plugin.json` now has the `interface` block ChatGPT and Codex read, with `developerName` matching `author.name` ("Syed Imadulla"), a short and long description, and starter prompts. All manifests link to the author's GitHub profile and the repository.
+- **`doctor.py --check-update`** compares your installed version with the latest GitHub release and says how to update for your install method. Opt-in; sends one request to the GitHub API and nothing from your documents.
+- **Updating guide** in the README and INSTALL.md: the Claude Code plugin with auto-update is now the recommended install; zip uploads are explained as copies that never update; ChatGPT workspace admins can import the repository as a marketplace that syncs daily.
+
 ## 2.2.1 (2026-12-04)
 Fixes for the problems the first live benchmark found (Claude and ChatGPT, 15 cases each, with and without Human Touch). Results: [docs/BENCHMARK.md](docs/BENCHMARK.md#skill-vs-plain-ai).
 

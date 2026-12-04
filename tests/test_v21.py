@@ -492,6 +492,38 @@ class TestEditorFailureModes(unittest.TestCase):
                 self.assertIn(n, before, f"example invents the number {n}")
 
 
+class TestDistribution(unittest.TestCase):
+    def test_developer_name_everywhere(self):
+        name = "Syed Imadulla"
+        root = json.loads((ROOT / "plugin.json").read_text(encoding="utf8"))
+        codex = json.loads((ROOT / ".codex-plugin" / "plugin.json").read_text(encoding="utf8"))
+        claude = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf8"))
+        market = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf8"))
+        for m in (root, codex, claude):
+            self.assertEqual(m["author"]["name"], name)
+        # OpenAI requires author.name and interface.developerName to match
+        self.assertEqual(codex["interface"]["developerName"], name)
+        self.assertEqual(root["extensions"]["com.openai"]["interface"]["developerName"], name)
+        self.assertEqual(market["owner"]["name"], name)
+        self.assertNotRegex(json.dumps(codex).lower(), "humaniz", "keep the integrity positioning")
+
+    def test_check_update(self):
+        import doctor
+
+        def fake(tag=None, fail=False):
+            def opener(req, timeout):
+                if fail:
+                    raise urllib.error.URLError("offline")
+                return FakeResp(json.dumps({"tag_name": tag}).encode())
+            return opener
+        self.assertEqual(doctor.check_update("2.2.1", fake("v2.2.1"))["result"], "OK")
+        newer = doctor.check_update("2.2.1", fake("v2.3.0"))
+        self.assertEqual(newer["result"], "WARN")
+        self.assertIn("2.3.0 is available", newer["detail"])
+        self.assertEqual(doctor.check_update("2.10.0", fake("v2.9.9"))["result"], "OK")
+        self.assertIn("couldn't reach GitHub", doctor.check_update("2.2.1", fake(fail=True))["detail"])
+
+
 class TestVersion(unittest.TestCase):
     def test_single_version_everywhere(self):
         rules = json.loads((SCRIPTS / "humantouch" / "rules.json").read_text(encoding="utf8"))

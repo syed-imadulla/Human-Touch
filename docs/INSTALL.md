@@ -167,7 +167,15 @@ The tools need Python 3.8 or newer. Without Python the skill still works; it doe
 
 ## Updating
 
-Run the same install command again, or delete the skill and upload the new zip.
+| Installed with | How to update |
+|---|---|
+| Claude Code plugin | Turn on auto-update for `human-touch-marketplace` in `/plugin`, or run `/plugin marketplace update human-touch-marketplace` and update the plugin in `/plugin` |
+| `npx skills add` | Run the same command again |
+| `curl` / PowerShell line, `install.sh`, `install.ps1` | Run it again |
+| Zip upload (Claude app, ChatGPT) | Uploaded copies never update. Remove the old one and upload the [latest zip](https://github.com/syed-imadulla/Human-Touch/releases/latest) |
+| ChatGPT workspace marketplace import (admins) | Syncs from GitHub daily |
+
+Check your version against the latest release: `python3 <skill folder>/scripts/doctor.py --check-update` (sends one request to the GitHub API).
 
 ## Checking the download
 

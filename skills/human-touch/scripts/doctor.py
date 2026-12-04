@@ -5,10 +5,13 @@ human-touch doctor: check that the skill is installed correctly and its tools wo
 Usage:
     python3 doctor.py            # check this copy, plus known install folders
     python3 doctor.py --json
+    python3 doctor.py --check-update   # also ask GitHub whether a newer release exists (opt-in, online)
 
 Checks: Python version, SKILL.md frontmatter (name matches folder, description length),
 required files, file permissions, engine import, a quick self-test of scan / compare / cite,
 and which known skill folders already contain human-touch. Read-only: changes nothing.
+Offline unless you pass --check-update, which sends one request to the GitHub API (no data from
+your documents) and tells you how to update.
 """
 from __future__ import annotations
 
@@ -115,8 +118,39 @@ def run() -> list[dict]:
     return res
 
 
+RELEASES_API = "https://api.github.com/repos/syed-imadulla/Human-Touch/releases/latest"
+RELEASES_PAGE = "https://github.com/syed-imadulla/Human-Touch/releases/latest"
+
+
+def _vtuple(v: str) -> tuple:
+    return tuple(int(x) for x in re.findall(r"\d+", v)[:3])
+
+
+def check_update(current: str, opener=None, timeout: float = 6.0) -> dict:
+    """Compare the installed version with the latest GitHub release. Never raises."""
+    import urllib.request
+    try:
+        req = urllib.request.Request(RELEASES_API, headers={"Accept": "application/vnd.github+json",
+                                                            "User-Agent": f"human-touch-doctor/{current}"})
+        with (opener or urllib.request.urlopen)(req, timeout=timeout) as r:
+            latest = json.loads(r.read().decode("utf8")).get("tag_name", "").lstrip("v")
+    except Exception as e:  # noqa: BLE001  offline, blocked, rate-limited
+        return {"check": "update", "result": "WARN", "detail": f"couldn't reach GitHub ({type(e).__name__}); see {RELEASES_PAGE}"}
+    if not latest:
+        return {"check": "update", "result": "WARN", "detail": f"no release found; see {RELEASES_PAGE}"}
+    if _vtuple(latest) > _vtuple(current):
+        return {"check": "update", "result": "WARN", "detail": f"you have {current}; {latest} is available. "
+                "Claude Code plugin: /plugin marketplace update, then update human-touch in /plugin. "
+                "npx: run the same npx skills add command again. Claude app / ChatGPT: download the new zip "
+                f"from {RELEASES_PAGE} and upload it again."}
+    return {"check": "update", "result": "OK", "detail": f"{current} is the latest release"}
+
+
 def main(argv: list[str]) -> int:
     res = run()
+    if "--check-update" in argv:
+        from humantouch import __version__
+        res.append(check_update(__version__))
     if "--json" in argv:
         print(json.dumps(res, indent=2))
     else:

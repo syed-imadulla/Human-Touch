@@ -1,10 +1,10 @@
 {
-  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "human-touch",
-  "version": "2.2.1",
+  "version": "2.2.2",
   "description": "Clear, specific writing in your own voice for research papers, theses, emails and posts. Keeps meaning, data and citations intact, shows every change, checks citations and drafts an AI-use disclosure.",
   "author": {
-    "name": "Syed Imadulla"
+    "name": "Syed Imadulla",
+    "url": "https://github.com/syed-imadulla"
   },
   "homepage": "https://syed-imadulla.github.io/Human-Touch/",
   "repository": "https://github.com/syed-imadulla/Human-Touch",
@@ -16,13 +16,16 @@
     "research",
     "clarity"
   ],
-  "extensions": {
-    "com.openai": {
-      "interface": {
-        "displayName": "Human Touch",
-        "category": "Productivity"
-      }
-    }
-  },
-  "skills": "./skills/"
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Human Touch",
+    "shortDescription": "Clear writing in your own voice, with every claim, number and citation kept",
+    "longDescription": "Refines research papers, theses, abstracts, emails and posts so they read clearly in the author's own voice, keeping every claim, hedge, number, citation, equation and technical term intact. Shows every change with a reason, runs meaning, citation and consistency checks, and drafts an AI-use disclosure. Not for evading AI detectors.",
+    "developerName": "Syed Imadulla",
+    "category": "Productivity",
+    "defaultPrompt": [
+      "Refine this paragraph without changing what it claims",
+      "Check my citations against the reference list"
+    ]
+  }
 }
