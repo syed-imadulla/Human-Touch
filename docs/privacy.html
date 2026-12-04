@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'">
+<title>Privacy policy · Human Touch</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<style>
+body{margin:0;background:#f7f3ea;color:#1d2433;font:17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:720px;margin:0 auto;padding:56px 24px 80px}
+a{color:#1f3a5f} h1{font-size:32px;margin:.2em 0} h2{font-size:20px;margin-top:2em}
+.top{display:flex;align-items:center;gap:12px;text-decoration:none;color:#1f3a5f;font-weight:700}
+.top img{width:36px;height:36px} .muted{color:#5b6475;font-size:15px}
+code{font:15px ui-monospace,Menlo,Consolas,monospace;background:#ece6d8;padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body><main>
+<a class="top" href="./"><img src="assets/logo.svg" alt="">Human Touch</a>
+<h1>Privacy policy</h1>
+<p class="muted">Last updated: 4 December 2026</p>
+<p><b>Human Touch collects no personal data.</b> It has no servers, accounts, analytics or tracking. It is a set of instructions (an Agent Skill) and small scripts that run where you use them.</p>
+
+<h2>Your text</h2>
+<p>When you use Human Touch inside an AI assistant (Claude, ChatGPT, Antigravity, Codex or another app), your text is processed by that assistant under <b>its provider's</b> privacy policy, not by Human Touch. Human Touch never receives a copy.</p>
+<p>The optional scripts (<code>scan.py</code>, <code>compare.py</code>, <code>cite.py</code> and others) run on your computer or in your assistant's sandbox and work offline.</p>
+
+<h2>The only network requests, both opt-in</h2>
+<ul>
+<li><code>cite.py --verify</code> sends the DOIs from your reference list, and nothing else from your document, to the Crossref API (api.crossref.org) to check that they exist.</li>
+<li><code>doctor.py --check-update</code> sends one request to the GitHub API to find the latest release. It sends nothing from your documents.</li>
+</ul>
+<p>Without these options, nothing leaves your machine.</p>
+
+<h2>This website</h2>
+<p>The site is hosted on GitHub Pages; GitHub may log visits under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>. The live scanner on the site runs entirely in your browser; text you paste there is not sent anywhere. The site sets no cookies.</p>
+
+<h2>Installing</h2>
+<p>If you install with <code>npx skills add</code>, the open-source skills CLI may collect anonymous usage statistics; set <code>DO_NOT_TRACK=1</code> to turn this off. Downloads from GitHub are covered by GitHub's privacy statement.</p>
+<p class="muted">Questions: <a href="https://github.com/syed-imadulla/Human-Touch/issues">open an issue on GitHub</a>. Human Touch is made by Syed Imadulla.</p>
+</main></body></html>

@@ -524,6 +524,38 @@ class TestDistribution(unittest.TestCase):
         self.assertIn("couldn't reach GitHub", doctor.check_update("2.2.1", fake(fail=True))["detail"])
 
 
+class TestDirectoryListing(unittest.TestCase):
+    """ChatGPT plugin directory limits (developers.openai.com/plugins/deploy/submission)."""
+
+    def test_listing_fields(self):
+        codex = json.loads((ROOT / ".codex-plugin" / "plugin.json").read_text(encoding="utf8"))
+        portable = json.loads((ROOT / "plugin.json").read_text(encoding="utf8"))
+        for i in (codex["interface"], portable["extensions"]["com.openai"]["interface"]):
+            self.assertLessEqual(len(i["displayName"]), 30)
+            self.assertLessEqual(len(i["shortDescription"]), 30)
+            self.assertLessEqual(len(i["longDescription"]), 4000)
+            self.assertLessEqual(len(i["developerName"]), 80)
+            self.assertIsInstance(i["capabilities"], list)
+            self.assertLessEqual(len(i["defaultPrompt"]), 3)
+            self.assertEqual(len(set(i["defaultPrompt"])), len(i["defaultPrompt"]))
+            self.assertTrue(all(len(p) <= 128 and "@" not in p for p in i["defaultPrompt"]))
+            for k in ("websiteURL", "supportURL", "privacyPolicyURL", "termsOfServiceURL"):
+                self.assertTrue(i[k].startswith("https://"), k)
+            for k in ("logo", "composerIcon"):
+                self.assertTrue(i[k].startswith("./"))
+                svg = (ROOT / i[k][2:]).read_text(encoding="utf8")
+                w, h = re.search(r'viewBox="0 0 (\d+) (\d+)"', svg).groups()
+                self.assertEqual(w, h, "icons must be square")
+                self.assertGreaterEqual(int(w), 48)
+        self.assertLessEqual(len(codex["keywords"]), 25)
+
+    def test_assets_and_pages_shipped(self):
+        with zipfile.ZipFile(ROOT / "dist" / "human-touch-plugin.zip") as z:
+            self.assertIn("assets/logo.svg", z.namelist())
+        for page in ("privacy.html", "terms.html"):
+            self.assertTrue((ROOT / "docs" / page).exists(), page)
+
+
 class TestVersion(unittest.TestCase):
     def test_single_version_everywhere(self):
         rules = json.loads((SCRIPTS / "humantouch" / "rules.json").read_text(encoding="utf8"))

@@ -69,6 +69,7 @@ with zipfile.ZipFile(plugin_zip, "w") as z:
     # One archive for ChatGPT (Plugins > Add > New Plugin), Codex and Claude Code:
     # portable plugin.json at the root, plus the Codex and Claude manifests.
     add(z, os.path.join(root, "plugin.json"), "plugin.json")
+    add(z, os.path.join(root, "assets", "logo.svg"), "assets/logo.svg")  # listing logo and composer icon
     add(z, os.path.join(root, ".codex-plugin", "plugin.json"), ".codex-plugin/plugin.json")
     add(z, os.path.join(root, ".claude-plugin", "plugin.json"), ".claude-plugin/plugin.json")
     readme = (f"# Human Touch {VERSION}\n\n"

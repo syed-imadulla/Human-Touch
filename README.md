@@ -115,7 +115,7 @@ Human Touch improves often. How you get new versions depends on how you installe
 | Installed with | How it updates |
 |---|---|
 | Claude Code plugin | Automatically, if auto-update is on for the marketplace in `/plugin`; otherwise `/plugin marketplace update human-touch-marketplace`, then update it in `/plugin` |
-| `npx skills add` | Run the same command again |
+| `npx skills add` | `npx skills check` shows available updates; `npx skills update human-touch` installs them |
 | Zip upload (Claude app, ChatGPT) | **Doesn't update by itself.** Download the [latest zip](https://github.com/syed-imadulla/Human-Touch/releases/latest), remove the old skill or plugin, and upload the new one |
 
 Not sure which version you have? Run `python3 <skill folder>/scripts/doctor.py --check-update`. To hear about new releases, **Watch → Custom → Releases** on this repository.

@@ -13,7 +13,7 @@ citations   citation <-> reference checks, DOI format, unsupported claims
 Nothing here estimates whether a text was written by AI. The metrics describe writing
 characteristics only.
 """
-__version__ = "2.2.2"
+__version__ = "2.2.3"
 
 
 def utf8_output() -> None:

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.3 (2026-12-04)
+Ready for the ChatGPT plugin directory.
+
+- **Directory-ready listing:** short description cut to the 30-character limit ("Cut filler. Keep the facts."), logo and composer icon (`assets/logo.svg`, shipped in the plugin zip), `capabilities`, brand colours, three starter prompts, and website, support, privacy and terms links. Tests check every directory limit.
+- **Privacy policy and terms of use** pages on the website (`privacy.html`, `terms.html`), linked from the footer.
+- **`docs/CHATGPT_DIRECTORY.md`:** step-by-step guide to verifying your identity, submitting, and publishing updates that reach every directory user.
+- **Updates via the skills CLI:** docs and `doctor.py --check-update` now use `npx skills check` and `npx skills update human-touch`.
+
 ## 2.2.2 (2026-12-04)
 Credit and updates.
 

@@ -141,7 +141,7 @@ def check_update(current: str, opener=None, timeout: float = 6.0) -> dict:
     if _vtuple(latest) > _vtuple(current):
         return {"check": "update", "result": "WARN", "detail": f"you have {current}; {latest} is available. "
                 "Claude Code plugin: /plugin marketplace update, then update human-touch in /plugin. "
-                "npx: run the same npx skills add command again. Claude app / ChatGPT: download the new zip "
+                "npx: npx skills update human-touch. Claude app / ChatGPT: download the new zip "
                 f"from {RELEASES_PAGE} and upload it again."}
     return {"check": "update", "result": "OK", "detail": f"{current} is the latest release"}
 

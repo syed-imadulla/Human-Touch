@@ -1,6 +1,6 @@
 {
   "name": "human-touch",
-  "version": "2.2.2",
+  "version": "2.2.3",
   "description": "Clear, specific writing in your own voice for research papers, theses, emails and posts. Keeps meaning, data and citations intact, shows every change, checks citations and drafts an AI-use disclosure.",
   "author": {
     "name": "Syed Imadulla",
@@ -19,13 +19,23 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Human Touch",
-    "shortDescription": "Clear writing in your own voice, with every claim, number and citation kept",
-    "longDescription": "Refines research papers, theses, abstracts, emails and posts so they read clearly in the author's own voice, keeping every claim, hedge, number, citation, equation and technical term intact. Shows every change with a reason, runs meaning, citation and consistency checks, and drafts an AI-use disclosure. Not for evading AI detectors.",
+    "shortDescription": "Cut filler. Keep the facts.",
     "developerName": "Syed Imadulla",
     "category": "Productivity",
+    "capabilities": [],
+    "logo": "./assets/logo.svg",
+    "composerIcon": "./assets/logo.svg",
+    "brandColor": "#1F3A5F",
+    "brandColorDark": "#FFE27A",
+    "websiteURL": "https://syed-imadulla.github.io/Human-Touch/",
+    "supportURL": "https://github.com/syed-imadulla/Human-Touch/issues",
+    "privacyPolicyURL": "https://syed-imadulla.github.io/Human-Touch/privacy.html",
+    "termsOfServiceURL": "https://syed-imadulla.github.io/Human-Touch/terms.html",
+    "longDescription": "Human Touch refines research papers, theses, abstracts, emails and posts so they read clearly in the author's own voice. It keeps every claim, hedge, number, citation, equation and technical term intact, shows each change with a reason, checks meaning, citations and cross-section consistency, and drafts an AI-use disclosure for academic work.\n\nFor: researchers, thesis writers and non-native English authors editing writing they own.\n\nLimitations: it edits; it does not write papers, summarise, translate or generate references. Automated checks catch common meaning changes but cannot prove meaning is preserved, so read flagged changes. It does not estimate AI authorship and is not for evading AI detectors.",
     "defaultPrompt": [
       "Refine this paragraph without changing what it claims",
-      "Check my citations against the reference list"
+      "Check my citations against the reference list",
+      "Write the AI-use disclosure for my journal submission"
     ]
   }
 }
