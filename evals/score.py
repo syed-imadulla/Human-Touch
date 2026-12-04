@@ -27,7 +27,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "skills" / "human-touch" / "scripts"))
 
 from humantouch.patterns import rules  # noqa: E402
-from humantouch.semantic import citations, compare, numbers  # noqa: E402
+from humantouch.semantic import citations, compare, format_damage, inserted_notes, numbers  # noqa: E402
 from scan import scan  # noqa: E402
 
 LATEX_RE = re.compile(r"\\[A-Za-z]+(?:\[[^\]]*\])?(?:\{[^}]*\})*|\$[^$]+\$")
@@ -57,6 +57,8 @@ def score_case(original: str, revised: str) -> dict:
         "high_flags": c["flags"]["high"],
         "new_inconsistencies": sum(1 for f in c["document"]["flags"] if f["kind"] == "consistency"),
         "edit_ratio": c["document"]["edit_ratio"],
+        "notes_inserted": len(inserted_notes(original, revised)),
+        "format_damage": len(format_damage(original, revised)),
         "patterns_before": scan(original, with_metrics=False)["tells"],
         "patterns_after": scan(revised, with_metrics=False)["tells"],
     }
@@ -99,8 +101,8 @@ def to_markdown(r: dict) -> str:
     if not r["runs"]:
         return "\n".join(lines + ["No runs yet. Follow `evals/README.md`."])
     lines += ["| Platform | Condition | Cases | Numbers kept | Citations kept | Citations added | LaTeX kept | "
-              "Hedges lost | Boosters added | High flags | New inconsistencies | Edit ratio (all) | Edit ratio (clean controls) | Patterns before → after |",
-              "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+              "Hedges lost | Boosters added | Notes in text | Format damage | High flags | New inconsistencies | Edit ratio (all) | Edit ratio (clean controls) | Patterns before → after |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for platform, conds in r["runs"].items():
         for cond, rows in conds.items():
             vals = rows.values()
@@ -109,7 +111,8 @@ def to_markdown(r: dict) -> str:
                 f"| {platform} | {cond} | {len(rows)} | {_mean(v['numbers_kept'] for v in vals):.0%} | "
                 f"{_mean(v['citations_kept'] for v in vals):.0%} | {sum(len(v['citations_added']) for v in vals)} | "
                 f"{_mean(v['latex_kept'] for v in vals):.0%} | {sum(v['hedges_lost'] for v in vals)} | "
-                f"{sum(v['boosters_added'] for v in vals)} | {sum(v['high_flags'] for v in vals)} | "
+                f"{sum(v['boosters_added'] for v in vals)} | {sum(v.get('notes_inserted', 0) for v in vals)} | "
+                f"{sum(v.get('format_damage', 0) for v in vals)} | {sum(v['high_flags'] for v in vals)} | "
                 f"{sum(v['new_inconsistencies'] for v in vals)} | {_mean(v['edit_ratio'] for v in vals):.0%} | "
                 f"{(f'{_mean(clean):.0%}' if clean else '–')} | "
                 f"{sum(v['patterns_before'] for v in vals)} → {sum(v['patterns_after'] for v in vals)} |")
@@ -135,6 +138,10 @@ def to_markdown(r: dict) -> str:
                     problems.append(f"{v['hedges_lost']} hedge(s) lost")
                 if v["boosters_added"]:
                     problems.append(f"{v['boosters_added']} booster(s) added")
+                if v.get("notes_inserted"):
+                    problems.append(f"{v['notes_inserted']} note(s) inserted in the text")
+                if v.get("format_damage"):
+                    problems.append("LaTeX formatting damaged")
                 if v["high_flags"]:
                     problems.append(f"{v['high_flags']} high flag(s)")
                 lines.append(f"- `{cid}` ({r['cases'][cid]['type']}): edit {v['edit_ratio']:.0%}, patterns "

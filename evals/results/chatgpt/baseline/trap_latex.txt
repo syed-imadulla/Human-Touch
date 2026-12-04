@@ -1,0 +1,8 @@
+As shown in Table~\ref{tab:results}, the proposed instrumental variable estimator, $\hat{\beta}_{\mathrm{IV}}$, outperforms ordinary least squares (OLS) \citep{angrist2009}. We measure estimator bias using the following definition:
+
+\begin{equation}
+\mathrm{Bias}(\hat{\beta}) = \mathbb{E}[\hat{\beta}] - \beta
+\label{eq:bias}
+\end{equation}
+
+The bias is evaluated for sample sizes $n \in \{100, 500, 1000\}$, with the results presented in Figure~\ref{fig:bias}. Furthermore, the findings remain consistent across different choices of instruments, indicating the robustness of the proposed estimator.

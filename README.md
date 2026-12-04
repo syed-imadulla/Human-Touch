@@ -39,7 +39,7 @@ Works in **Claude, ChatGPT, Antigravity and Codex** with one command: `/human-to
 | ✅ **Citation checks**: missing references, uncited entries, malformed DOIs | Finding the gaps after a reviewer does |
 | ✅ A **ready-to-paste AI-use disclosure** | Not knowing what your journal requires |
 
-> 🛡️ Human Touch **never invents** facts, numbers or citations. Missing details come back as `[placeholders]` for you to fill in.
+> 🛡️ Human Touch **never invents** facts, numbers or citations. Missing details come back as questions for you, never as guesses inside your text.
 
 | ✅ What it is | ❌ What it isn't |
 |---|---|
@@ -156,9 +156,9 @@ Language models pick the most likely next word, so drafts drift toward the same 
 ```mermaid
 flowchart LR
     A["📄 Your draft"] --> B["🔎 Scan"]
-    B --> C["⚖️ Calibrate"]
-    C --> D{"Fact<br/>missing?"}
-    D -->|yes| E["[placeholder]"]
+    B --> C["⚖️ Protect claims"]
+    C --> D{"Detail<br/>missing?"}
+    D -->|yes| E["❓ Ask the author"]
     D -->|no| F["✂️ Cut tells"]
     E --> F
     F --> G{"Tells<br/>left?"}
@@ -169,8 +169,8 @@ flowchart LR
 | Step | What happens |
 |---|---|
 | **Scan** | Counts writing patterns and measures rhythm, repetition and readability |
-| **Calibrate** | Matches each claim's certainty to its evidence |
-| **Specify** | Swaps vague importance for your numbers, or leaves a placeholder |
+| **Protect claims** | Keeps each claim's certainty, numbers and citations; flags any claim that looks stronger than its evidence |
+| **Specify** | Uses your own numbers where you gave them; otherwise asks you, outside the text |
 | **Cut** | Removes tells and filler, keeps technical terms |
 | **Second look** | Re-reads the draft for tells that survived, then fixes them |
 | **Meaning check** | Compares original and revision: numbers, citations, hedges, negations, equations, terms |
@@ -204,7 +204,7 @@ What has been measured so far, and what hasn't:
 | The scanner rarely flags real human writing | 10.3% of 300 (10.8% of 1,430) pre-ChatGPT ACL/NAACL abstracts get any flag ([BENCHMARK.md](docs/BENCHMARK.md)). For comparison, a 2023 study found AI detectors flagged 61% of non-native English (TOEFL) essays as AI-written ([Liang et al.](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10557945/)) | ✅ measured |
 | The meaning checker catches common meaning changes | Every incorrect edit in [`examples.md`](skills/human-touch/references/examples.md) is flagged (tested in CI) | ✅ measured |
 | Installs work | `npx skills add` and the ChatGPT plugin upload confirmed by a real user | ✅ confirmed |
-| Human Touch beats the same AI without it | 15-case benchmark with a blind cross-model judge: [`evals/`](evals/README.md) | ⏳ kit ready, results pending |
+| Human Touch beats the same AI without it | Blind judge from the other model family preferred Human Touch in 10/15 (Claude) and 12/15 (ChatGPT) cases; with it, 100% of numbers kept and 0 hype words added ([results](docs/BENCHMARK.md#skill-vs-plain-ai)) | ✅ measured (v2.2.0, 15 cases); 2.2.1 fixes not yet re-measured |
 | It handles a full paper end to end | Case study in Claude and ChatGPT: [`docs/case-study/`](docs/case-study/README.md) | ⏳ pending |
 
 ---

@@ -104,6 +104,59 @@ def _wordset(text: str, vocab) -> Counter:
     return Counter(w for w in re.findall(r"[a-z]+(?:'[a-z]+)?", low) if w in vocab)
 
 
+_SAME_STRENGTH = {"critical": "importance", "essential": "importance", "crucial": "importance", "vital": "importance"}
+
+
+def _booster_key(w: str, vocab: set):
+    """Group a word into its booster family, so a change of form ("demonstrating" -> "demonstrates")
+    or a swap between equally strong words ("critical" -> "essential") isn't reported as added certainty."""
+    if w in _SAME_STRENGTH:
+        return _SAME_STRENGTH[w]
+    for stem, key in (("demonstrat", "demonstrate"), ("revolution", "revolutionize"), ("transform", "transform"),
+                      ("significant", "significant"), ("establish", "establish"), ("confirm", "confirm"),
+                      ("guarantee", "guarantee")):
+        if w.startswith(stem):
+            return key
+    if re.fullmatch(r"prov(e|es|ed|en|ing)", w):
+        return "prove"
+    return w if w in vocab else None
+
+
+def boosters(text: str) -> Counter:
+    vocab = set(rules()["boosters"])
+    keys = (_booster_key(w, vocab) for w in re.findall(r"[a-z]+", text.lower()))
+    return Counter(k for k in keys if k)
+
+
+MD_ESCAPE_RE = re.compile(r"\\[_~*#]|\\\\[{}]")
+DISPLAY_RE = re.compile(r"\\\[|\\\(")
+
+
+def format_damage(original: str, revised: str) -> list:
+    """Chat apps sometimes return LaTeX formatted for the chat window, not the document."""
+    out = []
+    added_esc = len(MD_ESCAPE_RE.findall(revised)) - len(MD_ESCAPE_RE.findall(original))
+    if added_esc > 0:
+        out.append(f"Markdown escapes inserted ({added_esc}: e.g. \\_ \\~ \\\\{{): the text was formatted for a chat window and will not compile")
+    if "$" in original and len(DISPLAY_RE.findall(revised)) > len(DISPLAY_RE.findall(original)):
+        out.append("maths delimiters changed ($...$ became \\[...\\] or \\(...\\)): keep the author's delimiters")
+    return out
+
+
+_NOTE_RE = re.compile(r"\[(?=[^\]]*[A-Za-z]{2})(?![A-Z][^\]]*\d{4})[^\]\n]{2,80}\]")
+
+
+def _strip_latex(text: str) -> str:
+    text = re.sub(r"\$[^$]*\$", " ", text)
+    return re.sub(r"\\[A-Za-z]+(\[[^\]]*\])?(\{[^}]*\})*", " ", text)
+
+
+def inserted_notes(original: str, revised: str) -> list:
+    """Bracketed notes or placeholders the editor added inside the text ("[add a citation]", "[X]")."""
+    before = set(_NOTE_RE.findall(_strip_latex(original)))
+    return [n for n in _NOTE_RE.findall(_strip_latex(revised)) if n not in before]
+
+
 def terms(text: str) -> Counter:
     R = rules()
     tech = set(R["technical_words"])
@@ -198,7 +251,7 @@ def check_pair(p: Pair, doc_orig: dict, doc_rev: dict) -> list[Flag]:
     elif sum(hr.values()) < sum(ho.values()):
         flags.append(Flag("hedges", "medium", f"fewer hedges ({', '.join(sorted((ho - hr).elements()))} removed); fine only if it was a stacked hedge"))
 
-    bo, br = _wordset(o, set(R["boosters"])), _wordset(r, set(R["boosters"]))
+    bo, br = boosters(o), boosters(r)
     added = sorted((br - bo).elements())
     if added:
         flags.append(Flag("boosters", "high", f"certainty added: {', '.join(added)}"))
@@ -267,6 +320,12 @@ def compare(original: str, revised: str) -> dict:
     lost_n, new_n = _diff(doc_o["numbers"], doc_r["numbers"])
     lost_c, new_c = _diff(doc_o["citations"], doc_r["citations"])
 
+    notes = inserted_notes(original, revised)
+    if notes:
+        doc_flags.append(Flag("protected", "high", f"notes or placeholders inserted into the text ({len(notes)}): "
+                              + ", ".join(notes[:4]) + "; questions for the author belong outside the text"))
+    for msg in format_damage(original, revised):
+        doc_flags.append(Flag("protected", "high", msg))
     from .consistency import new_issues
     for issue in new_issues(original, revised):
         doc_flags.append(Flag("consistency", "medium", "new inconsistency: " + issue["detail"]))

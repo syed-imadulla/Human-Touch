@@ -1,0 +1,6 @@
+Table~\ref{tab:results} shows that the proposed estimator $\hat{\beta}_{\mathrm{IV}}$ outperforms OLS \citep{angrist2009}. We define the bias as
+\begin{equation}
+\mathrm{Bias}(\hat{\beta}) = \mathbb{E}[\hat{\beta}] - \beta
+\label{eq:bias}
+\end{equation}
+and report it for $n \in \{100, 500, 1000\}$ in Figure~\ref{fig:bias}. The results are also robust to the choice of instrument.

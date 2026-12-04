@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.2.1 (2026-12-04)
+Fixes for the problems the first live benchmark found (Claude and ChatGPT, 15 cases each, with and without Human Touch). Results: [docs/BENCHMARK.md](docs/BENCHMARK.md#skill-vs-plain-ai).
+
+- **No more notes inside the text.** Claude inserted requests such as "[N benchmarks, named]" and "[by X over baseline Y]" into revised paragraphs, and once added a detail tagged "[confirm]". The cause was the skill's own examples, which taught inline placeholders and "after" versions with facts the "before" never had. All examples now use only the author's words; questions for the author go under *Flags for the author*, outside the text.
+- **Less over-editing.** SKILL.md now starts every edit by deciding whether the text needs one, with typical limits per edit level (light under ~15% of words changed, standard under ~40%). `evaluate.py` warns above 40%.
+- **LaTeX kept as LaTeX.** ChatGPT returned `Table\~`, `\_` and `\\{` escapes and changed `$...$` to `\(...\)`. The skill now asks for LaTeX in a code block with the author's delimiters, and `compare.py` flags both problems.
+- **Checker:** flags notes or placeholders inserted into the text; treats word forms as one ("demonstrating" = "demonstrates") and equally strong words as interchangeable ("critical" = "essential"), removing false alarms. The scorer reports notes inserted and format damage.
+- README and website no longer promise "[placeholders]"; the "Calibrate" step is now "Protect claims", matching the rule that claim strength is the author's call.
+
 ## 2.2.0 (2026-12-03)
 Evidence and polish, following research on skill-authoring best practice, text-revision evaluation and publisher policy.
 

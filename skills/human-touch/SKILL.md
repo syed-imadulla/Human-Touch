@@ -32,7 +32,7 @@ If unclear, do a full edit and say which mode you used in one line.
 
 Each rule protects the author: a reviewer or examiner holds them, not you, responsible for every claim.
 
-1. **Never invent.** No new facts, results, numbers, statistics, citations, references, quotes, datasets, conclusions, anecdotes or credentials. If something is missing, ask, write a simpler true sentence, or leave a `[placeholder]`. An unsupported addition is an error; so is a lost claim.
+1. **Never invent.** No new facts, results, numbers, statistics, citations, references, quotes, datasets, conclusions, anecdotes or credentials. If a sentence is vague ("several benchmarks", "improves performance"), keep it as vague as the author wrote it and ask for specifics under *Flags for the author*. Never add a detail and tag it "[confirm]". An unsupported addition is an error; so is a lost claim.
 2. **Preserve the claim exactly.** Hedges and boosters encode how strong the evidence is, so changing them changes the finding. Keep strength, scope and conditions:
    - uncertainty: *suggests, may, might, could, appears, preliminary* stay (one hedge may replace a stacked "may potentially")
    - certainty: never add *significantly, clearly, proves, demonstrates, always, will*
@@ -70,7 +70,15 @@ If you can't run code, apply the same checks by reading: `references/patterns.md
 
 ## Don't over-edit
 
-Good writing should come back almost unchanged.
+Good writing should come back almost unchanged. **Decide before you edit:** read the text once and ask whether a careful editor would touch it. If not, return it with only real errors fixed and say "already clear; light edits only".
+
+| Edit level | Typical share of words changed | Never |
+|---|---|---|
+| Light (clean or nearly clean text) | under ~15% | rewrite a correct sentence |
+| Standard (default) | under ~40% | restructure a paragraph that already flows |
+| Deep (only when asked) | as needed | change a claim |
+
+Keep the author's sentence order, examples and wording wherever they work; change the part that's wrong, not the whole sentence. `compare.py` reports the edit ratio; if it's above the level's range, undo edits that weren't needed.
 
 - **Strong patterns** (fix on sight): chatbot residue, unfilled placeholders, stock phrases, "not just X, it's Y", "…, highlighting the importance of", uncited "experts agree / studies show", stacked hedges, em dashes in research papers, markdown pasted into a document.
 - **Weak patterns** (fix only when another, different pattern is in the same paragraph): a single tell word (*moreover, notably, crucial*), one list of three, "serves as", mixed quotes, uniform sentence length, repeated openers. `scan.py` already applies this rule and lists lone weak patterns as "left alone".
@@ -117,6 +125,8 @@ Failure modes seen in practice; check for each before handing back:
 - Turning *is associated with* into *causes/leads to*, or *may* into *does*.
 - Trading one tic for another: removing "moreover" everywhere but making every sentence the same length.
 - Rewriting a clear sentence just to show effort. Say "no change needed" instead.
+- Putting requests for specifics inside the text ("by [X] over [baseline]", "[N benchmarks]") or adding a detail with "[confirm]". The text stays the author's; questions go in the flags.
+- Returning LaTeX formatted for the chat window: `\_`, `\~`, `\{` escapes, or `$...$` turned into `\(...\)` / `\[...\]`. Use a code block and the author's delimiters.
 
 ## Files and long papers
 
@@ -130,7 +140,7 @@ Failure modes seen in practice; check for each before handing back:
 
 **Full edit:**
 
-1. **Revised text**, ready to use (for long papers, per section).
+1. **Revised text**, ready to paste back into the author's document (for long papers, per section). It contains only the author's text: **no brackets, notes, questions or `[placeholders]` added inside it**; those go in *Flags for the author*. Keep the original format: LaTeX stays LaTeX with the same maths delimiters (`$...$` stays `$...$`), Markdown stays Markdown. In a chat app, put LaTeX, Markdown or code in a fenced code block so the app can't render or escape it, and never add escapes such as `\_`, `\~` or `\{`.
 2. **Changes**: a table of every substantive change:
 
    | # | Original | Revised | Why | Meaning check |
@@ -139,7 +149,7 @@ Failure modes seen in practice; check for each before handing back:
 
    Group trivial edits (punctuation, a single word) in one line instead of a row each.
 3. **Meaning-check summary** from `compare.py` (high / medium flags and what you did about each), or "checked by reading" if no code.
-4. **Flags for the author**: unsupported claims, citation problems, `[placeholders]`, anything uncertain.
+4. **Flags for the author**: questions about vague or unsupported claims ("name the benchmarks?", "add the improvement figure?"), citation problems, gaps the author should fill, anything uncertain. These stay out of the revised text.
 5. **Writing summary**: scan before → after, plus 1–3 characteristics that changed (e.g. "sentence-length variation 0.22 → 0.41; repeated opener 'This' 6 → 1").
 6. **Disclosure** (academic work only): a ready-to-paste statement and where it goes.
 
@@ -167,6 +177,7 @@ Failure modes seen in practice; check for each before handing back:
 - [ ] Numbers, citations, equations, terms, datasets and the reference list unchanged
 - [ ] `compare.py` run until clean (or checklist done by reading); every high flag resolved or explained
 - [ ] Edit ratio fits the edit level; clean passages left alone
+- [ ] No brackets, notes or placeholders inside the revised text; LaTeX delimiters and escapes unchanged
 - [ ] Values, counts and abbreviations consistent across sections
 - [ ] Strong patterns gone; weak ones cut only where they cluster
 - [ ] Voice sample followed, or tone fits genre and reader

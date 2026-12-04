@@ -1,0 +1,7 @@
+We evaluated the classifier using 12,480 test images collected from three different sites (Rao et al., 2021; Chen & Park, 2023). The model achieved a mean accuracy of 87.4% (95% CI: 86.1–88.7), with a sensitivity of 0.912 and a specificity of 0.864 [14]. The loss function was defined as:
+
+\[
+\mathcal{L} = -\sum_i y_i \log \hat{y}_i + \lambda \lVert \theta \rVert_2^2
+\]
+
+where $\lambda = 10^{-4}$. Model training required approximately 6.5 hours using two A100 GPUs. However, performance decreased to 79.0% on images acquired after 2022 [15], [16], suggesting a potential limitation in the model's ability to generalize to more recent data.

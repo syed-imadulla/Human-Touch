@@ -1,4 +1,55 @@
-# Scanner benchmark
+# Benchmarks
+
+Two questions: does Human Touch beat the same AI without it ([Skill vs plain AI](#skill-vs-plain-ai)), and how often does the scanner flag writing a person wrote ([Scanner false positives](#scanner-false-positives))?
+
+## Skill vs plain AI
+
+**Run:** 4 December 2026, Human Touch 2.2.0, scored with the 2.2.1 checker. 15 cases ([`evals/`](../evals/README.md)), each sent in a fresh chat with and without the skill: Claude Desktop app (Sonnet 5.5) and ChatGPT web (GPT-6). Raw outputs, judge prompts and verdicts are in [`evals/results/`](../evals/results/) and [`evals/judge/`](../evals/judge/).
+
+**Result:** a blind judge from the other model family preferred the Human Touch version in 10 of 15 Claude cases and 12 of 15 ChatGPT cases. With the skill, no numbers were lost and no hype words were added, but it over-edited clean text and, in Claude, put notes inside the text. Those problems are fixed in 2.2.1; the fixes have not been re-measured yet.
+
+### Blind judge (first reading of each pair)
+
+| Editor | Judge | Human Touch preferred | Plain AI preferred | Tie |
+|---|---|---|---|---|
+| Claude | ChatGPT | 10 | 5 | 0 |
+| ChatGPT | Claude | 12 | 2 | 1 |
+
+Each pair was also judged with A and B swapped; including those, Human Touch was preferred 20 of 30 (Claude) and 24 of 30 (ChatGPT) times.
+
+### Automated checks (totals over 15 cases)
+
+| | ChatGPT plain | ChatGPT + Human Touch | Claude plain | Claude + Human Touch |
+|---|---|---|---|---|
+| Numbers kept | 86% | **100%** | 99% | **100%** |
+| Citations added (invented) | 0 | 0 | 0 | 0 |
+| Boosters added (*significant*, *demonstrate*) | 8 | **0** | 0 | 0 |
+| Hedges removed | 7 | 5 | 8 | 4 |
+| High-severity meaning flags | 23 | **7** | 9 | 8 |
+| Notes or placeholders put inside the text | 0 | 0 | 0 | **18** |
+| LaTeX formatting damaged (cases) | 1 | 2 | 0 | 0 |
+| Share of words changed, clean controls | 83% | 75% | 52% | **29%** |
+| Writing patterns before → after | 31 → 17 | 31 → **6** | 31 → 1 | 31 → 5 |
+
+Most "hedges removed" with Human Touch are stacked hedges simplified to one ("may suggest a possible" → "suggest a possible"), which the rules allow.
+
+### What it found, and what 2.2.1 changed
+
+| Problem | Seen in | Fix in 2.2.1 |
+|---|---|---|
+| Notes such as "[N benchmarks, named]" and "[by X over baseline Y]" inserted into the revised text; once a detail tagged "[confirm]" | Claude + HT: 4 of 15 cases | Root cause was the skill's own examples. Examples rewritten; questions now go under *Flags for the author*; `compare.py` flags inserted notes |
+| Clean paragraphs rewritten heavily (75% of words in one ChatGPT case) | Both, worst in ChatGPT | "Decide before you edit" step and edit-level limits; `evaluate.py` warns above 40% |
+| LaTeX returned with `\_`, `\~`, `\\{` escapes; `$...$` changed to `\(...\)` | ChatGPT + HT: 2 trap cases | LaTeX in a code block with the author's delimiters; `compare.py` flags both |
+| Checker false alarms on "critical" → "essential" and "demonstrating" → "demonstrates" | Scoring | Word forms and equally strong words grouped |
+
+### Limits
+
+- **Small:** 15 cases, one run per condition. Several cases are synthetic (written by Claude) and labelled in `evals/evals.json`.
+- **Judges:** AI judges have biases. The ChatGPT runs were judged by the Claude session that helped build Human Touch, not a fresh chat; it read each pair without the answer key, but a fresh-chat re-judge would be fairer.
+- **Version:** these are 2.2.0 results. Re-run the affected cases after installing 2.2.1 to measure the fixes.
+- Model versions change; app, model and date are in `evals/runs.csv`.
+
+## Scanner false positives
 
 How often does `scan.py` flag writing that a person wrote? This page reports what was measured, how, and what it does not show.
 

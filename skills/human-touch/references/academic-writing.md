@@ -52,7 +52,7 @@ Never replace a defined technical term with a "more natural" synonym. See `patte
 
 ## 6. Specificity
 
-Replace "plays a crucial role" with the actual number, mechanism or citation. If the author hasn't supplied one, flag it: `[add effect size / citation]`.
+Replace "plays a crucial role" with the actual number, mechanism or citation **when the author gives it elsewhere in the text**. If not, use plain wording ("is important for") and ask in the author flags: "add the effect size or a citation?" Never put the request inside the text.
 
 ## 7. Citations
 

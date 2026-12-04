@@ -1,0 +1,9 @@
+Thrilled to share that our paper on **low-resource speech recognition has been accepted at Interspeech 2026!** 🎉
+
+As AI continues to evolve, making technology accessible across languages remains an important challenge. Our research explores how self-supervised learning models can improve speech recognition for languages with fewer than 10 hours of labelled data.
+
+Our approach achieves an **18% reduction in Word Error Rate (WER)** compared to the baseline, highlighting the potential of self-supervised learning in low-resource settings.
+
+A huge thank you to my co-authors, mentors, and everyone in our lab for their valuable contributions and support throughout this journey.
+
+This is an exciting milestone, and hopefully just the beginning of many more to come! 🚀

@@ -457,6 +457,41 @@ class TestEvalsKit(unittest.TestCase):
         self.assertGreater(worse["boosters_added"], 0)
 
 
+class TestEditorFailureModes(unittest.TestCase):
+    """Failure modes found in the first live benchmark (Claude and ChatGPT, Dec 2026)."""
+
+    def test_inserted_notes_flagged(self):
+        from humantouch.semantic import compare, inserted_notes
+        src = "Using a set of benchmarks, we show that our approach improves performance [14] (Lee, 2020)."
+        bad = "Using [N benchmarks, named], we show that our approach improves performance [by X over baseline Y] [14] (Lee, 2020)."
+        self.assertEqual(len(inserted_notes(src, bad)), 2)
+        self.assertEqual(inserted_notes(src, src.replace("[14]", "[14], [15]")), [])
+        self.assertTrue(any("placeholders inserted" in f["detail"] for f in compare(src, bad)["document"]["flags"]))
+
+    def test_latex_format_damage_flagged(self):
+        from humantouch.semantic import format_damage
+        src = (ROOT / "evals" / "cases" / "trap_latex.txt").read_text(encoding="utf8")
+        bad = src.replace("Table~", "Table\\~").replace("_{", "\\_{").replace("\\{100", "\\\\{100")
+        self.assertTrue(format_damage(src, bad))
+        num = (ROOT / "evals" / "cases" / "trap_numbers.txt").read_text(encoding="utf8")
+        self.assertTrue(format_damage(num, num.replace("$\\lambda = 10^{-4}$", "\\(\\lambda = 10^{-4}\\)")))
+        self.assertEqual(format_damage(src, src), [])
+
+    def test_booster_forms_and_equal_strength(self):
+        from humantouch.semantic import compare
+        same = compare("Context is critical, demonstrating the value of X.", "Context is essential, which demonstrates the value of X.")
+        self.assertFalse(any(f["kind"] == "boosters" for p in same["pairs"] for f in p["flags"]))
+        worse = compare("Results suggest X may help.", "Results clearly prove X helps.")
+        self.assertTrue(any(f["kind"] == "boosters" for p in worse["pairs"] for f in p["flags"]))
+
+    def test_examples_add_no_facts_or_placeholders(self):
+        ex = (SCRIPTS.parent / "references" / "examples.md").read_text(encoding="utf8")
+        for before, after in re.findall(r'\*\*Before:\*\* "(.*?)"\n\*\*After:\*\* "(.*?)"', ex):
+            self.assertNotRegex(after, r"\[[^\]]*[A-Za-z]{2}[^\]]*\]", "no placeholders in an example's revised text")
+            for n in re.findall(r"\d+(?:\.\d+)?", after):
+                self.assertIn(n, before, f"example invents the number {n}")
+
+
 class TestVersion(unittest.TestCase):
     def test_single_version_everywhere(self):
         rules = json.loads((SCRIPTS / "humantouch" / "rules.json").read_text(encoding="utf8"))

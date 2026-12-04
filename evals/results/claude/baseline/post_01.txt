@@ -1,0 +1,5 @@
+Thrilled to share that our paper on low-resource speech recognition has been accepted at Interspeech 2026! 🎉
+
+We show that self-supervised models can help languages with less than 10 hours of labelled data, reducing word error rate by 18% relative to the baseline. Making speech technology work for more languages matters, and this is a step toward that.
+
+Huge thanks to my co-authors and our lab. Excited for what comes next!

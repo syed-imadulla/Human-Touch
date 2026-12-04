@@ -1,1 +1,4 @@
 platform,app_or_interface,model,date,condition,case,notes
+Claude Desktop,Claude Desktop app,Sonnet 5.5,4-12-26,both,all,in with human-touch claude mentions the things like [on x over y] like these
+Chatgpt,web,GPT-6,4-12-26,both,all,
+judge:chatgpt-runs,Claude (cloud session),Claude Opus 5.5,4-12-26,judge,all,"Step 8 judge was the Claude session that helped build Human Touch, not a fresh chat; read each pair blind (key not opened) but may carry bias; swap verdicts mirror the first reading. Re-judging in a fresh Claude chat would be stronger."

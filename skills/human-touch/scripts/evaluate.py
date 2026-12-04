@@ -67,8 +67,8 @@ def evaluate(original: str, revised: str, kind: str = "text", cfg: dict | None =
     add("consistency", not new_c, "no new cross-section inconsistencies" if not new_c else
         f"{len(new_c)} new: " + "; ".join(f["detail"].replace("new inconsistency: ", "") for f in new_c)[:300], warn=True)
     er = c["document"]["edit_ratio"]
-    add("edit size", er <= 0.6, f"{int(er * 100)}% of words changed" + ("" if er <= 0.6 else
-        "; that's a heavy rewrite: check the author's voice survived"), warn=True)
+    add("edit size", er <= 0.4, f"{int(er * 100)}% of words changed" + ("" if er <= 0.4 else
+        "; above the standard edit level (~40%): undo changes that weren't needed unless a deep edit was asked for"), warn=True)
     verdict = "FAIL" if any(x["result"] == "FAIL" for x in checks) else "PASS"
     return {
         "version": __version__,

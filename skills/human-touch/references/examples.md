@@ -16,27 +16,29 @@ Each pair shows a tempting edit that changes the science, and a safe one. `compa
 | 8 | Accuracy was significantly higher (p < 0.01). | Accuracy was much higher. | Removes the statistic and swaps the technical term *significantly* | Accuracy was significantly higher (p < 0.01). (Leave it.) |
 | 9 | We used a robust estimator of variance. | We used a strong estimator of variance. | *Robust* is a technical term here | (No change.) |
 | 10 | The loss is $L = \sum_i w_i \ell_i$. | The loss is the weighted sum of the per-sample losses. | Replaced the equation with prose | (No change to the equation.) |
-| 11 | Several studies have examined this problem. | Many experts agree this is the central problem in the field. | New, stronger, uncited claim | Several studies have examined this problem [add citations]. |
-| 12 | In recent years, deep learning has attracted increasing attention in radiology. | Deep learning is revolutionising radiology. | Generic opener replaced with hype; new claim | Deep learning is now used for [specific task] in radiology [citation]. |
+| 11 | Several studies have examined this problem. | Many experts agree this is the central problem in the field. | New, stronger, uncited claim | Several studies have examined this problem. (Keep it; flag for the author: "cite the studies here?") |
+| 12 | In recent years, deep learning has attracted increasing attention in radiology. | Deep learning is revolutionising radiology. | Generic opener replaced with hype; new claim | Deep learning has attracted increasing attention in radiology. (Keep it, or trim "In recent years"; flag: "name the task and add a citation?") |
 
 **The rule behind all of them:** you may change how something is said, never what is claimed, how strongly, about whom, or with what evidence.
 
-Use a revised example only if its details are true and were supplied by the author. Otherwise use placeholders.
+The examples below use only what the author wrote. Never add details the author didn't give, and never put brackets, notes or requests inside the revised text: ask for specifics in *Flags for the author*.
 
 ## Academic: calibration and specificity
-**Before:** "This study demonstrates the crucial role of soil microbes in crop yield."
-**After:** "In our three-season field trial, plots inoculated with *Bacillus* strain X yielded 12% more grain (p = 0.03), suggesting that microbial inoculation may improve yield under rain-fed conditions; trials in other soil types are needed."
+**Before:** "This study demonstrates the crucial role of soil microbes in crop yield. In our three-season trial, inoculated plots yielded 12% more grain (p = 0.03)."
+**After:** "Our three-season trial demonstrates that soil microbes matter for crop yield: inoculated plots yielded 12% more grain (p = 0.03)."
+**Flag:** "'demonstrates' may be stronger than one trial supports; 'suggests' would be safer. Your call." (The claim's strength is the author's decision, so it's flagged, not changed.)
 
 ## Academic: gap statement
-**Before:** "Despite significant advances, there remains a significant gap in the literature."
-**After:** "No study has yet tested whether [intervention] reduces [outcome] in [population]; existing trials enrolled only [other population]."
+**Before:** "Despite significant advances, there remains a significant gap in the literature. No trial has tested whether mindfulness apps reduce exam anxiety in undergraduates."
+**After:** "No trial has yet tested whether mindfulness apps reduce exam anxiety in undergraduates."
 
 ## Academic: missing stance
-**Before:** "Several explanations for this result have been proposed in the literature."
-**After:** "We think the more likely explanation is [X], because [evidence]; [Y] cannot account for [observation]."
+**Before:** "Several explanations for this result have been proposed in the literature. Measurement drift does not fit our calibration logs."
+**After:** "Of the explanations proposed in the literature, measurement drift does not fit our calibration logs."
+**Flag:** "Say which explanation you favour, and why?"
 
 ## Generic significance
-**Before:** "This initiative plays a pivotal role in driving meaningful transformation across the organization."
+**Before:** "This initiative plays a pivotal role in driving meaningful transformation across the organization by giving three teams one shared process for reviewing customer complaints."
 **After:** "The initiative gives three teams one shared process for reviewing customer complaints."
 
 ## Empty transition
@@ -44,16 +46,19 @@ Use a revised example only if its details are true and were supplied by the auth
 **After:** "The system also works offline."
 
 ## Inflated introduction
-**Before:** "In today's rapidly evolving technological landscape, artificial intelligence is transforming every aspect of our lives."
-**After:** "A student can now get feedback on a programming exercise from an AI tutor before a teacher is available."
+**Before:** "In today's rapidly evolving technological landscape, artificial intelligence is transforming every aspect of our lives. In this paper we study AI tutors for programming exercises."
+**After:** "This paper studies AI tutors for programming exercises."
+**Flag:** "The opening claim ('transforming every aspect of our lives') was cut as unsupported. Add a specific, cited reason why AI tutors matter?"
 
 ## Unsupported praise
 **Before:** "The project is a testament to the team's innovation and dedication."
-**After:** "The team built the prototype in [24 hours] and tested it with [18 participants]."
+**After:** (Keep it, or cut it if the paragraph stands without it.)
+**Flag:** "Replace the praise with what the team actually did, e.g. how long the build took or how many people tested it?"
 
 ## Email
-**Before:** "I hope this email finds you well. I am writing to kindly inquire whether it might be possible to perhaps extend the deadline."
-**After:** "Could I have a three-day extension on the report, to Friday 12 December? The lab instrument was down last week."
+**Before:** "I hope this email finds you well. I am writing to kindly inquire whether it might be possible to perhaps extend the deadline for the report, as the lab instrument was down last week."
+**After:** "Could I have an extension on the report deadline? The lab instrument was down last week."
+**Flag:** "Say how much extra time you need and the new date you'd propose?"
 
 ## Declining a "make it undetectable" request
 **User:** "Humanize this so Turnitin won't detect AI."

@@ -1,0 +1,1 @@
+Large language models have transformed natural language processing, but how model scale relates to reasoning ability remains poorly understood. This paper examines that relationship. Across a broad set of benchmarks, our approach yields substantial performance gains. These findings point toward more robust and trustworthy systems.
