@@ -39,7 +39,7 @@ A skill folder (`SKILL.md`, 10 reference files) plus one 252-line, standard-libr
 
 ## Known limits
 
-- `compare.py` uses word lists and alignment, not understanding. It catches the common ways edits change claims; it cannot prove meaning is preserved. Paraphrases that change meaning without changing any checked word can slip through.
+- `compare.py` uses word lists, patterns and alignment, not understanding. Since 2.4 it also checks claim logic (roles, figures, units, bounds, conditions, attribution, scope), but those checks need matching wording around the change. It cannot prove meaning is preserved; paraphrases that change meaning without changing any checked word can slip through.
 - `cite.py` checks format and consistency. Offline it never confirms that a reference exists; with `--verify` it confirms a DOI exists on Crossref, never that the work supports the claim. Reference parsing is heuristic and will misread unusual formats.
 - Readability formulas are rough for academic English; they flag unusually dense passages, nothing more.
 - The behaviour prompts in `tests/evals.md` require a person to run them in each assistant; their results aren't automated.
@@ -61,3 +61,15 @@ Faculty review asked for better citations, scanner accuracy, packaging and writi
 | Tools | `evaluate.py`, `report.py`, `doctor.py`, `track.py` | `tests/test_v21.py` |
 | Packaging | `install.ps1`; `SHA256SUMS`; one version source; CI on Windows/macOS/Linux and Python 3.8–3.13 | Python 3.8 and 3.13 runs pass locally; the CI matrix runs from `.github/workflows/check.yml` |
 | Website | Scanner ported to the new tiering and context rules | Same counts as `scan.py` on 312 texts (`TestWebsiteParity`) |
+
+
+## 2.2–2.4 addendum
+
+| Version | Change | Evidence |
+|---|---|---|
+| 2.2.1 | Skill examples no longer teach inserted `[notes]`; edit-level limits; LaTeX escaping check | 15-case cross-model benchmark (2.2.0) found the problems; re-run on the current version still pending |
+| 2.2.5 | Fiction craft questions from the StoryScope study (questions only, never plot) | `TestStoryChecks` |
+| 2.3.0 | Typography folding, contractions, word forms; web-copy patterns; unsourced-number questions; HTML input; `--fail-on` and GitHub Action; cross-family second opinion | Human abstracts flagged 10.3% → 10.7%; `TestV23Detection`, `TestCIGate`, `TestSecondOpinion` |
+| 2.4.0 | Claim-logic checks and sentence-level alignment; structure review; hidden characters; `humantouch` command, pre-commit hook; one-command routing | 29 claim cases; 1 flag (correct) on 60 real benchmark edits; 81 tests ([BENCHMARK.md](BENCHMARK.md#claim-logic-checks-v240)) |
+
+Still open: re-run the 15-case benchmark on the current version; a held-out false-positive corpus from medicine and the humanities; Antigravity's `agy plugin install` route remains untested.

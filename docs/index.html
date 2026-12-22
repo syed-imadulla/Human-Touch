@@ -99,7 +99,7 @@
 <!-- STRIP -->
 <section class="strip">
   <div class="wrap strip-grid">
-    <div><b data-count="40" data-suffix="+">0</b><span>tell words, each with a plain swap</span></div>
+    <div><b data-count="60" data-suffix="+">0</b><span>tell words, each with a plain swap</span></div>
     <div><b data-count="0" data-suffix="">0</b><span>facts, numbers or citations invented</span></div>
     <div><b data-count="5" data-suffix="">0</b><span>assistants, one skill</span></div>
     <div><b data-count="8" data-suffix="">0</b><span>publishers' disclosure rules built in</span></div>
@@ -334,6 +334,8 @@
       <details><summary>I wrote it first in Hindi / Urdu / another language. Will it help?</summary><p>Yes. It fixes articles, prepositions, over-long sentences, literal idioms and Indian-English usages that confuse international reviewers, while keeping your technical terms.</p></details>
       <details><summary>Does it work on web pages, READMEs and posts?</summary><p>Yes. Use <code>--genre general</code>: it adds marketing patterns, reads <code>.html</code> as visible text only, and asks where any unsourced customer or user number comes from. The GitHub Action can check those files on every commit.</p></details>
       <details><summary>Can it make an AI-written story read as human?</summary><p>No. The StoryScope study found AI and human stories differ in how they're built, not just in wording, and that editing the wording left those differences almost untouched. Human Touch edits and questions a story you wrote; it doesn't disguise one.</p></details>
+      <details><summary>Can it check that an edit didn't change my meaning?</summary><p>Yes. After every edit it compares the two versions: numbers, citations, hedges (may vs will), negations, and since v2.4 the logic of each claim, such as swapped roles or figures, "50 ms" becoming "50 seconds", "at most" becoming "at least", a dropped "if", a changed source, or "in mice" becoming "in patients". Each flag is shown for you to check.</p></details>
+      <details><summary>Can I use it without an AI assistant?</summary><p>Yes. <code>pipx install git+https://github.com/syed-imadulla/Human-Touch</code> gives the <code>humantouch</code> command (scan, compare, cite, structure, check), and there is a GitHub Action and a pre-commit hook for checking docs on every commit.</p></details>
       <details><summary>Does this page upload my text?</summary><p>No. The scanner runs in your browser. The page's security policy blocks all network requests.</p></details>
     </div>
   </div>

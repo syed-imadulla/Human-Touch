@@ -18,28 +18,34 @@ skills/human-touch/          the skill users install (everything shipped lives h
 └── scripts/
     ├── scan.py · compare.py · cite.py      command-line tools
     ├── evaluate.py · report.py · track.py · doctor.py
+    ├── structure.py · second_opinion.py
+    ├── cli.py                               the `humantouch` command (one entry point for all tools)
     └── humantouch/                          the engine
         ├── rules.json       ALL pattern rules (shared with the website)
-        ├── reader.py        txt / md / tex / docx input
+        ├── reader.py        txt / md / tex / html / docx input
         ├── protect.py       content never analysed or edited
         ├── text.py          sentence and paragraph splitting
         ├── patterns.py      pattern detection, tiers, de-duplication
         ├── config.py        .humantouch.json settings and field names
         ├── metrics.py       writing characteristics, stance, sections
-        ├── semantic.py      original vs revised meaning checks
+        ├── semantic.py      original vs revised meaning checks and sentence alignment
+        ├── claims.py        claim logic: roles, figures, units, bounds, conditions, attribution, scope
+        ├── story.py         fiction craft questions (--genre fiction)
         ├── citations.py     citation and reference checks
         ├── refs.py          reference parsing, BibTeX, Zotero/Mendeley fields
         └── verify.py        optional Crossref lookup (cite.py --verify)
 tests/                       test_scan.py (CI entry) + test_engine.py + test_v21.py + fixtures/ + bench/
 docs/                        website (GitHub Pages) and INSTALL.md
 scripts/build.py             builds the zips, SHA256SUMS and docs/assets/rules.js; copies the version everywhere
+pyproject.toml               pip/pipx install of the tools as `humantouch` (version read from __init__.py)
+action.yml · .pre-commit-hooks.yaml   GitHub Action and pre-commit hook
 ```
 
 ## Common changes
 
 **Add a writing pattern.** Edit `rules.json` only: `tell_words`, `context_words` (legitimate in some fields, reported as checks), or `phrases` (with `cat`, `tier`: `strong` or `weak`, `fix`, `re`). Regexes must work in both Python and JavaScript: no named groups, no inline flags. Add a test in `tests/test_engine.py`, and mention it in `references/patterns.md` if users should know.
 
-**Add a meaning check.** Add the logic to `semantic.check_pair`, a word list to `rules.json` if needed, a case to `tests/fixtures/`, and a test. If it should catch a documented mistake, add a row to the table in `references/examples.md`: a test checks that every incorrect example there is flagged.
+**Add a meaning check.** Claim-logic checks go in `claims.py` (add the function to `claims.check`); word-list checks go in `semantic.check_pair`. For a claim check, add both a case it must flag and a faithful rewrite it must leave alone to `TestClaimLogic.CASES`, then run it on the real edits in `evals/results/` and report any new flags. Otherwise add the logic to `semantic.check_pair`, a word list to `rules.json` if needed, a case to `tests/fixtures/`, and a test. If it should catch a documented mistake, add a row to the table in `references/examples.md`: a test checks that every incorrect example there is flagged.
 
 **Change SKILL.md.** Keep it under 500 lines and the description under 1,024 characters (tests check both). Put long material in `references/` and point to it at the step where it's needed.
 

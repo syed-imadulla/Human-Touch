@@ -10,12 +10,15 @@ Menus change. These steps were checked against each platform's documentation on 
 
 | Platform | Install | How to use it |
 |---|---|---|
-| Claude app | uploaded zip | ask for Human Touch, or `/human-touch` |
+| Claude app | uploaded zip | `/human-touch`, or ask for Human Touch |
 | Claude Code | `npx skills add syed-imadulla/Human-Touch -g -a claude-code`, or the plugin | `/human-touch` |
-| ChatGPT | uploaded plugin zip (`human-touch-plugin.zip`) | `@human-touch` |
+| ChatGPT | uploaded plugin zip (`human-touch-plugin.zip`) | `/human-touch` in your message, or pick it with `@human-touch` |
 | Antigravity app, IDE, CLI | `npx skills add syed-imadulla/Human-Touch -g -a antigravity` | `/human-touch` (IDE: mention *Human Touch*) |
-| Codex | `npx skills add syed-imadulla/Human-Touch -g -a codex` | `$human-touch` |
+| Codex | `npx skills add syed-imadulla/Human-Touch -g -a codex`, or the plugin | `/human-touch` or `$human-touch` |
+| Terminal, CI, pre-commit | `pipx install git+https://github.com/syed-imadulla/Human-Touch` | `humantouch scan`, `compare`, `structure`, `check` … |
 | Anything else | nothing to install | paste the prompt from the website's "Any chat AI" tab |
+
+**One command.** Every feature starts from `/human-touch` plus plain words: *"edit this"*, *"review only"*, *"review the structure"*, *"check my references (IEEE)"*, *"write my AI disclosure"*, *"feedback on my story"*, *"tighten this landing page"*, *"get a second opinion on that edit"*. The skill picks the mode.
 
 ---
 
@@ -71,13 +74,13 @@ ChatGPT has two upload screens, and each wants a different zip. **Using the wron
 
 1. Download [`human-touch-plugin.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch-plugin.zip). Don't unzip it.
 2. In the sidebar open **Plugins**, click **Add** → **New Plugin**, choose the zip, then **Add plugin**.
-3. In a chat type `@human-touch`, or just ask for writing help.
+3. In a chat type `/human-touch` with your request, or pick it with `@human-touch`.
 
 **Skills (Business, Enterprise, Healthcare, Edu):**
 
 1. Download [`human-touch.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip).
 2. Open **Plugins** → **Skills** tab → **Create** → **Upload from your computer**, and choose the zip. ChatGPT scans it first; some skills show **Needs Review** before they can be used.
-3. In a chat type `@human-touch`.
+3. In a chat type `/human-touch` with your request, or pick it with `@human-touch`.
 
 **Troubleshooting**
 - *"Plugin archive must contain…"*: you chose `human-touch.zip` in the **New Plugin** screen. Use `human-touch-plugin.zip` there.
@@ -164,6 +167,34 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 powershell -ExecutionPolicy Bypass -File .\install.ps1 -Target claude   # or antigravity | codex | zip
 ```
 
+## Command line, CI and pre-commit
+
+The same tools without an AI assistant:
+
+```bash
+pipx install git+https://github.com/syed-imadulla/Human-Touch     # or pip install git+https://…
+humantouch doctor
+humantouch scan paper.docx --field medicine
+humantouch compare original.txt revised.txt
+humantouch structure thesis.docx
+humantouch check README.md docs/*.md --genre general --fail-on heavy
+```
+
+From a clone without installing: `python3 skills/human-touch/scripts/cli.py <command>`. Update with `pipx upgrade human-touch` (or `pipx install --force git+https://…`).
+
+**GitHub Action:** `uses: syed-imadulla/Human-Touch@v2.4.0` with `files`, `genre` and `fail-on` (README, *Check every commit*).
+
+**pre-commit:**
+
+```yaml
+repos:
+  - repo: https://github.com/syed-imadulla/Human-Touch
+    rev: v2.4.0
+    hooks:
+      - id: human-touch
+        args: [--genre, general, --fail-on, heavy]
+```
+
 ## Checking it works
 
 Run the doctor from the installed folder. It checks Python, the folder name, files, permissions and duplicate copies, and runs a self-test:
@@ -184,6 +215,7 @@ The tools need Python 3.8 or newer. Without Python the skill still works; it doe
 | `npx skills add` | `npx skills check` to see updates, `npx skills update human-touch` to install them |
 | Codex plugin | `codex plugin marketplace upgrade`, then `codex plugin add human-touch@human-touch-marketplace` if the version didn't change |
 | `curl` / PowerShell line, `install.sh`, `install.ps1` | Run it again |
+| `pipx install` | `pipx upgrade human-touch`, or `pipx install --force git+https://github.com/syed-imadulla/Human-Touch` |
 | Zip upload (Claude app, ChatGPT) | Uploaded copies never update. Remove the old one and upload the [latest zip](https://github.com/syed-imadulla/Human-Touch/releases/latest) |
 | ChatGPT workspace marketplace import (admins) | Syncs from GitHub daily |
 

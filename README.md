@@ -113,7 +113,7 @@ The numbers come from the author's own draft. Human Touch rewrites; it never add
 4. **Significance riders.** "…, highlighting the importance of X" → cut it, or make it a sentence with evidence.
 5. **Claims with no source.** "Experts agree…", "Studies show…" → name the source and cite it, or cut.
 
-Human Touch checks 40+ patterns in all. Full list: [`patterns.md`](skills/human-touch/references/patterns.md).
+Human Touch checks 130+ patterns and words in all. Full list: [`patterns.md`](skills/human-touch/references/patterns.md).
 
 ---
 
@@ -263,6 +263,7 @@ What has been measured so far, and what hasn't:
 | The scanner rarely flags real human writing | 10.7% of 300 (10.8% of 1,430 on v2.1) pre-ChatGPT ACL/NAACL abstracts get any flag ([BENCHMARK.md](docs/BENCHMARK.md)). For comparison, a 2023 study found AI detectors flagged 61% of non-native English (TOEFL) essays as AI-written ([Liang et al.](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10557945/)) | ✅ measured |
 | The meaning checker catches common meaning changes | Every incorrect edit in [`examples.md`](skills/human-touch/references/examples.md) is flagged (tested in CI) | ✅ measured |
 | Installs work | `npx skills add` and the ChatGPT plugin upload confirmed by a real user | ✅ confirmed |
+| The meaning check catches claims that change while the words stay | All 18 claim changes in the test set flagged (swapped roles and figures, units, bounds, conditions, attribution, scope), 11 faithful rewrites left alone; on 60 real benchmark edits, 1 flag and it was correct ([BENCHMARK.md](docs/BENCHMARK.md#claim-logic-checks-v240)) | ✅ measured (v2.4.0) |
 | Human Touch beats the same AI without it | Blind judge from the other model family preferred Human Touch in 10/15 (Claude) and 12/15 (ChatGPT) cases; with it, 100% of numbers kept and 0 hype words added ([results](docs/BENCHMARK.md#skill-vs-plain-ai)) | ✅ measured (v2.2.0, 15 cases); 2.2.1 fixes not yet re-measured |
 | It handles a full paper end to end | Case study in Claude and ChatGPT: [`docs/case-study/`](docs/case-study/README.md) | ⏳ pending |
 
@@ -328,7 +329,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: syed-imadulla/Human-Touch@v2.3.0
+      - uses: syed-imadulla/Human-Touch@v2.4.0
         with:
           files: "README.md docs/**/*.md"   # files or globs, spaces or new lines
           genre: general                    # academic, general or fiction

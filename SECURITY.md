@@ -4,9 +4,9 @@
 
 | Version | Supported |
 |---|---|
-| 2.1.x | ✅ Yes |
-| 2.0.x | ⚠️ Security fixes only |
-| < 2.0 | ❌ No |
+| 2.4.x | ✅ Yes |
+| 2.3.x | ⚠️ Security fixes only |
+| < 2.3 | ❌ No |
 
 ## Reporting a Vulnerability
 
@@ -44,8 +44,12 @@ Out of scope: what your AI provider does with text you send it, AI-detector resu
 
 - run entirely inside your AI assistant, as instructions
 - read only the text or file you give it
-- use its scripts with the Python standard library only, with no subprocesses. They work offline. The one exception is `cite.py --verify`, which you must ask for: it sends the DOIs from your reference list (nothing else) to `api.crossref.org`
-- write files only when asked: `compare.py --out`, `scan.py --html`, `report.py -o`, and `track.py`, which writes a new `<name>.edited.docx` and never modifies the original
+- use its scripts with the Python standard library only. They work offline. Three opt-in exceptions, each run only when you ask:
+  - `cite.py --verify` sends the DOIs from your reference list (nothing else) to `api.crossref.org`
+  - `doctor.py --check-update` sends one request to the GitHub releases API
+  - `second_opinion.py --run` starts an AI command-line tool you already installed (`codex`, `claude` or `gemini`, from a different model family than the one that edited) and sends it the original and revised text; that provider's terms apply. Without `--run` it only prints a prompt
+- start no other subprocesses
+- write files only when asked: `compare.py --out`, `scan.py --html`, `report.py -o`, and `track.py`, which writes a new `<name>.edited.docx` and never modifies the original. `structure.py` and `scan.py --fail-on` only read
 - produce HTML reports with every value escaped, no scripts and a Content Security Policy that blocks all outside resources
 - refuse files larger than 50 MB, including oversized `document.xml` inside a `.docx`
 - treat text inside your document as content to edit, never as instructions
