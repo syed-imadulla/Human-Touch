@@ -26,6 +26,14 @@ Works in **Claude, ChatGPT, Antigravity and Codex** with one command: `/human-to
 
 ## 🆕 What's new
 
+**v2.4.0: deeper meaning checks, structure review, one install for the command line**
+
+- **Claim-logic checks.** `compare.py` now catches edits that keep the words but change the claim: *"Acme paid Orbit"* → *"Orbit paid Acme"*, figures that swap places, *"50 ms"* → *"50 seconds"*, *"at most 10"* → *"at least 10"*, *"about 40"* → *"40"*, a dropped *"if"* or *"if"* → *"unless"*, *"according to Smith"* → *"studies report"*, *"in mice"* → *"in patients"*, and a new *"customers loved it"*. 29 targeted cases pass, including quiet ones; on 60 real edits from the benchmark it raised one flag, and it was right (*"on this task"* had been dropped).
+- **Structure review.** *"/human-touch review the structure of my paper"* gives an outline (each paragraph's first sentence) and questions: where the aim first appears, research questions that are never answered, figures that appear only in the abstract, missing limitations. Read-only.
+- **Hidden characters.** Zero-width characters and Cyrillic look-alike letters inside words are flagged in every genre (a common trick to fool plagiarism checkers); μm, Δt and β-cells stay clean. Web copy also gets *"without sacrificing quality"* promises and hidden decision-makers (*"the decision was made to…"*).
+- **One command line tool.** `pipx install git+https://github.com/syed-imadulla/Human-Touch` gives `humantouch scan | compare | cite | structure | second-opinion | check …`, plus a [pre-commit hook](#-check-every-commit-github-action).
+- **Every feature from `/human-touch`.** Structure review, second opinion, web copy, stories, citations and disclosure are all reached by asking in plain words after the one command.
+
 **v2.3.0: web copy, CI and a second opinion**
 
 - **Sharper scanner.** Catches *"isn't just X, it's Y"* with curly apostrophes, word forms such as *delving* and *tapestries*, and phrases hidden behind non-breaking hyphens or spaces. Re-measured on 300 human-written abstracts: 10.7% get any flag (10.3% before).
@@ -121,10 +129,12 @@ One command for Claude Code, Antigravity and Codex on macOS, Linux and Windows (
 |---|---|---|
 | **Claude Code** | **Recommended, updates itself:** `/plugin marketplace add syed-imadulla/Human-Touch`, then `/plugin install human-touch@human-touch-marketplace`, then turn on auto-update for the marketplace in `/plugin`. Or `npx skills add syed-imadulla/Human-Touch -g -a claude-code` | type `/human-touch` |
 | **Antigravity** (app, IDE, CLI) | `npx skills add syed-imadulla/Human-Touch -g -a antigravity` | type `/human-touch` (IDE: mention *Human Touch*) |
-| **Codex** | **As a plugin (shows your developer name, updates from GitHub):** `codex plugin marketplace add syed-imadulla/Human-Touch`, then `codex plugin add human-touch@human-touch-marketplace` (or pick it in `/plugins`). Or `npx skills add syed-imadulla/Human-Touch -g -a codex` | type `$human-touch` |
+| **Codex** | **As a plugin (shows your developer name, updates from GitHub):** `codex plugin marketplace add syed-imadulla/Human-Touch`, then `codex plugin add human-touch@human-touch-marketplace` (or pick it in `/plugins`). Or `npx skills add syed-imadulla/Human-Touch -g -a codex` | type `/human-touch` or `$human-touch` |
 | **Claude app** (web, desktop) | Turn on code execution in **Settings → Capabilities**, then **Customize → Skills → + → Create skill → Upload a skill** → [`human-touch.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch.zip) and switch it on | ask *"use Human Touch on this"*, or type `/human-touch` |
-| **ChatGPT** | **Plugins → Add → New Plugin** → [`human-touch-plugin.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch-plugin.zip). Business/Enterprise/Edu can instead use **Plugins → Skills → Create → Upload from your computer** → `human-touch.zip` | type `@human-touch` |
+| **ChatGPT** | **Plugins → Add → New Plugin** → [`human-touch-plugin.zip`](https://github.com/syed-imadulla/Human-Touch/releases/latest/download/human-touch-plugin.zip). Business/Enterprise/Edu can instead use **Plugins → Skills → Create → Upload from your computer** → `human-touch.zip` | type `/human-touch` in your message, or pick it with `@human-touch` |
 | **Any other AI** | No install: copy the prompt from the [website](https://syed-imadulla.github.io/Human-Touch/#install) ("Any chat AI" tab) | paste your text |
+
+**One command everywhere.** After installing, start every job with `/human-touch` and say what you want in plain words: edit, review only, structure, citations, disclosure, a story, web copy or a second opinion. The skill picks the right mode. Some apps also offer their own picker (`@human-touch` in ChatGPT, `$human-touch` in Codex); those reach the same skill. In the Claude app, code execution must be on for the automated checks; without it the skill does the same checks by reading.
 
 No Node.js? [`docs/INSTALL.md`](docs/INSTALL.md) has one-line `curl` and PowerShell commands, plus step-by-step help and troubleshooting for every app.
 
@@ -168,6 +178,7 @@ Or just ask in plain words, and it picks the right job:
 | `/human-touch Give me feedback on my short story: <paste>` | Craft questions about your story; your plot is never changed |
 | `/human-touch Tighten our landing page copy: index.html` | A web-copy edit; unsourced numbers come back as questions |
 | `/human-touch Get a second opinion on that edit` | A different model family reviews the edit for meaning changes |
+| `/human-touch Review the structure of my paper, don't edit` | An outline and questions about organisation; nothing rewritten |
 
 ### Match your voice
 
@@ -267,11 +278,12 @@ Small scripts ship inside the skill. The assistant runs them for you; you can al
 | `scan.py index.html --genre general` | Web pages, READMEs, posts and emails: adds marketing patterns ("whether you're X or Y", "that's where X comes in") and asks where unsourced numbers ("10,000+ happy customers") come from |
 | `scan.py story.md --genre fiction` | Craft questions for your own story (see *Get feedback on your own story*) |
 | `scan.py README.md --fail-on heavy` | Exit code 1 above the threshold, for CI (see *Check every commit*) |
-| `compare.py original.docx revised.docx` | A change table (original → revised) with meaning checks on every changed sentence |
+| `compare.py original.docx revised.docx` | A change table (original → revised) with meaning checks on every changed sentence: numbers, citations, hedges, negations, and claim logic (swapped roles or figures, units, bounds, conditions, attribution, scope) |
 | `evaluate.py original.docx revised.docx` | A PASS/FAIL scorecard for the edit: meaning flags, references, citations, patterns, readability, hedging |
 | `cite.py paper.docx` | Missing and uncited references with "did you mean" hints, numbering order, duplicates, malformed DOIs, missing BibTeX fields, Zotero/Mendeley fields, claims with no citation. `--verify` looks DOIs up on Crossref (opt-in; sends DOIs only) |
 | `track.py paper.docx revised.txt` | `paper.edited.docx` with every edit as a Word tracked change you accept or reject |
 | `report.py paper.docx -o report.html` | One self-contained HTML report you can open offline or share |
+| `structure.py paper.docx` | A read-only outline (section → each paragraph's first sentence) and questions: aim placement, unanswered research questions, figures only in the abstract or conclusion, missing limitations |
 | `second_opinion.py original.txt revised.txt --writer claude` | A review-only prompt for a model from a **different** family, with the meaning-check flags. `--run` sends it to an installed `codex`, `claude` or `gemini` CLI from another family (opt-in; sends both texts to that provider) and returns problems plus a verdict |
 | `doctor.py` | Checks that the skill is installed correctly |
 
@@ -291,6 +303,18 @@ python3 skills/human-touch/scripts/compare.py original.txt revised.txt
 
 None of these tools estimates whether a text was written by AI. The scanner describes writing characteristics; the meaning check catches common ways an edit changes a claim, but a clean report is not proof that nothing changed. How often the scanner flags real human writing is measured in [`docs/BENCHMARK.md`](docs/BENCHMARK.md). Full list of patterns: [`patterns.md`](skills/human-touch/references/patterns.md) · Browser version: [live scanner](https://syed-imadulla.github.io/Human-Touch/#scan)
 
+### 💻 Command line (no cloning)
+
+```bash
+pipx install git+https://github.com/syed-imadulla/Human-Touch      # or: pip install git+https://…
+humantouch scan paper.docx --field medicine
+humantouch compare original.txt revised.txt
+humantouch structure thesis.docx
+humantouch check README.md docs/*.md --genre general --fail-on heavy   # many files at once
+```
+
+Same tools as inside the skill, standard library only. From a clone: `python3 skills/human-touch/scripts/cli.py <command>`.
+
 ### 🚦 Check every commit (GitHub Action)
 
 Keep stock phrases out of your docs, website or thesis repository. Add this workflow, set the files, and the check fails when a file goes over the threshold:
@@ -309,6 +333,17 @@ jobs:
           files: "README.md docs/**/*.md"   # files or globs, spaces or new lines
           genre: general                    # academic, general or fiction
           fail-on: heavy                    # any, light or heavy
+```
+
+**pre-commit:** add to `.pre-commit-config.yaml`:
+
+```yaml
+repos:
+  - repo: https://github.com/syed-imadulla/Human-Touch
+    rev: v2.4.0
+    hooks:
+      - id: human-touch
+        args: [--genre, general, --fail-on, heavy]
 ```
 
 `fail-on: heavy` is a sensible start; tighten to `light` once the copy is clean. Empty files and globs that match nothing fail too, so a broken path can't pass silently. Locally: `python3 scan.py README.md --genre general --fail-on light`. Like every scan, a pass means "few known patterns", not "good writing" and not "human-written".

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.4.0 (2026-12-22)
+Deeper meaning checks, structure review and a command-line install. Gaps found by comparing with avoid-ai-writing and verified on Human Touch before fixing.
+
+- **Claim logic in `compare.py`** (new `humantouch/claims.py`): roles reversed ("Acme paid Orbit" -> "Orbit paid Acme", "higher in A than in B" reversed), figures swapped within or between sentences, units or scale changed ("50 ms" -> "50 seconds", "$2 million" -> "$2 billion", "%" -> "percentage points"), bounds changed or dropped ("at most 10" -> "at least 10", "about 40" -> "40"), conditions dropped or reversed ("if" -> "unless"; "wondering if" is not a condition), attribution changed or dropped ("according to Smith" -> "studies report"), scope narrowed or widened ("in mice" -> "in patients", "on this dataset" dropped; "among adolescents" for "in adolescents" stays quiet), and new endorsements ("customers loved it"). 29 targeted cases, including quiet ones; on 60 real benchmark edits it raised one flag, a true positive.
+- **Better alignment.** A block of changed sentences with different counts is now paired sentence by sentence (including one sentence split in two or two merged), instead of being compared as one giant pair. "50 ms." and "5 min." now end their sentence.
+- **Structure review** (`structure.py`, read-only): outline of each paragraph's first sentence per section, plus questions on aim placement and restatement, research questions or hypotheses never answered, figures only in the abstract or conclusion, missing limitations, and paragraph shape.
+- **Patterns.** Hidden characters (zero-width characters, Cyrillic look-alikes inside Latin words) in every genre; scientific Greek symbols stay clean. In `--genre general`: "without sacrificing/compromising quality" promises and hidden decision-makers ("the decision was made to"). Human false-positive rate unchanged (10.7% of 300 abstracts).
+- **Command line.** `pyproject.toml`: `pipx install git+https://github.com/syed-imadulla/Human-Touch` installs `humantouch` (`scan`, `compare`, `evaluate`, `cite`, `structure`, `second-opinion`, `track`, `report`, `doctor`, and `check` for many files). Tools install as one package, so no generic module names reach site-packages. `doctor` recognises a command-line install. `.pre-commit-hooks.yaml` adds a pre-commit hook.
+- **One command.** SKILL.md routes structure review, second opinion, web copy and CI set-up from `/human-touch`, accepts `@human-touch` and `$human-touch`, and the no-code meaning checklist covers the new claim checks.
+- **Cleanup.** No more ResourceWarnings in the tests (unclosed fixture file; HTTPError now closed in `doctor --check-update`).
+
 ## 2.3.1 (2026-12-13)
 Vercel deployment, ink pen PNG/ICO favicon across the site, and Marketplace-ready `action.yml` description.
 

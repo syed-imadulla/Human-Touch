@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "human-touch"
+dynamic = ["version"]
+description = "Writing checks for research papers, theses, web copy and stories: patterns, meaning preservation, citations and structure. Standard library only."
+readme = { file = "docs/PYPI.md", content-type = "text/markdown" }
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "Syed Imadulla" }]
+keywords = ["writing", "academic writing", "editing", "citations", "agent skill"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Topic :: Text Processing :: Linguistic",
+]
+
+[project.urls]
+Homepage = "https://github.com/syed-imadulla/Human-Touch"
+Issues = "https://github.com/syed-imadulla/Human-Touch/issues"
+
+[project.scripts]
+humantouch = "humantouch_scripts.cli:main"
+
+# The tools live inside the skill folder so the skill keeps working on its own. They are
+# installed as one package, humantouch_scripts, so no generic module name (scan, report,
+# compare) lands at the top level of site-packages.
+[tool.setuptools]
+package-dir = { "humantouch_scripts" = "skills/human-touch/scripts" }
+packages = ["humantouch_scripts", "humantouch_scripts.humantouch"]
+
+[tool.setuptools.package-data]
+"humantouch_scripts.humantouch" = ["rules.json"]
+
+[tool.setuptools.dynamic]
+version = { attr = "humantouch_scripts.humantouch.__version__" }

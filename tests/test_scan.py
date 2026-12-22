@@ -84,7 +84,7 @@ check("human-touch-plugin.zip has .claude-plugin/plugin.json", ".claude-plugin/p
 check("human-touch-plugin.zip has skills/human-touch/SKILL.md", "skills/human-touch/SKILL.md" in pnames)
 
 print("Protected regions")
-doc = open(ROOT / "tests" / "fixtures" / "protected.md", encoding="utf8").read()
+doc = (ROOT / "tests" / "fixtures" / "protected.md").read_text(encoding="utf8")
 r3 = scan.scan(doc, markdown_file=True)
 check("code, math, URLs, citation keys and references skipped", r3["tells"] == 3)
 check("reports what was skipped", {"code blocks", "inline math", "URLs", "reference list"} <= set(r3["skipped"]))

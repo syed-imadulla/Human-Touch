@@ -11,6 +11,8 @@ Aligns sentences, then checks each changed pair for:
   modals       may/might/could -> will/must/does
   protected    equations, inline code, URLs and DOIs changed
   terms        acronyms, dataset/model names and technical terms dropped
+  claim logic  roles reversed, figures swapped, units/scale, bounds, conditions, attribution,
+               scope and new endorsements (see claims.py)
 
 These checks catch common ways an edit changes a scientific claim. They cannot prove that
 meaning is preserved. Every flagged change needs a human read.
@@ -22,6 +24,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass, field
 
+from . import claims
 from .patterns import rules
 from .protect import REF_HEADING, reference_section
 from .text import sentences
@@ -192,7 +195,7 @@ def align(original: str, revised: str) -> list[Pair]:
             for k in range(i2 - i1):
                 pairs.append(Pair(0, "changed", a[i1 + k], b[j1 + k]))
         elif op == "replace":
-            pairs.append(Pair(0, "changed", " ".join(a[i1:i2]), " ".join(b[j1:j2])))
+            pairs.extend(_match_block(a[i1:i2], b[j1:j2]))
         elif op == "delete":
             pairs.append(Pair(0, "removed", " ".join(a[i1:i2]), ""))
         elif op == "insert":
@@ -200,6 +203,39 @@ def align(original: str, revised: str) -> list[Pair]:
     for i, p in enumerate(pairs, 1):
         p.index = i
     return pairs
+
+
+def _sim(x: str, y: str) -> float:
+    return difflib.SequenceMatcher(None, _norm_sentence(x).split(), _norm_sentence(y).split(), autojunk=False).ratio()
+
+
+def _match_block(A: list[str], B: list[str], floor: float = 0.3) -> list[Pair]:
+    """Pair sentences inside a changed block in order, so one changed sentence doesn't drag its
+    neighbours into a single giant pair. Handles one sentence split in two and two merged in one."""
+    out: list[Pair] = []
+    j = 0
+    for a in A:
+        best, bj = 0.0, -1
+        for k in range(j, len(B)):
+            s = _sim(a, B[k])
+            if s > best:
+                best, bj = s, k
+        prev = out[-1] if out and out[-1].op == "changed" else None
+        if prev is not None and _sim(prev.original + " " + a, prev.revised) > max(best, _sim(prev.original, prev.revised)) + 0.05:
+            prev.original += " " + a      # two sentences merged into one
+            continue
+        if bj < 0 or best < floor:
+            out.append(Pair(0, "removed", a, ""))
+            continue
+        for k in range(j, bj):
+            out.append(Pair(0, "added", "", B[k]))
+        rev, j = B[bj], bj + 1
+        if j < len(B) and _sim(a, rev + " " + B[j]) > best + 0.05:
+            rev, j = rev + " " + B[j], j + 1   # one sentence split in two
+        out.append(Pair(0, "changed", a, rev))
+    for k in range(j, len(B)):
+        out.append(Pair(0, "added", "", B[k]))
+    return out
 
 
 def _diff(a: Counter, b: Counter) -> tuple[list, list]:
@@ -221,6 +257,8 @@ def check_pair(p: Pair, doc_orig: dict, doc_rev: dict) -> list[Flag]:
             flags.append(Flag("content", "medium", detail + ": confirm no claim was lost"))
         return flags
     if p.op == "added":
+        for d in claims.endorsement_added("", r):
+            flags.append(Flag("endorsement", "high", d))
         new_nums = [n for n in numbers(r) if n not in doc_orig["numbers"]]
         new_cites = [c for c in citations(r) if c not in doc_orig["citations"]]
         sev = "high" if new_nums or new_cites else "medium"
@@ -283,6 +321,9 @@ def check_pair(p: Pair, doc_orig: dict, doc_rev: dict) -> list[Flag]:
     if new_strong and not any(f.kind == "modals" for f in flags):
         flags.append(Flag("modals", "medium", f"stronger wording added: {', '.join(new_strong)}"))
 
+    for kind, sev, detail in claims.check(o, r):
+        flags.append(Flag(kind, sev, detail))
+
     sim = difflib.SequenceMatcher(None, _norm_sentence(o).split(), _norm_sentence(r).split(), autojunk=False).ratio()
     if sim < 0.35:
         flags.append(Flag("rewrite", "medium", f"sentence substantially rewritten (word overlap {int(sim * 100)}%); confirm it makes the same claim"))
@@ -312,6 +353,9 @@ def compare(original: str, revised: str) -> dict:
     for p in pairs:
         if p.op != "unchanged":
             p.flags = check_pair(p, doc_o, doc_r)
+    by_index = {p.index: p for p in pairs}
+    for idx, detail in claims.figures_swapped_across([(p.index, p.original, p.revised) for p in pairs if p.op == "changed"]):
+        by_index[idx].flags.append(Flag("figures", "high", detail))
 
     ref_o, ref_r = reference_section(original).strip(), reference_section(revised).strip()
     doc_flags = []
@@ -349,6 +393,7 @@ def compare(original: str, revised: str) -> dict:
         "pairs": [{"index": p.index, "op": p.op, "original": p.original, "revised": p.revised,
                    "flags": [f.__dict__ for f in p.flags]} for p in pairs],
         "note": ("Automated checks cover numbers, citations, hedges, boosters, negations, modal verbs, "
-                 "protected content and technical terms. They cannot confirm that meaning is preserved: "
+                 "protected content, technical terms and claim logic (roles, figures, units, bounds, conditions, "
+                 "attribution, scope). They cannot confirm that meaning is preserved: "
                  "read every flagged change."),
     }

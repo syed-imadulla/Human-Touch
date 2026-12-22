@@ -1,0 +1,7 @@
+- id: human-touch
+  name: Human Touch writing check
+  description: Fails when a prose file rates above the threshold for writing patterns (stock phrases, chatbot residue). Not an AI-detection score.
+  entry: humantouch check
+  args: [--fail-on, heavy]
+  language: python
+  files: '\.(md|markdown|tex|txt|html?)$'

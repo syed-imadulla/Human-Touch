@@ -3,3 +3,5 @@
 dist/
 __pycache__/
 .vercel
+build/
+*.egg-info/

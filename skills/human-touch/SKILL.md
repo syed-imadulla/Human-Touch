@@ -1,6 +1,6 @@
 ---
 name: human-touch
-description: Refines research papers, theses, abstracts, emails, posts and stories for clarity and flow in the author's own voice, keeping every claim, hedge, number, citation, equation and technical term intact and explaining each change. Use when the user asks to polish, proofread, tighten, copy-edit, improve readability or make their own writing sound natural, to match their writing style, to check citations against the reference list, to prepare an AI-use disclosure, or to get craft feedback on their own fiction. Runs automated meaning, citation and consistency checks and can return Word tracked changes. Not for writing new content from scratch, summarising, translating, generating references, or evading AI detectors.
+description: Refines research papers, theses, abstracts, emails, web copy and stories for clarity and flow in the author's own voice, keeping every claim, hedge, number, citation, equation and technical term intact and explaining each change. Use when the user types /human-touch (or @human-touch, $human-touch) or asks to polish, proofread, tighten, copy-edit, improve readability or make their own writing sound natural, to match their writing style, to check citations against the reference list, to prepare an AI-use disclosure, to review a document's structure, to get a second opinion on an edit, or to get craft feedback on their own fiction. Runs automated meaning, citation and consistency checks and can return Word tracked changes. Not for writing new content from scratch, summarising, translating, generating references, or evading AI detectors.
 license: MIT
 ---
 
@@ -10,7 +10,7 @@ Human Touch refines writing so it is clear, specific and recognisably the author
 
 ## One command
 
-`/human-touch` is the only command. Work out what the user wants from their words:
+`/human-touch` is the only command; every feature below is reached from it with plain words. (ChatGPT may show it as `@human-touch` and Codex as `$human-touch`: treat them the same, and also a message that just says "use Human Touch".) Work out what the user wants from their words:
 
 | The user says or gives | Mode |
 |---|---|
@@ -23,6 +23,10 @@ Human Touch refines writing so it is clear, specific and recognisably the author
 | "check my references", "APA / IEEE / Vancouver" | **Citation check**: `scripts/cite.py` + `references/citations.md`; flags only |
 | "translated", "from Hindi / Urdu / …", "non-native" | **Full edit** + `references/translated-drafts.md` |
 | "disclosure", "AI statement" | **Disclosure only** (`references/disclosure.md`) |
+| "structure", "outline", "does it flow", "organisation", "before you edit" | **Structure review**: `scripts/structure.py` (or by reading): outline with each paragraph's first sentence, then questions (aim placement, unanswered RQs/hypotheses, figures only in the abstract or conclusion, missing limitations). Read-only: no rewrite, no score |
+| A web page, landing page, README, blog post, LinkedIn post or email | **Full edit** with `--genre general` (marketing patterns; unsourced numbers become questions) + `references/genres.md` |
+| "second opinion", "check this edit with another model", "is the edit faithful?" | **Second opinion**: `scripts/second_opinion.py` (see step 7). In a chat app with no CLI, give the user the printed prompt to paste into a model from another family |
+| "check my repo / docs on every commit", "CI", "pre-commit" | **Set-up help**: point to the GitHub Action (`uses: syed-imadulla/Human-Touch@vX`), the pre-commit hook, or `humantouch check` (README, *Check every commit*); don't edit anything |
 | A story, chapter or other fiction of their own | **Story mode**: light line edit if asked, plus craft questions; never add plot (`references/genres.md`, *Fiction*) |
 
 If unclear, do a full edit and say which mode you used in one line.
@@ -56,12 +60,14 @@ The scripts are in this skill's `scripts/` folder. Standard library only, Python
 | Tool | Use | What it reports |
 |---|---|---|
 | `scan.py FILE [--field F] [--genre general\|fiction] [--fail-on light]` | before and after editing | Cross-section consistency (values, counts, abbreviations, spelling), writing patterns with line numbers and section (tiered), plus characteristics: rhythm, openers, repetition, readability, stance (hedges, boosters, self-mention vs the field's typical range), passive voice, nominalisations, vocabulary variety (MTLD), acronyms not defined, per-section tense, hardest sentences |
-| `compare.py ORIGINAL REVISED` | after every edit | Change table (original → revised) with meaning checks: numbers, citations, hedges, boosters, negations, modals, causation, equations/code/links, terms, reference list; new cross-section inconsistencies; edit ratio |
+| `compare.py ORIGINAL REVISED` | after every edit | Change table (original → revised) with meaning checks: numbers, citations, hedges, boosters, negations, modals, causation, equations/code/links, terms, reference list; claim logic (roles reversed, figures swapped, units or scale, "at most"/"at least" and "about", dropped or reversed conditions, changed attribution, narrowed or widened scope such as "in mice" → "in patients", new endorsements); new cross-section inconsistencies; edit ratio |
+| `structure.py FILE` | structure review, or before a deep edit | Outline (section → first sentence of each paragraph) and questions for the author; read-only |
 | `evaluate.py ORIGINAL REVISED` | before handing back | PASS/FAIL scorecard: meaning flags, references unchanged, citations unchanged, patterns not increased, readability, hedging |
 | `cite.py FILE [--bib refs.bib]` | academic work | Citations with no entry (with "did you mean" hints), uncited entries, numbering order and gaps, duplicates, malformed DOIs, missing BibTeX fields, style issues, Zotero/Mendeley/EndNote fields, claims with no citation |
 | `track.py ORIGINAL.docx REVISED` | Word files | Writes `<name>.edited.docx` with the edits as Word tracked changes; skips paragraphs it can't edit safely and lists them |
 | `report.py FILE [REVISED] -o report.html` | on request | One self-contained HTML report (scan, citations, scorecard, change table) |
 | `second_opinion.py ORIGINAL REVISED [--writer W] [--run]` | optional, after step 7 | A review-only prompt for a model from another family (with `compare.py`'s flags), or runs an installed `codex`, `claude` or `gemini` CLI from another family; returns problems and a verdict |
+| `cli.py <command> …` | any | One entry point for all tools (`scan`, `compare`, `evaluate`, `cite`, `structure`, `second-opinion`, `track`, `report`, `doctor`, `check` for many files); the same as the `humantouch` command after `pipx install` |
 | `doctor.py` | install problems | Checks Python, folder name, files, permissions and runs a self-test |
 
 All read .txt, .md, .tex, .html (visible text only) and .docx, and take `--json`. Use `--genre general` for web pages, READMEs, posts and emails: it adds marketing patterns and asks where unsourced numbers ("10,000+ customers") come from. Fields (`--field`): general, academic, medicine, science, engineering, cs, social, humanities. They set stance ranges and whether em dashes are strong. A `.humantouch.json` next to the document can set `field`, `genre`, `allow` (words never flagged) and `disable` (pattern types never flagged); respect it. They skip code, equations, citation keys, URLs and the reference list. **None of them estimates whether text was written by AI.** Describe their output as writing characteristics, never as an AI score.
@@ -114,7 +120,7 @@ Copy this checklist into your reply's working notes and tick items off:
 8. **Citations (academic).** Run `cite.py`. Report problems and "did you mean" hints for the author to confirm; never add, complete or "fix" a reference yourself.
 9. **Re-scan and report.** Run `scan.py` on the final text and give before → after counts. Then disclosure (academic work).
 
-**Meaning checklist** (when you can't run `compare.py`): same numbers and units · same citations · every hedge kept · no new boosters · negations unchanged · equations, code and terms untouched · no sentence lost or added · reference list untouched.
+**Meaning checklist** (when you can't run `compare.py`): same numbers and units · same citations · every hedge kept · no new boosters · negations unchanged · equations, code and terms untouched · no sentence lost or added · reference list untouched · same who-did-what (no swapped roles or figures) · same bounds ("at most", "about") · conditions ("if", "unless") kept · same named source · same scope ("in mice", "on this dataset").
 
 ## Gotchas
 

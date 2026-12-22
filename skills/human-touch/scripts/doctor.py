@@ -51,7 +51,10 @@ def run() -> list[dict]:
     add("python", v >= (3, 8), f"Python {v.major}.{v.minor}.{v.micro}" + ("" if v >= (3, 8) else " (3.8 or newer needed)"))
 
     md = SKILL_DIR / "SKILL.md"
-    if md.is_file():
+    cli_only = not md.is_file() and HERE.name == "humantouch_scripts"
+    if cli_only:
+        add("install", True, "command-line install (pip/pipx): skill files are not needed here")
+    elif md.is_file():
         text = md.read_text(encoding="utf8", errors="replace")
         fm = re.match(r"^---\n(.*?)\n---", text, re.S)
         name = re.search(r"^name:\s*(.+)$", fm.group(1), re.M).group(1).strip() if fm else None
@@ -64,7 +67,10 @@ def run() -> list[dict]:
     else:
         add("frontmatter", False, "SKILL.md not found")
 
-    missing = [f for f in REQUIRED if not (SKILL_DIR / f).exists()]
+    if cli_only:
+        missing = [f for f in ("scan.py", "compare.py", "cite.py", "humantouch/rules.json") if not (HERE / f).exists()]
+    else:
+        missing = [f for f in REQUIRED if not (SKILL_DIR / f).exists()]
     add("files", not missing, "all present" if not missing else "missing: " + ", ".join(missing))
 
     if os.name != "nt":
@@ -135,6 +141,8 @@ def check_update(current: str, opener=None, timeout: float = 6.0) -> dict:
         with (opener or urllib.request.urlopen)(req, timeout=timeout) as r:
             latest = json.loads(r.read().decode("utf8")).get("tag_name", "").lstrip("v")
     except Exception as e:  # noqa: BLE001  offline, blocked, rate-limited
+        if hasattr(e, "close"):
+            e.close()  # an HTTPError holds a response; close it so Python doesn't warn at exit
         return {"check": "update", "result": "WARN", "detail": f"couldn't reach GitHub ({type(e).__name__}); see {RELEASES_PAGE}"}
     if not latest:
         return {"check": "update", "result": "WARN", "detail": f"no release found; see {RELEASES_PAGE}"}

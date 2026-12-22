@@ -1,6 +1,6 @@
 {
   "_about": "Single source of writing-pattern rules for scan.py and the website. Regexes must work in both Python (re) and JavaScript (RegExp, flags 'gi'). Tiers: strong = fix on sight; weak = fix only when another unrelated pattern is in the same paragraph.",
-  "version": "2.3.1",
+  "version": "2.4.0",
   "tell_words": {
     "delve": "examine / study",
     "delves": "examines",
@@ -492,6 +492,30 @@
         "general"
       ],
       "unless_near": "\\[\\d+\\]|\\([A-Z][A-Za-z-]+,? (?:et al\\.?,? )?\\d{4}\\)|https?://|according to|source:|survey of|as of \\d{4}|\\breported\\b"
+    },
+    {
+      "cat": "hidden-character",
+      "tier": "strong",
+      "fix": "invisible or look-alike character (a common trick to fool plagiarism or AI checkers): retype the word",
+      "re": "[​‌‍⁠﻿]|[A-Za-z][Ѐ-ӿ]|[Ѐ-ӿ][A-Za-z]|[A-Za-z][οΟ][A-Za-z]"
+    },
+    {
+      "cat": "marketing",
+      "tier": "strong",
+      "genres": [
+        "general"
+      ],
+      "fix": "name the cost that was avoided and how, or cut the clause",
+      "re": "\\bwithout (?:sacrificing|compromising)(?: on)?(?: (?:the|your|its|their|any))? (?:quality|performance|security|flexibility|speed|control|accuracy|reliability|privacy|safety|usability)\\b"
+    },
+    {
+      "cat": "false-agency",
+      "tier": "weak",
+      "genres": [
+        "general"
+      ],
+      "fix": "say who decided, if the source names them; otherwise ask the author",
+      "re": "\\b(?:the decision (?:was made|emerged|came|was taken)|it was decided (?:that|to)|mistakes were made|a decision was reached)\\b"
     }
   ],
   "generic_openings": [

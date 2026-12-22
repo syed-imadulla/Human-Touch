@@ -11,10 +11,13 @@ from dataclasses import dataclass
 ABBREVIATIONS = [
     "et al", "e.g", "i.e", "cf", "vs", "etc", "approx", "ca", "resp", "viz", "incl", "esp",
     "fig", "figs", "eq", "eqs", "ref", "refs", "sec", "secs", "tab", "no", "nos", "vol", "vols",
-    "pp", "p", "ch", "chap", "ed", "eds", "dr", "prof", "mr", "mrs", "ms", "st", "jr", "sr",
+    "pp", "p", "ch", "chap", "ed", "eds", "dr", "prof", "mr", "mrs", "st", "jr", "sr",
     "dept", "univ", "inc", "ltd", "co", "corp", "jan", "feb", "mar", "apr", "jun", "jul", "aug",
-    "sep", "sept", "oct", "nov", "dec", "approx", "min", "max", "avg", "std", "est",
+    "sep", "sept", "oct", "nov", "dec", "approx", "avg", "std", "est",
 ]
+# "Ms." (title) only when capitalised; "min." / "max." only mid-sentence. "50 ms." and "took 5 min."
+# end their sentence.
+_TITLE_UNIT_RE = re.compile(r"\b(Ms)\.|\b(min|max)\.(?=\s*[a-z0-9(])")
 _SAFE = "\u0000"  # placeholder for a protected full stop
 
 _ABBR_RE = re.compile(
@@ -37,6 +40,7 @@ class Sentence:
 
 def _protect(text: str) -> str:
     t = _ABBR_RE.sub(lambda m: m.group(1) + _SAFE, text)
+    t = _TITLE_UNIT_RE.sub(lambda m: (m.group(1) or m.group(2)) + _SAFE, t)
     t = _INITIAL_RE.sub(lambda m: m.group(1) + _SAFE, t)
     t = _DECIMAL_RE.sub(lambda m: m.group(1) + _SAFE + m.group(2), t)
     t = _ELLIPSIS_RE.sub(lambda m: _SAFE * len(m.group(0)), t)

@@ -229,7 +229,7 @@ class TestVerify(unittest.TestCase):
             if "10.1/diff" in url:
                 return FakeResp(json.dumps({"message": {"title": ["Something unrelated entirely"], "issued": {"date-parts": [[2011]]}}}).encode())
             if "10.1/gone" in url:
-                raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+                raise urllib.error.HTTPError(url, 404, "Not Found", {}, io.BytesIO(b""))
             raise urllib.error.URLError("offline")
         entries = [{"doi": "10.1/ok", "title": "Deep learning for widgets", "year": "2020"},
                    {"doi": "10.1/diff", "title": "Deep learning for widgets", "year": "2020"},
@@ -727,6 +727,149 @@ class TestSecondOpinion(unittest.TestCase):
             self.assertIn("VERDICT: OK", ok.stdout)
             same = subprocess.run(args + ["--writer", "claude"], capture_output=True, text=True, env=env, encoding="utf-8")
             self.assertEqual(same.returncode, 127, "never ask the same family that wrote the edit")
+
+
+class TestClaimLogic(unittest.TestCase):
+    """v2.4: edits that keep the words but change the claim. Each kind has quiet cases too."""
+    CASES = [
+     ("According to Smith, demand fell.", "Studies report that demand fell.", "attribution"),
+     ("Smith et al. (2021) found that X rose.", "Jones (2021) found that X rose.", "attribution"),
+     ("Model A outperformed Model B on accuracy.", "Model B outperformed Model A on accuracy.", "roles"),
+     ("Accuracy was higher in Group A than in Group B.", "Accuracy was higher in Group B than in Group A.", "roles"),
+     ("Acme paid Orbit in March.", "Orbit paid Acme in March.", "roles"),
+     ("The drug reduced tumour size in mice.", "The drug reduced tumour size in patients.", "scope"),
+     ("The method works well on this dataset.", "The method works well.", "scope"),
+     ("Revenue reached $2 million.", "Revenue reached $2 billion.", "units"),
+     ("Latency was 50 ms.", "Latency was 50 seconds.", "units"),
+     ("Retention rose by 5%.", "Retention rose by 5 percentage points.", "units"),
+     ("We enrolled about 40 participants.", "We enrolled 40 participants.", "limits"),
+     ("Use no more than 3 retries.", "Use 3 retries.", "limits"),
+     ("The plan allows at most 10 users.", "The plan allows at least 10 users.", "limits"),
+     ("Access expires if the grant ends.", "Unless the grant ends, access expires.", "conditions"),
+     ("If you renew, access continues.", "Access continues.", "conditions"),
+     ("Exports took 5 minutes and imports took 30 minutes.", "Exports took 30 minutes and imports took 5 minutes.", "figures"),
+     ("Exports took 5 minutes. Imports took 30 minutes.", "Exports took 30 minutes. Imports took 5 minutes.", "figures"),
+     ("The release shipped on time.", "The release shipped on time. Customers loved it.", "endorsement"),
+     ("Latency was 50 ms.", "Latency was 50 milliseconds.", None),
+     ("Use up to 10 workers.", "Use at most 10 workers.", None),
+     ("If you renew, access continues.", "Access continues if you renew.", None),
+     ("The drug reduced tumour size in mice.", "In mice, the drug reduced tumour size.", None),
+     ("Effects were seen in adolescents.", "Effects were seen among adolescents.", None),
+     ("Smith found that demand fell.", "Demand fell, Smith found.", None),
+     ("We tested whether the effect held.", "We tested if the effect held.", None),
+     ("I was wondering if you could review it.", "Could you review it?", None),
+     ("As shown in Table 2, the model improved.", "Table 2 shows that the model improved.", None),
+     ("Acme paid Orbit in March.", "In March, Acme paid Orbit.", None),
+     ("In this study we discussed sleep.", "This study discusses sleep.", None),
+    ]
+
+    KINDS = {"roles", "figures", "units", "limits", "conditions", "attribution", "scope", "endorsement"}
+
+    def test_cases(self):
+        from humantouch.semantic import compare
+        for o, r, exp in self.CASES:
+            kinds = {f["kind"] for p in compare(o, r)["pairs"] for f in p["flags"]} & self.KINDS
+            with self.subTest(original=o, revised=r):
+                if exp:
+                    self.assertIn(exp, kinds)
+                else:
+                    self.assertEqual(kinds, set(), "a meaning-preserving edit must stay quiet")
+
+    def test_alignment_keeps_neighbours_apart(self):
+        from humantouch.semantic import compare
+        o = "Acme paid Orbit. Latency was 50 ms. The plan allows at most 10 users."
+        r = "Orbit paid Acme. Latency was 50 ms and stable. The plan allows at least 10 users. Support is free."
+        pairs = [p for p in compare(o, r)["pairs"] if p["op"] != "unchanged"]
+        self.assertGreaterEqual(len(pairs), 3, "one change must not merge the whole block into one pair")
+        self.assertTrue(any(f["kind"] == "roles" for p in pairs for f in p["flags"]))
+        self.assertTrue(any(f["kind"] == "limits" for p in pairs for f in p["flags"]))
+
+    def test_benchmark_edits_stay_quiet(self):
+        o = (FIX / "compare_original.txt").read_text(encoding="utf8")
+        g = (FIX / "compare_good.txt").read_text(encoding="utf8")
+        from humantouch.semantic import compare
+        self.assertEqual(compare(o, g)["flags"]["high"], 0)
+
+
+class TestHiddenAndWebPatterns(unittest.TestCase):
+    def kinds(self, text, genre="academic"):
+        from scan import scan
+        r = scan(text, genre=genre, with_metrics=False)
+        return [h["type"] for h in r["hits"] + r["minor"]]
+
+    def test_hidden_characters(self):
+        self.assertIn("hidden-character", self.kinds("The qu\u200bick result."))
+        self.assertIn("hidden-character", self.kinds("Our p\u0430per improves accuracy."))   # Cyrillic a
+        self.assertEqual(self.kinds("The \u03bcm scale, the \u0394t step and \u03b2-cells."), [], "science symbols are fine")
+
+    def test_web_promises_and_false_agency(self):
+        self.assertIn("marketing", self.kinds("Ship faster without sacrificing quality.", "general"))
+        self.assertIn("false-agency", self.kinds("The decision was made to cut the team.", "general"))
+        self.assertEqual(self.kinds("Ship faster without sacrificing quality."), [], "academic genre unaffected")
+
+
+class TestStructure(unittest.TestCase):
+    PAPER = ("# Abstract\n\nSleep loss is common. Accuracy improved by 23% with the new schedule.\n\n"
+             "# Introduction\n\nStudents sleep little. RQ1 asks whether naps help. RQ2 asks whether timing matters.\n\n"
+             "# Methods\n\nWe recruited 120 students from two colleges.\n\n"
+             "# Results\n\nNaps improved recall in RQ1 tests by 11%. This paper examines how sleep affects memory.\n\n"
+             "# Conclusion\n\nSleep matters.\n")
+
+    def test_questions(self):
+        import structure
+        r = structure.analyse(self.PAPER, "markdown")
+        self.assertEqual([s["section"] for s in r["sections"]], ["abstract", "introduction", "methods", "results", "conclusion"])
+        q = " ".join(r["questions"])
+        self.assertIn("RQ2", q)
+        self.assertNotIn("RQ1", q, "RQ1 is answered in the results")
+        self.assertIn("23%", q)
+        self.assertIn("aim is first stated", q)
+
+    def test_read_only(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "p.md"
+            f.write_text(self.PAPER, encoding="utf8")
+            out = subprocess.run([sys.executable, str(SCRIPTS / "structure.py"), str(f)], capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(out.returncode, 0, out.stderr)
+            self.assertEqual(f.read_text(encoding="utf8"), self.PAPER)
+            self.assertIn("Questions for the author", out.stdout)
+
+
+class TestCLIAndHooks(unittest.TestCase):
+    def cli(self, *args):
+        return subprocess.run([sys.executable, str(SCRIPTS / "cli.py"), *args], capture_output=True, text=True, encoding="utf-8")
+
+    def test_dispatch(self):
+        self.assertIn(__version__, self.cli("version").stdout)
+        self.assertEqual(self.cli("doctor").returncode, 0)
+        r = self.cli("compare", str(FIX / "compare_original.txt"), str(FIX / "compare_bad.txt"))
+        self.assertEqual(r.returncode, 0)
+        self.assertIn("uncertainty removed", r.stdout)
+        self.assertEqual(self.cli("nope").returncode, 2)
+
+    def test_check_many_files(self):
+        with tempfile.TemporaryDirectory() as d:
+            good, bad = Path(d) / "a.md", Path(d) / "b.md"
+            good.write_text("We measured the flow at 4 litres per minute.", encoding="utf8")
+            bad.write_text("In today's fast-paced world, our tapestry plays a pivotal role. It is important to note that it delves.", encoding="utf8")
+            self.assertEqual(self.cli("check", str(good), "--genre", "general").returncode, 0)
+            self.assertEqual(self.cli("check", str(good), str(bad), "--genre", "general").returncode, 1)
+            self.assertEqual(self.cli("check").returncode, 1)
+
+    def test_packaging_files(self):
+        py = (ROOT / "pyproject.toml").read_text(encoding="utf8")
+        self.assertIn('humantouch = "humantouch_scripts.cli:main"', py)
+        self.assertIn('"humantouch_scripts.humantouch" = ["rules.json"]', py)
+        self.assertTrue((SCRIPTS / "__init__.py").exists())
+        hook = (ROOT / ".pre-commit-hooks.yaml").read_text(encoding="utf8")
+        self.assertIn("entry: humantouch check", hook)
+        self.assertIn("language: python", hook)
+
+    def test_skill_routes_every_feature_from_one_command(self):
+        s = (SCRIPTS.parent / "SKILL.md").read_text(encoding="utf8")
+        for mode in ("Structure review", "Second opinion", "Story mode", "Citation check", "Disclosure only",
+                     "Review only", "--genre general", "@human-touch", "$human-touch"):
+            self.assertIn(mode, s)
 
 
 class TestVersion(unittest.TestCase):

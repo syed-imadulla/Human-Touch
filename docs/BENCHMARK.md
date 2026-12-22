@@ -98,3 +98,10 @@ Remaining flags on human text, most common first: single tell words that cluster
 python3 tests/bench/run.py                     # bundled sample
 python3 tests/bench/run.py my_abstracts.json   # any JSON list of human-written texts
 ```
+
+
+## Claim-logic checks (v2.4.0)
+
+- 29 targeted cases in `tests/test_v21.py::TestClaimLogic`: 18 meaning changes (roles, figures, units, bounds, conditions, attribution, scope, endorsement) are all flagged; 11 meaning-preserving rewrites (moved clauses, equivalent units, "among" for "in", "whether" for "if", "Table 2 shows" for "As shown in Table 2") stay quiet.
+- On the 60 real original/revised pairs in `evals/results/` (Claude and ChatGPT, with and without the skill), the new checks raised one flag: ChatGPT's baseline dropped "on this task" from a claim, which is a true positive. Before tuning there were 7 false alarms ("in adolescents" -> "among adolescents", "As shown in", "wondering if"); each was fixed and added as a quiet test case.
+- Limits: the checks need matching wording around the change, recognise a fixed set of units, bounds, condition words and reporting verbs, and treat single capitalised names as actors. Other meaning changes can pass silently; read the change table.

@@ -62,7 +62,7 @@
 <section class="hero" id="top">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <span class="eyebrow">Agent Skill · Claude · Antigravity · ChatGPT · v2.3.1</span>
+      <span class="eyebrow">Agent Skill · Claude · Antigravity · ChatGPT · v2.4.0</span>
       <h1>Cut the filler.<br>Keep the facts.<br><span class="sweep">Sound like you.</span></h1>
       <p class="lead">Human Touch turns flat, padded, AI-sounding drafts into clear, specific writing in your own voice: research papers, theses, emails, posts and docs. One <code>SKILL.md</code>, every assistant.</p>
       <div class="askbar" aria-label="Example prompt">
@@ -233,16 +233,16 @@
 <section id="new">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="eyebrow">What's new · v2.2.5 and v2.3.0</span>
-      <h2>Now for web copy, CI and <span class="hl">a second opinion</span>.</h2>
+      <span class="eyebrow">What's new · v2.4.0</span>
+      <h2>Catches the edits that <span class="hl">quietly change a claim</span>.</h2>
     </div>
     <div class="grid3 new-grid reveal">
-      <div class="card"><svg class="ic ico" aria-hidden="true"><use href="#i-scan"/></svg><h3>Sharper scanner</h3><p>Catches <i>isn't just X, it's Y</i> with curly apostrophes, word forms such as <i>delving</i> and <i>tapestries</i>, and phrases hidden behind non-breaking hyphens. Re-measured on 300 human abstracts: 10.7% get any flag.</p></div>
-      <div class="card"><svg class="ic ico" aria-hidden="true"><use href="#i-genre"/></svg><h3>Web pages, READMEs, posts</h3><p><code>--genre general</code> adds marketing patterns (<i>whether you're X or Y</i>, <i>that's where X comes in</i>) and reads <code>.html</code> as visible text only. Academic checks stay unchanged.</p></div>
-      <div class="card"><svg class="ic ico" aria-hidden="true"><use href="#i-flag"/></svg><h3>Proof you can back up</h3><p>“10,000+ happy customers” with no source comes back as a question for you: where does the number come from? It is never counted as a pattern and never filled in.</p></div>
-      <div class="card"><svg class="ic ico" aria-hidden="true"><use href="#i-check"/></svg><h3>Check every commit</h3><p>A GitHub Action fails the build when your docs or thesis go over a threshold you choose: <code>uses: syed-imadulla/Human-Touch@v2.3.0</code>. Empty files and paths that match nothing fail too.</p></div>
-      <div class="card"><svg class="ic ico" aria-hidden="true"><use href="#i-rescan"/></svg><h3>Second opinion</h3><p>A model from a <b>different</b> family reviews the edit for changed meaning, added facts and lost hedges. It lists problems and a verdict; it never rewrites. Nothing leaves your machine unless you choose to run it.</p></div>
-      <div class="card"><svg class="ic ico" aria-hidden="true"><use href="#i-nib"/></svg><h3>Feedback on your stories</h3><p>For fiction you wrote, Human Touch asks about a stated moral or feelings shown only through the body, based on the <a href="https://arxiv.org/pdf/2604.03136" rel="noopener noreferrer">StoryScope</a> study. It never rewrites your plot.</p></div>
+      <div class="card"><svg class="ic ico" aria-hidden="true"><use href="#i-calibrate"/></svg><h3>Claim-logic checks</h3><p>“Acme paid Orbit” → “Orbit paid Acme”, swapped figures, “50 ms” → “50 seconds”, “at most 10” → “at least 10”, a dropped “if”, “according to Smith” → “studies report”, “in mice” → “in patients”. All flagged for you to check.</p></div>
+      <div class="card"><svg class="ic ico" aria-hidden="true"><use href="#i-structure"/></svg><h3>Structure review</h3><p>An outline of every paragraph's first sentence, then questions: where the aim first appears, research questions never answered, figures only in the abstract, missing limitations. Read-only: nothing is rewritten.</p></div>
+      <div class="card"><svg class="ic ico" aria-hidden="true"><use href="#i-scan"/></svg><h3>Hidden characters</h3><p>Zero-width characters and look-alike Cyrillic letters inside words are flagged, a common trick against plagiarism checkers. Scientific symbols such as μm, Δt and β-cells stay clean.</p></div>
+      <div class="card"><svg class="ic ico" aria-hidden="true"><use href="#i-check"/></svg><h3>Command line, CI, pre-commit</h3><p><code>pipx install git+https://github.com/syed-imadulla/Human-Touch</code> gives <code>humantouch scan</code>, <code>compare</code>, <code>structure</code> and <code>check</code>. Use the GitHub Action or the pre-commit hook to check docs on every commit.</p></div>
+      <div class="card"><svg class="ic ico" aria-hidden="true"><use href="#i-rescan"/></svg><h3>Second opinion</h3><p>A model from a <b>different</b> family reviews the edit for changed meaning, added facts and lost hedges. It lists problems and a verdict; it never rewrites. Nothing leaves your machine unless you choose.</p></div>
+      <div class="card"><svg class="ic ico" aria-hidden="true"><use href="#i-nib"/></svg><h3>One command for everything</h3><p>Type <code>/human-touch</code> and say what you want: edit, review, structure, citations, disclosure, web copy, a story (<a href="https://arxiv.org/pdf/2604.03136" rel="noopener noreferrer">StoryScope</a>-based questions) or a second opinion.</p></div>
     </div>
   </div>
 </section>
@@ -295,7 +295,7 @@
       <ol class="steps">
         <li><b>Download</b> <a href="downloads/human-touch-plugin.zip" download>human-touch-plugin.zip</a> (the <b>plugin</b> zip). Don't unzip it.</li>
         <li>In the sidebar open <b>Plugins</b>, click <b>Add</b> → <b>New Plugin</b>, choose the zip and click <b>Add plugin</b>.</li>
-        <li>In a chat type <code>@human-touch</code>, or just ask for writing help.</li>
+        <li>In a chat type <code>/human-touch</code> with your request, or pick it with <code>@human-touch</code>.</li>
       </ol>
       <div class="note"><b>Business, Enterprise or Edu?</b> You can also use <b>Plugins → Skills → Create → Upload from your computer</b> with <a href="downloads/human-touch.zip" download>human-touch.zip</a>. <b>"Plugin archive must contain…" error?</b> You picked human-touch.zip in the New Plugin screen; use the plugin zip. <b>No Add button?</b> Use the <b>Any chat AI</b> tab.</div>
     </div>
@@ -303,7 +303,7 @@
     <div class="tabpanel" id="tab-codex" hidden>
       <p><b>One command</b> (needs Node.js 22+):</p>
       <div class="term"><button class="copy" data-copy="npx skills add syed-imadulla/Human-Touch -g -a codex">copy</button><span class="p">$</span> npx skills add syed-imadulla/Human-Touch -g -a codex</div>
-      <p>Type <code>$human-touch</code>, or <code>/skills</code> to pick it.</p>
+      <p>Type <code>/human-touch</code> or <code>$human-touch</code>, or <code>/skills</code> to pick it.</p>
       <div class="note"><b>No Node.js?</b> Download <a href="downloads/human-touch.zip" download>human-touch.zip</a> and unzip it into <code>~/.agents/skills/</code>, or see the <a href="https://github.com/syed-imadulla/Human-Touch/blob/main/docs/INSTALL.md" rel="noopener noreferrer">install guide</a> for one-line curl and PowerShell commands.</div>
     </div>
 
