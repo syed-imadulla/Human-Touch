@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.5.0 (2026-12-28 — release candidate)
+## 2.5.0 (2026-12-28)
 
 ### Phase 5: Final QA, compatibility and release preparation
 - Fixed four benchmark reliability issues in `evals/benchmark_4way.py`: identical `(evaluator_id, file)` duplicates deduplicate (`duplicate_rows`) while conflicting duplicates invalidate the pair (`invalid_conflicts`, never `position_flips`); missing/unreadable `judge_config.json` reports `swap_status = "unknown"` without claiming completeness; `make_judge()` clears only regular non-symlink generated `pair_*.md` files (preserving custom files and symlinks); `validate_run()` warns when fewer than all 4 skills are listed in `run.json`. Added 4 regression tests in `tests/test_evals.py`.
