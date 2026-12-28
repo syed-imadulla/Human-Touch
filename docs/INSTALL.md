@@ -182,14 +182,14 @@ humantouch check README.md docs/*.md --genre general --fail-on heavy
 
 From a clone without installing: `python3 skills/human-touch/scripts/cli.py <command>`. Update with `pipx upgrade human-touch` (or `pipx install --force git+https://…`).
 
-**GitHub Action:** `uses: syed-imadulla/Human-Touch@v2.4.0` with `files`, `genre` and `fail-on` (README, *Check every commit*).
+**GitHub Action:** `uses: syed-imadulla/Human-Touch@v2.5.0` with `files`, `genre` and `fail-on` (README, *Check every commit*).
 
 **pre-commit:**
 
 ```yaml
 repos:
   - repo: https://github.com/syed-imadulla/Human-Touch
-    rev: v2.4.0
+    rev: v2.5.0
     hooks:
       - id: human-touch
         args: [--genre, general, --fail-on, heavy]

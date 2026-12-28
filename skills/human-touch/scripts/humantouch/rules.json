@@ -1,6 +1,6 @@
 {
   "_about": "Single source of writing-pattern rules for scan.py and the website. Regexes must work in both Python (re) and JavaScript (RegExp, flags 'gi'). Tiers: strong = fix on sight; weak = fix only when another unrelated pattern is in the same paragraph.",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "tell_words": {
     "delve": "examine / study",
     "delves": "examines",
@@ -824,7 +824,13 @@
       "near": "p\\s*[<=>≤]|\\bp-value|confidence interval|\\bCI\\b|statistic|t-test|ANOVA|regression"
     },
     "robust": {
-      "near": "standard errors?|estimator|regression|variance|heteroskedastic|outlier|perturbation|adversarial|noise"
+      "near": "standard errors?|estimator|regression|variance|heteroskedastic|outlier|perturbation|adversarial|noise|confidence interval|loss|regulariz|optimi[sz]|control theory|robust control"
+    },
+    "leverage": {
+      "near": "financial|debt|equity|ratio|mechanical|fulcrum"
+    },
+    "paradigm": {
+      "near": "experimental|programming|object-oriented|functional|declarative|research|scientific"
     },
     "power": {
       "near": "statistical|sample size|effect size|β|beta|type II|watt|energy|electric"

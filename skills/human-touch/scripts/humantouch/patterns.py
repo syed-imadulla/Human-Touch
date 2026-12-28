@@ -26,6 +26,7 @@ from .text import paragraphs, section_at, sections, sentences
 
 RULES_PATH = Path(__file__).with_name("rules.json")
 PUNCT = {"em-dash", "en-dash-as-em", "odd-unicode", "mixed-quotes"}
+_LATEX_CITE_RE = re.compile(r"\\cite[a-z]*\*?(?:\[[^\]]*\])*\{[^}]*\}")
 
 # Typographic variants folded to plain ones before matching, one character for one so every
 # offset and line number stays the same. Real copy is exactly where curly apostrophes,
@@ -155,6 +156,12 @@ def find_hits(text: str, kind: str = "text", cfg: dict | None = None) -> tuple[l
                 continue
             if unless and unless.search(folded[max(0, m.start() - 150): m.end() + 150]):
                 continue
+            if r["cat"] == "vague-attribution":
+                # protect.py blanks \cite{...} before phrase matching; inspect the original sentence
+                # (split on [.!?] followed by whitespace/end so [e.g.,] and [p.~4] stay intact)
+                sent_rest = re.split(r"[.!?](?:\s|$)", text[m.start():], maxsplit=1)[0]
+                if _LATEX_CITE_RE.search(sent_rest):
+                    continue
             raw.append(Hit(r["cat"], tier, line_of(m.start()) + 1, m.start(), m.end(), m.group(0).strip()[:80], r["fix"]))
 
     tell, ctxw, tech, ctx = R["_tell"], R["_ctxw"], set(R["technical_words"]), R["_context"]

@@ -1,5 +1,39 @@
 # Changelog
 
+## 2.5.0 (2026-12-28)
+
+### Phase 5: Final QA, compatibility and release preparation
+- Fixed four benchmark reliability issues in `evals/benchmark_4way.py`: identical `(evaluator_id, file)` duplicates deduplicate (`duplicate_rows`) while conflicting duplicates invalidate the pair (`invalid_conflicts`, never `position_flips`); missing/unreadable `judge_config.json` reports `swap_status = "unknown"` without claiming completeness; `make_judge()` clears only regular non-symlink generated `pair_*.md` files (preserving custom files and symlinks); `validate_run()` warns when fewer than all 4 skills are listed in `run.json`. Added 4 regression tests in `tests/test_evals.py`.
+- Normalized 5 private `0600` source files to `0644` and cleaned stale `0600` `.pyc` files so `doctor.py` finishes with 0 warnings and 0 failures.
+- Verified DOCX tracked-changes round-trip (`edited.docx → ODT → DOCX`) in an isolated LibreOffice `26.2.7.3` profile.
+- Synced version to `2.5.0` across manifests, `rules.json`, `docs/assets/rules.js`, `docs/index.html`, zips and `SHA256SUMS`. Real 4-way benchmark outputs for `zero-slop`, `humanizer` and `no-ai-slop` remain pending import. Published Action/pre-commit tags remain `v2.4.0` until `v2.5.0` is tagged.
+
+### Phase 4: Voice preservation and minimal editing
+- Added diagnostic `content_retention(original, revised)` and `voice_drift(reference, revised, original=None)` helpers in `humantouch/metrics.py` (stdlib only, no blended voice score, no circular imports). Content retention compares unique lowercase content words (>3 chars, non-stopword) between original and revised with safe empty-denominator handling; voice drift compares stylistic features (sentence length ±30%, rhythm CV homogenization, strict `uk`↔`us` spelling variety shift with inflection matching, matched parenthetical pairs `()`, semicolons/colons/em-dashes, connectors, hedging) against the optional `--voice SAMPLE` (or original fallback). Samples/revisions under 150 words set `reliable: false` and emit no formal warnings.
+- Added optional `--voice FILE` flag to `compare.py` and `evaluate.py` (default CLI/JSON output unchanged when omitted).
+- Added advisory `edit size` warning in `evaluate.py` when already-clean prose (0 counted patterns) has >15% of words changed (`WARN`, never `FAIL`).
+- Added 8 regression tests in `TestPhase4VoiceAndMinimalEdit` (`tests/test_v21.py`).
+
+### Phase 3: Semantic preservation and claim-logic verification
+- Fixed `_NAME` in `humantouch/claims.py` so multiword entities (`Bank of America`, `University of California`, `Model A`, `GPT 4`) stay intact without capturing trailing measurement numbers (`Orbit 50 ms` → `Orbit`).
+- Normalized active and passive clauses (including auxiliary chains like `has been ... by` and explicit irregular participles `paid`, `made`, `built`, `shown`, `kept`, `won`, etc.) into `(agent, recipient, verb_stem)` tuples in `_extract_roles()`. Role-preserving active↔passive rewrites stay quiet; role-reversing voice changes are flagged.
+- Added conservative lowercase noun-phrase role reversal (`the <noun> ... the <noun>`) and lowercase `than` comparison reversal checks.
+- Extended `figures_swapped_across()` to detect cross-sentence swaps in multi-figure sentences when each loses one value and gains the other's value.
+- Made `if`/`if not`/`when`/`when not` mutually exclusive in `condition_changes()`, treating `if not`, `when not` and `unless` as equivalent negative conditions in both directions while flagging polarity flips (`if` ↔ `if not`, `when` ↔ `when not`) and dropped `if not`/`in case` conditions cleanly.
+- Added `TestPhase3ClaimLogic` in `tests/test_v21.py` (targeted unit set: TP=12, FP=0, FN=0, TN=6; P=1.00, R=1.00). Across all 60 historical pairs in `evals/results/` vs `fa2f745`: **0 flags added, 0 removed** (only the 1 pre-existing true positive remains).
+
+### Phase 2: Scanner accuracy and contextual detection
+- Masked direct quotations (straight `"..."` with escaped-quote handling, curly `“...”`, 4+ words on one line so short terms like `"robust"` stay unmasked) and Markdown blockquotes in `humantouch/protect.py` and `docs/assets/app.js` (offsets/newlines preserved).
+- Fixed `vague-attribution` false positive when a sentence contains a LaTeX citation (`\cite`, `\citep[e.g.,][p.~4]{...}`, `\citet*`), splitting on sentence-ending punctuation followed by whitespace/end so periods inside optional arguments stay intact. Mirrored in `docs/assets/app.js`.
+- Added conservative `context_rules` for `leverage` and `paradigm` and expanded `robust.near` with established ML/control/CI senses in `rules.json` (no blanket exemptions). Rebuilt `docs/assets/rules.js`, zips and `SHA256SUMS`.
+- Closed `HTTPError` in `humantouch/verify.py`, eliminating the `ResourceWarning` on HTTP 404.
+- Added curated multi-genre diagnostic fixture `tests/bench/held_out_multigenre.json` (14 examples across 7 fields, explicitly labeled as a curated fixture, not external corpus evidence) and `--multigenre` flag in `tests/bench/run.py`, plus 7 regression tests in `TestPhase2Accuracy` (`tests/test_v21.py`).
+
+### Phase 1: Model-agnostic 4-way benchmark framework
+- Added `evals/benchmark_4way.py` (offline, standard library only) supporting `human-touch`, `zero-slop`, `humanizer` and `no-ai-slop` via an importable `run.json` + `outputs/<skill>/<case_id>.txt` layout, with source-text SHA-256 verification, path-traversal protection, explicit missing-output/population-mismatch reporting, opaque blind pairwise judge prompts (`judge/prompts/` separated from `judge/private/key.csv`), reproducible seeds, `--swap` position-bias flip handling (resolved as `tie`), preservation-first reporting with explicit critical failures, separate tables for automated checks / AI judge / human preference, and `MOCK VALIDATION` bannering.
+- Fixed `evals/score.py`: corrected `evals/results/runs.csv` → `evals/runs.csv`, reused `humantouch.semantic.boosters()` for stem/synonym parity with `compare.py`, added `claim_flags` and `readability_delta`, and added optional `--results-dir` / `--out` flags without overwriting existing reports.
+- Added `evals/BENCHMARK_2.5.md` and `tests/test_evals.py` (7 offline mock tests, 0 warnings). Real outputs for `zero-slop`, `humanizer` and `no-ai-slop` remain pending import.
+
 ## 2.4.0 (2026-12-22)
 Deeper meaning checks, structure review and a command-line install. Gaps found by comparing with avoid-ai-writing and verified on Human Touch before fixing.
 

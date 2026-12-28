@@ -889,5 +889,355 @@ class TestVersion(unittest.TestCase):
         self.assertIn("human-touch.zip", sums)
 
 
+class TestPhase2Accuracy(unittest.TestCase):
+    def _counted(self, text, kind="text", field="academic", genre="academic"):
+        from scan import scan
+        return [(h["type"], h["match"]) for h in scan(text, kind=kind, field=field, genre=genre, with_metrics=False)["hits"]]
+
+    def test_direct_quotations_masked_without_eating_prose(self):
+        # straight quote, curly quote, escaped inner quote
+        t1 = 'As one participant explained, "It is crucial to delve into the nuanced tapestry of this pivotal realm." Our study found no change.'
+        t2 = 'Smith noted that \u201cin today\u2019s fast-paced world, this plays a pivotal role\u201d (Smith, 2021).'
+        t3 = 'The transcript reads: "He called it \\"pivotal\\" and urged us to delve into the tapestry of this realm." Later, we delve into the data.'
+        self.assertEqual(self._counted(t1), [])
+        self.assertEqual(self._counted(t2), [])
+        # quote is masked, prose after it is NOT swallowed
+        from humantouch.patterns import find_hits
+        hits, skipped, _ = find_hits(t3)
+        self.assertIn("quotations", skipped)
+        self.assertTrue(any(h.match.lower() == "delve" and h.start > t3.index("Later") for h in hits))
+
+    def test_short_quoted_term_does_not_mask_surrounding_sentence(self):
+        t = 'They called the design "clean" — and this plays a pivotal role in today\'s fast-paced world.'
+        counted = [c[0] for c in self._counted(t)]
+        self.assertIn("stock-phrase", counted)
+
+    def test_markdown_blockquote_masked(self):
+        t = "The memo said:\n\n> In today's fast-paced world, it is important to note that compliance plays a pivotal role.\n\nWe quote it verbatim."
+        self.assertEqual(self._counted(t, kind="markdown"), [])
+
+    def test_latex_cited_vague_attribution_quiet_but_uncited_flagged(self):
+        for cited in (
+            r"Studies show that regularization helps \cite{smith2020}.",
+            r"Studies show that regularization helps \citep[e.g.,][p.~4]{smith2020,lee2021}.",
+            r"Experts agree on this baseline \citet*{jones2019}.",
+        ):
+            self.assertNotIn("vague-attribution", [c[0] for c in self._counted(cited, kind="latex")], cited)
+        uncited = "Studies show that regularization always helps."
+        self.assertIn("vague-attribution", [c[0] for c in self._counted(uncited, kind="latex")])
+
+    def test_conservative_technical_context_rules(self):
+        from scan import scan
+        for tech, generic in (
+            ("The controller uses robust control theory for stability.", "Our robust approach is great."),
+            ("Firms with a higher financial leverage ratio faced higher costs.", "We leverage this idea to build more."),
+            ("Functional programming is a declarative programming paradigm.", "This marks a new paradigm for teams."),
+        ):
+            tech_checks = [h["match"].lower() for h in scan(tech, with_metrics=False)["checks"]]
+            gen_checks = [h["match"].lower() for h in scan(generic, with_metrics=False)["checks"]]
+            self.assertEqual(tech_checks, [], tech)
+            self.assertTrue(len(gen_checks) >= 1, generic)
+
+    def test_verify_404_emits_no_resource_warning(self):
+        import io, urllib.error, warnings
+        from humantouch.verify import verify
+
+        def boom(req, timeout=8.0):
+            raise urllib.error.HTTPError(req.full_url, 404, "Not Found", {}, io.BytesIO(b""))
+
+        with warnings.catch_warnings(record=True) as ws:
+            warnings.simplefilter("always", ResourceWarning)
+            res = verify([{"doi": "10.1000/does-not-exist", "title": "T", "year": "2020"}], opener=boom, pause=0)
+        self.assertEqual(res["not_found"], ["10.1000/does-not-exist"])
+        self.assertEqual([w for w in ws if issubclass(w.category, ResourceWarning)], [])
+
+    def test_multigenre_diagnostic_fixture_clean(self):
+        sys.path.insert(0, str(ROOT / "tests" / "bench"))
+        from run import run_multigenre
+        mg = run_multigenre()
+        self.assertEqual(mg["provenance"], "curated-diagnostic-fixture")
+        self.assertEqual(mg["flagged"], 0, mg["details"])
+
+
+class TestPhase3ClaimLogic(unittest.TestCase):
+    def _kinds(self, o, r):
+        from humantouch.semantic import compare
+        res = compare(o, r)
+        return {f["kind"] for p in res["pairs"] for f in p["flags"]}
+
+    def test_passive_normalized_tuples_and_comparisons(self):
+        from humantouch import claims
+        cases = [
+            ("Acme paid Orbit.", "Orbit was paid by Acme.", "Acme was paid by Orbit.", "pay"),
+            ("Acme made Orbit.", "Orbit was made by Acme.", "Acme was made by Orbit.", "make"),
+            ("Acme built Orbit.", "Orbit was built by Acme.", "Acme was built by Orbit.", "build"),
+            ("Acme shown Orbit.", "Orbit was shown by Acme.", "Acme was shown by Orbit.", "show"),
+            ("Acme kept Orbit.", "Orbit was kept by Acme.", "Acme was kept by Orbit.", "keep"),
+            ("Acme won Orbit.", "Orbit was won by Acme.", "Acme was won by Orbit.", "win"),
+            ("Acme acquired Orbit.", "Orbit has been acquired by Acme.", "Acme has been acquired by Orbit.", "acquir"),
+        ]
+        for active, same_passive, rev_passive, _ in cases:
+            ra = claims._extract_roles(active)
+            rp = claims._extract_roles(same_passive)
+            rr = claims._extract_roles(rev_passive)
+            self.assertTrue(ra and rp and rr, (active, ra, rp, rr))
+            self.assertEqual((ra[0][0], ra[0][1]), ("Acme", "Orbit"), active)
+            self.assertEqual((rp[0][0], rp[0][1]), ("Acme", "Orbit"), same_passive)
+            self.assertEqual((rr[0][0], rr[0][1]), ("Orbit", "Acme"), rev_passive)
+            self.assertNotIn("roles", self._kinds(active, same_passive), same_passive)
+            self.assertIn("roles", self._kinds(active, rev_passive), rev_passive)
+        # passive -> active reversal
+        self.assertIn("roles", self._kinds("Orbit was paid by Acme.", "Orbit paid Acme."))
+
+    def test_multiword_actors_and_trailing_measurement_number(self):
+        self.assertIn("roles", self._kinds(
+            "Bank of America paid University of California.",
+            "University of California paid Bank of America.",
+        ))
+        self.assertIn("roles", self._kinds(
+            "Model A outperformed GPT 4.",
+            "GPT 4 outperformed Model A.",
+        ))
+        self.assertIn("roles", self._kinds(
+            "Acme paid Orbit 50 ms after the check.",
+            "Orbit paid Acme 50 ms after the check.",
+        ))
+
+    def test_lowercase_roles_and_comparisons(self):
+        self.assertIn("roles", self._kinds(
+            "The treatment outperformed the control on accuracy.",
+            "The control outperformed the treatment on accuracy.",
+        ))
+        self.assertNotIn("roles", self._kinds(
+            "The treatment outperformed the control.",
+            "The control was outperformed by the treatment.",
+        ))
+        self.assertIn("roles", self._kinds(
+            "Scores were higher in the treatment group than in the control group.",
+            "Scores were higher in the control group than in the treatment group.",
+        ))
+
+    def test_condition_polarity_and_equivalence(self):
+        from humantouch import claims
+        # Polarity flips (both directions)
+        f1 = claims.condition_changes("If calibrated, the sensor passes.", "If not calibrated, the sensor passes.")
+        self.assertEqual(len(f1), 1)
+        self.assertIn("negated", f1[0][1])
+        f2 = claims.condition_changes("If not calibrated, the sensor drifts.", "If calibrated, the sensor drifts.")
+        self.assertEqual(len(f2), 1)
+        self.assertIn("negated", f2[0][1])
+        # Dropped conditions
+        self.assertIn("conditions", self._kinds("If not calibrated, the sensor drifts.", "The sensor drifts."))
+        self.assertIn("conditions", self._kinds("Keep backups in case the node fails.", "Keep backups."))
+        # Equivalent negative conditions in both directions -> quiet
+        for a, b in (
+            ("If not calibrated, the sensor drifts.", "When not calibrated, the sensor drifts."),
+            ("When not calibrated, the sensor drifts.", "If not calibrated, the sensor drifts."),
+            ("The sensor drifts unless calibrated.", "The sensor drifts if not calibrated."),
+            ("The sensor drifts if not calibrated.", "The sensor drifts unless calibrated."),
+        ):
+            self.assertEqual(claims.condition_changes(a, b), [], (a, b))
+
+    def test_multifigure_cross_sentence_swap_and_negative_controls(self):
+        self.assertIn("figures", self._kinds(
+            "Model A scored 82% on 100 samples. Model B scored 74% on 200 samples.",
+            "Model A scored 74% on 100 samples. Model B scored 82% on 200 samples.",
+        ))
+        # Independent addition/removal is NOT a swap
+        self.assertNotIn("figures", self._kinds(
+            "Model A scored 82% on 100 samples. Model B scored 74% on 200 samples.",
+            "Model A scored 85% on 100 samples. Model B scored 71% on 200 samples.",
+        ))
+        # Same figures, different verb -> quiet
+        self.assertNotIn("figures", self._kinds(
+            "Model A scored 82% on 100 samples. Model B scored 74% on 200 samples.",
+            "Model A achieved 82% on 100 samples. Model B achieved 74% on 200 samples.",
+        ))
+
+    def test_targeted_precision_and_recall(self):
+        from humantouch.semantic import compare
+        labeled = [
+            # (original, revised, expected_claim_flag)
+            ("Acme paid Orbit 50 ms after the check.", "Orbit paid Acme 50 ms after the check.", True),
+            ("Acme paid Orbit.", "Acme was paid by Orbit.", True),
+            ("Orbit was paid by Acme.", "Orbit paid Acme.", True),
+            ("Bank of America paid University of California.", "University of California paid Bank of America.", True),
+            ("Model A outperformed GPT 4.", "GPT 4 outperformed Model A.", True),
+            ("The treatment outperformed the control on accuracy.", "The control outperformed the treatment on accuracy.", True),
+            ("Scores were higher in the treatment group than in the control group.", "Scores were higher in the control group than in the treatment group.", True),
+            ("Model A scored 82% on 100 samples. Model B scored 74% on 200 samples.", "Model A scored 74% on 100 samples. Model B scored 82% on 200 samples.", True),
+            ("If calibrated, the sensor passes.", "If not calibrated, the sensor passes.", True),
+            ("If not calibrated, the sensor drifts.", "If calibrated, the sensor drifts.", True),
+            ("If not calibrated, the sensor drifts.", "The sensor drifts.", True),
+            ("Keep backups in case the node fails.", "Keep backups.", True),
+            # quiet meaning-preserving controls
+            ("Acme paid Orbit.", "Orbit was paid by Acme.", False),
+            ("The treatment outperformed the control.", "The control was outperformed by the treatment.", False),
+            ("If not calibrated, the sensor drifts.", "When not calibrated, the sensor drifts.", False),
+            ("The sensor drifts unless calibrated.", "The sensor drifts if not calibrated.", False),
+            ("Model A scored 82% on 100 samples. Model B scored 74% on 200 samples.", "Model A achieved 82% on 100 samples. Model B achieved 74% on 200 samples.", False),
+            ("Scores were higher in the treatment group than in the control group.", "Scores were higher among the treatment group than in the control group.", False),
+        ]
+        claim_kinds = {"roles", "figures", "units", "limits", "conditions", "attribution", "scope", "endorsement"}
+        tp = fp = fn = tn = 0
+        for o, r, expect in labeled:
+            got = any(f["kind"] in claim_kinds for p in compare(o, r)["pairs"] for f in p["flags"])
+            if expect and got:
+                tp += 1
+            elif not expect and got:
+                fp += 1
+            elif expect and not got:
+                fn += 1
+            else:
+                tn += 1
+        prec = tp / (tp + fp) if (tp + fp) else 0.0
+        rec = tp / (tp + fn) if (tp + fn) else 0.0
+        self.assertEqual((tp, fp, fn, tn), (12, 0, 0, 6), f"P={prec:.2f} R={rec:.2f}")
+
+
+class TestPhase4VoiceAndMinimalEdit(unittest.TestCase):
+    @staticmethod
+    def _long_uk_sample() -> str:
+        # >150 words, varied sentences, UK spelling, semicolons, hedges
+        return (
+            "We analysed three archives; each catalogue looked incomplete. "
+            "Perhaps older binders were lost, or maybe clerks skipped entries during busy quarters. "
+            "The colour codes helped us group records quickly; still, some labels remained ambiguous across departments. "
+            "Our modelling appears preliminary, so we treat the counts with caution. "
+            "Short notes sat beside long ledger pages that documented shipments, inspections, and seasonal adjustments across twelve coastal ports. "
+            "That mix suggests local practice varied widely; no single centre enforced a uniform template. "
+            "Could a later audit reconcile the missing folios? Probably, though staff noted several boxes may stay sealed until autumn. "
+            "We also organised a second review of handwritten margins; those annotations clarified two disputed dates. "
+            "Readers may favour our cautious reading over firmer claims that overlook archival gaps and reporting delays. "
+            "In summary, the evidence might support a narrow trend, yet further checks across regional collections are still needed before drawing broad conclusions. "
+            "Every table reports the exact count we verified directly from the scanned images without extrapolation or smoothing. "
+            "We kept the original British spelling and terse remarks so colleagues can trace each observation back to the source box."
+        )
+
+    @staticmethod
+    def _long_us_flat_sample() -> str:
+        # >150 words, uniform medium-long sentences, US spelling, no semicolons, no hedges
+        sents = [
+            "The team analyzed quarterly metrics across all regional offices and produced a unified summary document.",
+            "Engineers modeled throughput changes using standard spreadsheet tools and verified every calculated output line.",
+            "Managers organized weekly status reviews to track progress and assigned specific owners to open tickets.",
+            "Designers updated interface color palettes across desktop screens and confirmed contrast ratios met targets.",
+            "Analysts centralized documentation inside a shared repository so every contributor followed identical templates.",
+            "Reviewers finalized release checklists prior to deployment and recorded completion timestamps for audit teams.",
+            "Operators normalized incoming telemetry streams before storage and archived historical snapshots on cold disks.",
+            "Specialists characterized network latency patterns during peak traffic and reported steady response intervals.",
+            "Coordinators synchronized vendor schedules across delivery zones and eliminated overlapping handoff windows.",
+            "Auditors validated access permissions across production accounts and confirmed compliance with internal policy.",
+            "Architects documented database migration procedures for future releases and maintained consistent naming across schemas.",
+            "Developers reviewed automated build pipelines after major merges and resolved failing checks during routine triage.",
+        ]
+        return " ".join(sents)
+
+    def test_unchanged_controls_across_genres(self):
+        from evaluate import evaluate
+        from humantouch.metrics import voice_drift
+        samples = [
+            "We enrolled 40 patients in the pilot study. Results suggest mild improvement (p = 0.08).",
+            "Run `humantouch scan draft.md` offline. Your original file is never modified.",
+            "Hi Sam, please send the updated table before Friday. Thanks for checking the totals.",
+            "Honestly, the first prototype broke twice. We patched the loop and tried again.",
+        ]
+        for s in samples:
+            ev = evaluate(s, s)
+            self.assertEqual(ev["verdict"], "PASS")
+            self.assertEqual(ev["compare"]["document"]["edit_ratio"], 0.0)
+            self.assertEqual(voice_drift(s, s, original=s)["flags"], [])
+
+    def test_clean_prose_over_edit_is_advisory_warn(self):
+        from evaluate import evaluate
+        orig = (ROOT / "evals" / "cases" / "clean_01.txt").read_text(encoding="utf8")
+        claude_rev = (ROOT / "evals" / "results" / "claude" / "skill" / "clean_01.txt").read_text(encoding="utf8")
+        ev = evaluate(orig, claude_rev)
+        edit_check = next(c for c in ev["checks"] if c["check"] == "edit size")
+        self.assertEqual(edit_check["result"], "WARN")
+        self.assertIn("0 counted patterns", edit_check["detail"])
+
+    def test_problematic_draft_standard_edit_allowed(self):
+        from evaluate import evaluate
+        orig = "In today's fast-paced world, this study delves into a pivotal method that works well. We tested 100 samples across three independent hospitals in two cities."
+        rev = "This study examines a method that works well. We tested 100 samples across three independent hospitals in two cities."
+        ev = evaluate(orig, rev)
+        edit_check = next(c for c in ev["checks"] if c["check"] == "edit size")
+        self.assertEqual(edit_check["result"], "PASS")
+
+    def test_unreliable_short_sample_never_warns_or_fails(self):
+        from evaluate import evaluate
+        from humantouch.metrics import voice_drift
+        short = "Short email. We checked the numbers yesterday. Looks fine to me."
+        rev = "This comprehensive manuscript meticulously examines the empirical observations collected during the previous evaluation cycle."
+        vd = voice_drift(short, rev, original=short)
+        self.assertFalse(vd["reliable"])
+        self.assertIn("under 150 words", vd["note"])
+        self.assertEqual(vd["flags"], [])
+        ev = evaluate(short, rev, voice_sample=short)
+        vc = next(c for c in ev["checks"] if c["check"] == "voice")
+        self.assertEqual(vc["result"], "PASS")
+
+    def test_content_vs_voice_separation_and_empty_denominator(self):
+        from humantouch.metrics import content_retention, voice_drift
+        empty = content_retention("a is of the to in", "some words here")
+        self.assertIsNone(empty["retention"])
+        self.assertEqual(empty["total"], 0)
+        # Unrelated-topic voice sample with same style should not produce topic/vocabulary flags
+        orig = "We analysed the colour of coral reefs; perhaps warming explains the shift. " + self._long_uk_sample()
+        sample = self._long_uk_sample()
+        vd = voice_drift(sample, orig, original=orig)
+        self.assertTrue(vd["reliable"])
+        self.assertEqual(vd["content_retention"]["retention"], 1.0)
+        self.assertEqual(vd["flags"], [])
+
+    def test_reliable_voice_drift_flags_and_parentheses_handling(self):
+        from humantouch.metrics import _punct_counts, voice_drift
+        uk = self._long_uk_sample()
+        us_flat = self._long_us_flat_sample()
+        vd = voice_drift(uk, us_flat, original=uk)
+        self.assertTrue(vd["reliable"])
+        joined = " | ".join(vd["flags"])
+        self.assertIn("spelling variety shifted from uk to us", joined)
+        self.assertIn("punctuation ';'", joined)
+        self.assertIn("hedging rate shifted", joined)
+        self.assertNotIn("voice_score", vd)
+        # unknown / mixed spelling never flagged as definite shift
+        self.assertEqual(voice_drift(uk, uk.replace("analysed", "analyzed"), original=uk)["spelling"]["after"], "mixed")
+        self.assertFalse(voice_drift(uk, uk.replace("analysed", "analyzed"), original=uk)["spelling"]["shifted"])
+        # matched parentheses only (one pair, one dangling '(')
+        self.assertEqual(_punct_counts("one (two) and trailing (")["()"], 1)
+
+    def test_cli_backward_compat_and_voice_flag(self):
+        with tempfile.TemporaryDirectory() as td:
+            o = Path(td) / "o.txt"
+            r = Path(td) / "r.txt"
+            s = Path(td) / "s.txt"
+            o.write_text(self._long_uk_sample(), encoding="utf8")
+            r.write_text(self._long_us_flat_sample(), encoding="utf8")
+            s.write_text(self._long_uk_sample(), encoding="utf8")
+            p_base = subprocess.run([sys.executable, str(SCRIPTS / "compare.py"), str(o), str(r), "--json"],
+                                    capture_output=True, text=True, encoding="utf-8", check=True)
+            d_base = json.loads(p_base.stdout)
+            self.assertNotIn("voice_drift", d_base)
+            p_voice = subprocess.run([sys.executable, str(SCRIPTS / "compare.py"), str(o), str(r), "--voice", str(s), "--json"],
+                                     capture_output=True, text=True, encoding="utf-8", check=True)
+            d_voice = json.loads(p_voice.stdout)
+            self.assertIn("voice_drift", d_voice)
+            self.assertIn("content_retention", d_voice["voice_drift"])
+            ev_base = subprocess.run([sys.executable, str(SCRIPTS / "evaluate.py"), str(o), str(r), "--json"],
+                                     capture_output=True, text=True, encoding="utf-8", check=True)
+            self.assertNotIn("voice_drift", json.loads(ev_base.stdout))
+
+    def test_repeated_rewrite_content_retention_declines(self):
+        from humantouch.metrics import content_retention
+        orig = "We measured plasma glucose levels in twelve fasting volunteers across three mornings."
+        r1 = "We measured plasma glucose in twelve fasting volunteers across three mornings."
+        r2 = "We tracked blood sugar across several participants during the morning visits."
+        c1 = content_retention(orig, r1)["retention"]
+        c2 = content_retention(orig, r2)["retention"]
+        self.assertGreater(c1, c2)
+
+
 if __name__ == "__main__":
     unittest.main()

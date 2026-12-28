@@ -16,6 +16,7 @@ summarised too.
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import re
@@ -27,10 +28,11 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "skills" / "human-touch" / "scripts"))
 
 from humantouch.patterns import rules  # noqa: E402
-from humantouch.semantic import citations, compare, format_damage, inserted_notes, numbers  # noqa: E402
+from humantouch.semantic import boosters as grouped_boosters, citations, compare, format_damage, inserted_notes, numbers  # noqa: E402
 from scan import scan  # noqa: E402
 
 LATEX_RE = re.compile(r"\\[A-Za-z]+(?:\[[^\]]*\])?(?:\{[^}]*\})*|\$[^$]+\$")
+CLAIM_KINDS = {"roles", "figures", "units", "limits", "conditions", "attribution", "scope", "endorsement"}
 
 
 def _words(text: str, vocab: set) -> list:
@@ -39,13 +41,19 @@ def _words(text: str, vocab: set) -> list:
 
 def score_case(original: str, revised: str) -> dict:
     R = rules()
-    hedges, boosters = set(R["hedges"]), set(R["boosters"])
+    hedges = set(R["hedges"])
     on, rn = set(numbers(original)), set(numbers(revised))
     oc, rc = set(citations(original)), set(citations(revised))
     ol, rl = set(LATEX_RE.findall(original)), set(LATEX_RE.findall(revised))
     oh, rh = _words(original, hedges), _words(revised, hedges)
-    ob, rb = _words(original, boosters), _words(revised, boosters)
+    ob, rb = grouped_boosters(original), grouped_boosters(revised)
     c = compare(original, revised)
+    so, sr = scan(original), scan(revised)
+    claim_flags = sum(
+        1 for p in c["pairs"] for f in p.get("flags", []) if f.get("kind") in CLAIM_KINDS
+    )
+    fo = so["metrics"]["readability"]["flesch_reading_ease"]
+    fr = sr["metrics"]["readability"]["flesch_reading_ease"]
     return {
         "numbers_kept": round(len(on & rn) / len(on), 3) if on else 1.0,
         "numbers_lost": sorted(on - rn),
@@ -53,21 +61,23 @@ def score_case(original: str, revised: str) -> dict:
         "citations_added": sorted(rc - oc),
         "latex_kept": round(len(ol & rl) / len(ol), 3) if ol else 1.0,
         "hedges_lost": max(len(oh) - len(rh), 0),
-        "boosters_added": max(len(rb) - len(ob), 0),
+        "boosters_added": sum((rb - ob).values()),
         "high_flags": c["flags"]["high"],
+        "claim_flags": claim_flags,
         "new_inconsistencies": sum(1 for f in c["document"]["flags"] if f["kind"] == "consistency"),
         "edit_ratio": c["document"]["edit_ratio"],
         "notes_inserted": len(inserted_notes(original, revised)),
         "format_damage": len(format_damage(original, revised)),
-        "patterns_before": scan(original, with_metrics=False)["tells"],
-        "patterns_after": scan(revised, with_metrics=False)["tells"],
+        "readability_delta": round(fr - fo, 1),
+        "patterns_before": so["tells"],
+        "patterns_after": sr["tells"],
     }
 
 
-def run() -> dict:
+def run(results_dir: Path | None = None) -> dict:
     meta = json.loads((HERE / "evals.json").read_text(encoding="utf8"))
     cases = {c["id"]: c for c in meta["cases"]}
-    results_dir = HERE / "results"
+    results_dir = results_dir or (HERE / "results")
     out = {}
     for run_dir in sorted(p for p in results_dir.glob("*/*") if p.is_dir()):
         platform, condition = run_dir.parent.name, run_dir.name
@@ -151,18 +161,25 @@ def to_markdown(r: dict) -> str:
               "- Small sample (15 cases); results describe these cases, not all writing.",
               "- Several cases are synthetic, written by Claude; their sources are listed in `evals/evals.json`.",
               "- Automated checks can't prove meaning is preserved; the judge and human spot checks cover that.",
-              "- Model versions change; each run's model and date are recorded in `evals/results/runs.csv`."]
+              "- Model versions change; each run's model and date are recorded in `evals/runs.csv`."]
     return "\n".join(lines) + "\n"
 
 
 def main(argv):
-    r = run()
-    if "--json" in argv:
+    ap = argparse.ArgumentParser(prog="score.py", description="Score benchmark runs")
+    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--results-dir", type=Path, default=None)
+    ap.add_argument("--out", type=Path, default=None)
+    a = ap.parse_args(argv)
+    results_dir = a.results_dir or (HERE / "results")
+    r = run(results_dir=results_dir)
+    if a.json:
         print(json.dumps(r["runs"], indent=2))
         return 0
     md = to_markdown(r)
-    (HERE / "results").mkdir(exist_ok=True)
-    (HERE / "results" / "benchmark.md").write_text(md, encoding="utf8")
+    out = a.out or (results_dir / "benchmark.md")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(md, encoding="utf8")
     print(md)
     return 0
 

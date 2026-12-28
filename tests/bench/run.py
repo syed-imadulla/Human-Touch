@@ -8,6 +8,8 @@ Human text: abstracts from the ACL 2020 and NAACL 2021 proceedings (ACL Antholog
 CC BY 4.0), written before ChatGPT's release. AI-style text: tests/bench/ai_style.txt,
 written by Claude for this purpose. A flagged human abstract is a false positive.
 """
+from __future__ import annotations
+
 import json
 import sys
 from collections import Counter
@@ -31,7 +33,31 @@ def run(texts, field="academic"):
             "per_1000_words": round(tells * 1000 / max(words, 1), 2), "top": cats.most_common(6)}
 
 
+def run_multigenre(path: Path | None = None) -> dict:
+    data = json.loads((path or HERE / "held_out_multigenre.json").read_text(encoding="utf8"))
+    by_genre = Counter()
+    flagged_by_genre = Counter()
+    details = []
+    for s in data["samples"]:
+        r = scan(s["text"], kind=s.get("kind", "text"), genre=s.get("genre"), field=s.get("field"), with_metrics=False)
+        by_genre[s["field"]] += 1
+        if r["tells"] > 0:
+            flagged_by_genre[s["field"]] += 1
+            details.append((s["id"], [(h["type"], h["match"]) for h in r["hits"]]))
+    return {"provenance": data["provenance"], "total": len(data["samples"]),
+            "flagged": sum(flagged_by_genre.values()), "by_genre": dict(by_genre),
+            "flagged_by_genre": dict(flagged_by_genre), "details": details}
+
+
 def main(argv):
+    if "--multigenre" in argv:
+        mg = run_multigenre()
+        print(f"multigenre diagnostic ({mg['provenance']}, curated fixture): {mg['flagged']}/{mg['total']} flagged")
+        for g, n in sorted(mg["by_genre"].items()):
+            print(f"  {g:<12} {mg['flagged_by_genre'].get(g, 0)}/{n} flagged")
+        if mg["details"]:
+            print("  hits:", mg["details"])
+        return 0
     human_path = Path(argv[0]) if argv else HERE / "human_sample.json"
     human = json.loads(human_path.read_text(encoding="utf8"))
     ai_raw = (HERE / "ai_style.txt").read_text(encoding="utf8")

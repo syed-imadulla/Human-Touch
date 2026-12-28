@@ -48,11 +48,13 @@ def verify(entries: list[dict], timeout: float = 8.0, limit: int = 100, opener=N
         try:
             data = _get(doi, timeout, opener)
         except urllib.error.HTTPError as err:
-            if err.code == 404:
+            code = err.code
+            err.close()
+            if code == 404:
                 out["checked"] += 1
                 out["not_found"].append(doi)
             else:
-                out["unchecked"].append(f"{doi} (HTTP {err.code})")
+                out["unchecked"].append(f"{doi} (HTTP {code})")
             continue
         except (urllib.error.URLError, OSError, ValueError, TimeoutError) as err:
             offline = True  # stop trying once the network is unavailable

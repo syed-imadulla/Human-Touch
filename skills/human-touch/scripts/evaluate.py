@@ -31,12 +31,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from humantouch import __version__  # noqa: E402
+from humantouch.metrics import voice_drift  # noqa: E402
 from humantouch.reader import InputTooLarge, kind_of, read_text  # noqa: E402
 from humantouch.semantic import compare  # noqa: E402
 from scan import scan  # noqa: E402
 
 
-def evaluate(original: str, revised: str, kind: str = "text", cfg: dict | None = None) -> dict:
+def evaluate(original: str, revised: str, kind: str = "text", cfg: dict | None = None,
+             voice_sample: str | None = None) -> dict:
     c = compare(original, revised)
     so = scan(original, kind=kind, cfg=cfg)
     sr = scan(revised, kind=kind, cfg=cfg)
@@ -67,10 +69,23 @@ def evaluate(original: str, revised: str, kind: str = "text", cfg: dict | None =
     add("consistency", not new_c, "no new cross-section inconsistencies" if not new_c else
         f"{len(new_c)} new: " + "; ".join(f["detail"].replace("new inconsistency: ", "") for f in new_c)[:300], warn=True)
     er = c["document"]["edit_ratio"]
-    add("edit size", er <= 0.4, f"{int(er * 100)}% of words changed" + ("" if er <= 0.4 else
-        "; above the standard edit level (~40%): undo changes that weren't needed unless a deep edit was asked for"), warn=True)
+    if so["tells"] == 0 and er > 0.15:
+        add("edit size", False, f"{int(er * 100)}% of words changed on text with 0 counted patterns; "
+            "clean prose should stay under ~15% (advisory)", warn=True)
+    else:
+        add("edit size", er <= 0.4, f"{int(er * 100)}% of words changed" + ("" if er <= 0.4 else
+            "; above the standard edit level (~40%): undo changes that weren't needed unless a deep edit was asked for"), warn=True)
+    vd = None
+    if voice_sample is not None:
+        vd = voice_drift(voice_sample, revised, original=original)
+        if not vd["reliable"]:
+            add("voice", True, "sample or revision under 150 words; voice diagnostics skipped as unreliable (advisory)")
+        elif vd["flags"]:
+            add("voice", False, "; ".join(vd["flags"]) + " (diagnostic)", warn=True)
+        else:
+            add("voice", True, "no voice-drift flags (diagnostic only)")
     verdict = "FAIL" if any(x["result"] == "FAIL" for x in checks) else "PASS"
-    return {
+    out = {
         "version": __version__,
         "verdict": verdict,
         "checks": checks,
@@ -81,6 +96,9 @@ def evaluate(original: str, revised: str, kind: str = "text", cfg: dict | None =
         "scan_after": {k: sr[k] for k in ("words", "tells", "tells_per_1000_words", "rating")},
         "note": "PASS means no automated check failed. It does not prove the meaning is unchanged; read flagged rows.",
     }
+    if vd is not None:
+        out["voice_drift"] = vd
+    return out
 
 
 def print_report(r: dict) -> None:
@@ -99,13 +117,15 @@ def main(argv: list[str]) -> int:
     ap.add_argument("revised")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--html", metavar="OUT")
+    ap.add_argument("--voice", metavar="SAMPLE", help="optional author writing sample for diagnostic voice checks")
     a = ap.parse_args(argv)
     try:
         o, rv = read_text(a.original), read_text(a.revised)
+        vs = read_text(a.voice) if a.voice else None
     except (InputTooLarge, OSError) as e:
         print(f"human-touch evaluate: {e}", file=sys.stderr)
         return 2
-    r = evaluate(o, rv, kind_of(a.original))
+    r = evaluate(o, rv, kind_of(a.original), voice_sample=vs)
     if a.html:
         from report import write_html
         write_html(a.html, evaluate_result=r, title=f"{Path(a.original).name} → {Path(a.revised).name}")

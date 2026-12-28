@@ -297,3 +297,113 @@ def analyse(masked_text: str, field: str = "academic") -> dict:
         "field": field,
         "note": "Writing characteristics only. Nothing here estimates whether a text was written by AI.",
     }
+
+
+def _spelling_variety(text: str) -> str:
+    """Return 'uk', 'us', 'mixed' or 'unknown' using consistency.SPELLING."""
+    from .consistency import SPELLING
+    low = text.lower()
+    uk = sum(1 for u, _ in SPELLING if re.search(rf"\b{re.escape(u)}(?:s|d|ed|ing)?\b", low))
+    us = sum(1 for _, a in SPELLING if re.search(rf"\b{re.escape(a)}(?:s|d|ed|ing)?\b", low))
+    if uk > 0 and us == 0:
+        return "uk"
+    if us > 0 and uk == 0:
+        return "us"
+    if uk > 0 and us > 0:
+        return "mixed"
+    return "unknown"
+
+
+def _content_words(text: str) -> set[str]:
+    stop = set(rules()["stopwords"])
+    return {w.lower().strip("'’-") for w in words(text) if len(w.strip("'’-")) > 3 and w.lower().strip("'’-") not in stop}
+
+
+def content_retention(original: str, revised: str) -> dict:
+    """Diagnostic share of unique original content words (>3 chars, non-stopword) retained in revised."""
+    orig_set = _content_words(original)
+    if not orig_set:
+        return {"retention": None, "kept": 0, "total": 0,
+                "note": "No content words (>3 chars, non-stopword) in original; retention not computed."}
+    kept = len(orig_set & _content_words(revised))
+    return {"retention": round(kept / len(orig_set), 3), "kept": kept, "total": len(orig_set),
+            "note": "Diagnostic only; compares original vs revised content vocabulary, never an unrelated voice sample."}
+
+
+def _punct_counts(text: str) -> dict[str, int]:
+    # Count matched parenthetical pairs rather than raw '(' or ')' so unmatched parens don't skew rates.
+    return {
+        ";": text.count(";"),
+        ":": text.count(":"),
+        "—": text.count("—"),
+        "()": len(re.findall(r"\([^()\n]+\)", text)),
+    }
+
+
+def voice_drift(reference: str, revised: str, original: str | None = None) -> dict:
+    """Diagnostic stylistic comparison of revised against reference (author sample or original).
+
+    No blended voice score is computed. Samples or revisions under 150 words set reliable=False
+    and never produce formal drift flags.
+    """
+    ref_s, rev_s = sentences(reference), sentences(revised)
+    ref_w, rev_w = words(reference), words(revised)
+    n_ref, n_rev = len(ref_w), len(rev_w)
+    reliable = n_ref >= 150 and n_rev >= 150
+
+    rh_ref, rh_rev = rhythm(ref_s), rhythm(rev_s)
+    m_before, m_after = rh_ref.get("mean_words"), rh_rev.get("mean_words")
+    rel_delta = round((m_after - m_before) / m_before, 3) if (m_before and m_after is not None) else None
+    cv_before, cv_after = rh_ref.get("variation"), rh_rev.get("variation")
+
+    sp_before, sp_after = _spelling_variety(reference), _spelling_variety(revised)
+    sp_shifted = sp_before in ("uk", "us") and sp_after in ("uk", "us") and sp_before != sp_after
+
+    p_ref, p_rev = _punct_counts(reference), _punct_counts(revised)
+    p_rates_ref = {k: round(v * 1000 / max(n_ref, 1), 1) for k, v in p_ref.items()}
+    p_rates_rev = {k: round(v * 1000 / max(n_rev, 1), 1) for k, v in p_rev.items()}
+
+    tr_ref, tr_rev = transitions(ref_s), transitions(rev_s)
+    st_ref, st_rev = stance(reference), stance(revised)
+    h_before, h_after = st_ref["hedges"]["per_1000"], st_rev["hedges"]["per_1000"]
+
+    flags: list[str] = []
+    if reliable:
+        if rel_delta is not None and len(ref_s) >= 5 and len(rev_s) >= 5 and abs(rel_delta) > 0.30:
+            flags.append(f"mean sentence length shifted {rel_delta:+.0%} (beyond ±30%)")
+        if cv_before is not None and cv_after is not None and len(ref_s) >= 5 and len(rev_s) >= 5:
+            if cv_before >= 0.35 and cv_after < 0.25:
+                flags.append(f"rhythm flattened (CV {cv_before:.2f} → {cv_after:.2f})")
+        if sp_shifted:
+            flags.append(f"spelling variety shifted from {sp_before} to {sp_after}")
+        for k in (";", ":", "—", "()"):
+            rb, ra = p_rates_ref[k], p_rates_rev[k]
+            if rb >= 3.0 and p_ref[k] >= 2 and ra <= rb * 0.25:
+                flags.append(f"punctuation '{k}' dropped sharply ({rb} → {ra} per 1000 words)")
+            elif rb == 0.0 and ra >= 4.0 and p_rev[k] >= 2:
+                flags.append(f"punctuation '{k}' introduced ({rb} → {ra} per 1000 words)")
+        if len(ref_s) >= 5 and len(rev_s) >= 5 and abs(tr_rev["share"] - tr_ref["share"]) >= 0.15:
+            flags.append(f"connector-start share shifted ({tr_ref['share']:.0%} → {tr_rev['share']:.0%})")
+        if h_before >= 5.0 and (h_after < h_before * 0.5 or h_after > h_before * 2.0):
+            flags.append(f"hedging rate shifted ({h_before} → {h_after} per 1000 words)")
+
+    note = "Diagnostic heuristics only — they cannot prove an author's voice is preserved."
+    if not reliable:
+        note = "Sample or revision is under 150 words; heuristic voice diagnostics are unreliable and should not be treated as conclusions."
+
+    out = {
+        "reference_words": n_ref,
+        "revised_words": n_rev,
+        "reliable": reliable,
+        "mean_sentence_words": {"before": m_before, "after": m_after, "rel_delta": rel_delta},
+        "sentence_cv": {"before": cv_before, "after": cv_after},
+        "spelling": {"before": sp_before, "after": sp_after, "shifted": sp_shifted},
+        "punctuation_per_1000": {"before": p_rates_ref, "after": p_rates_rev},
+        "connectors_share": {"before": tr_ref["share"], "after": tr_rev["share"]},
+        "hedges_per_1000": {"before": h_before, "after": h_after},
+        "flags": flags,
+        "note": note,
+    }
+    if original is not None:
+        out["content_retention"] = content_retention(original, revised)
+    return out
