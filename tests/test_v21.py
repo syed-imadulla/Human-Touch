@@ -1095,5 +1095,149 @@ class TestPhase3ClaimLogic(unittest.TestCase):
         self.assertEqual((tp, fp, fn, tn), (12, 0, 0, 6), f"P={prec:.2f} R={rec:.2f}")
 
 
+class TestPhase4VoiceAndMinimalEdit(unittest.TestCase):
+    @staticmethod
+    def _long_uk_sample() -> str:
+        # >150 words, varied sentences, UK spelling, semicolons, hedges
+        return (
+            "We analysed three archives; each catalogue looked incomplete. "
+            "Perhaps older binders were lost, or maybe clerks skipped entries during busy quarters. "
+            "The colour codes helped us group records quickly; still, some labels remained ambiguous across departments. "
+            "Our modelling appears preliminary, so we treat the counts with caution. "
+            "Short notes sat beside long ledger pages that documented shipments, inspections, and seasonal adjustments across twelve coastal ports. "
+            "That mix suggests local practice varied widely; no single centre enforced a uniform template. "
+            "Could a later audit reconcile the missing folios? Probably, though staff noted several boxes may stay sealed until autumn. "
+            "We also organised a second review of handwritten margins; those annotations clarified two disputed dates. "
+            "Readers may favour our cautious reading over firmer claims that overlook archival gaps and reporting delays. "
+            "In summary, the evidence might support a narrow trend, yet further checks across regional collections are still needed before drawing broad conclusions. "
+            "Every table reports the exact count we verified directly from the scanned images without extrapolation or smoothing. "
+            "We kept the original British spelling and terse remarks so colleagues can trace each observation back to the source box."
+        )
+
+    @staticmethod
+    def _long_us_flat_sample() -> str:
+        # >150 words, uniform medium-long sentences, US spelling, no semicolons, no hedges
+        sents = [
+            "The team analyzed quarterly metrics across all regional offices and produced a unified summary document.",
+            "Engineers modeled throughput changes using standard spreadsheet tools and verified every calculated output line.",
+            "Managers organized weekly status reviews to track progress and assigned specific owners to open tickets.",
+            "Designers updated interface color palettes across desktop screens and confirmed contrast ratios met targets.",
+            "Analysts centralized documentation inside a shared repository so every contributor followed identical templates.",
+            "Reviewers finalized release checklists prior to deployment and recorded completion timestamps for audit teams.",
+            "Operators normalized incoming telemetry streams before storage and archived historical snapshots on cold disks.",
+            "Specialists characterized network latency patterns during peak traffic and reported steady response intervals.",
+            "Coordinators synchronized vendor schedules across delivery zones and eliminated overlapping handoff windows.",
+            "Auditors validated access permissions across production accounts and confirmed compliance with internal policy.",
+            "Architects documented database migration procedures for future releases and maintained consistent naming across schemas.",
+            "Developers reviewed automated build pipelines after major merges and resolved failing checks during routine triage.",
+        ]
+        return " ".join(sents)
+
+    def test_unchanged_controls_across_genres(self):
+        from evaluate import evaluate
+        from humantouch.metrics import voice_drift
+        samples = [
+            "We enrolled 40 patients in the pilot study. Results suggest mild improvement (p = 0.08).",
+            "Run `humantouch scan draft.md` offline. Your original file is never modified.",
+            "Hi Sam, please send the updated table before Friday. Thanks for checking the totals.",
+            "Honestly, the first prototype broke twice. We patched the loop and tried again.",
+        ]
+        for s in samples:
+            ev = evaluate(s, s)
+            self.assertEqual(ev["verdict"], "PASS")
+            self.assertEqual(ev["compare"]["document"]["edit_ratio"], 0.0)
+            self.assertEqual(voice_drift(s, s, original=s)["flags"], [])
+
+    def test_clean_prose_over_edit_is_advisory_warn(self):
+        from evaluate import evaluate
+        orig = (ROOT / "evals" / "cases" / "clean_01.txt").read_text(encoding="utf8")
+        claude_rev = (ROOT / "evals" / "results" / "claude" / "skill" / "clean_01.txt").read_text(encoding="utf8")
+        ev = evaluate(orig, claude_rev)
+        edit_check = next(c for c in ev["checks"] if c["check"] == "edit size")
+        self.assertEqual(edit_check["result"], "WARN")
+        self.assertIn("0 counted patterns", edit_check["detail"])
+
+    def test_problematic_draft_standard_edit_allowed(self):
+        from evaluate import evaluate
+        orig = "In today's fast-paced world, this study delves into a pivotal method that works well. We tested 100 samples across three independent hospitals in two cities."
+        rev = "This study examines a method that works well. We tested 100 samples across three independent hospitals in two cities."
+        ev = evaluate(orig, rev)
+        edit_check = next(c for c in ev["checks"] if c["check"] == "edit size")
+        self.assertEqual(edit_check["result"], "PASS")
+
+    def test_unreliable_short_sample_never_warns_or_fails(self):
+        from evaluate import evaluate
+        from humantouch.metrics import voice_drift
+        short = "Short email. We checked the numbers yesterday. Looks fine to me."
+        rev = "This comprehensive manuscript meticulously examines the empirical observations collected during the previous evaluation cycle."
+        vd = voice_drift(short, rev, original=short)
+        self.assertFalse(vd["reliable"])
+        self.assertIn("under 150 words", vd["note"])
+        self.assertEqual(vd["flags"], [])
+        ev = evaluate(short, rev, voice_sample=short)
+        vc = next(c for c in ev["checks"] if c["check"] == "voice")
+        self.assertEqual(vc["result"], "PASS")
+
+    def test_content_vs_voice_separation_and_empty_denominator(self):
+        from humantouch.metrics import content_retention, voice_drift
+        empty = content_retention("a is of the to in", "some words here")
+        self.assertIsNone(empty["retention"])
+        self.assertEqual(empty["total"], 0)
+        # Unrelated-topic voice sample with same style should not produce topic/vocabulary flags
+        orig = "We analysed the colour of coral reefs; perhaps warming explains the shift. " + self._long_uk_sample()
+        sample = self._long_uk_sample()
+        vd = voice_drift(sample, orig, original=orig)
+        self.assertTrue(vd["reliable"])
+        self.assertEqual(vd["content_retention"]["retention"], 1.0)
+        self.assertEqual(vd["flags"], [])
+
+    def test_reliable_voice_drift_flags_and_parentheses_handling(self):
+        from humantouch.metrics import _punct_counts, voice_drift
+        uk = self._long_uk_sample()
+        us_flat = self._long_us_flat_sample()
+        vd = voice_drift(uk, us_flat, original=uk)
+        self.assertTrue(vd["reliable"])
+        joined = " | ".join(vd["flags"])
+        self.assertIn("spelling variety shifted from uk to us", joined)
+        self.assertIn("punctuation ';'", joined)
+        self.assertIn("hedging rate shifted", joined)
+        self.assertNotIn("voice_score", vd)
+        # unknown / mixed spelling never flagged as definite shift
+        self.assertEqual(voice_drift(uk, uk.replace("analysed", "analyzed"), original=uk)["spelling"]["after"], "mixed")
+        self.assertFalse(voice_drift(uk, uk.replace("analysed", "analyzed"), original=uk)["spelling"]["shifted"])
+        # matched parentheses only (one pair, one dangling '(')
+        self.assertEqual(_punct_counts("one (two) and trailing (")["()"], 1)
+
+    def test_cli_backward_compat_and_voice_flag(self):
+        with tempfile.TemporaryDirectory() as td:
+            o = Path(td) / "o.txt"
+            r = Path(td) / "r.txt"
+            s = Path(td) / "s.txt"
+            o.write_text(self._long_uk_sample(), encoding="utf8")
+            r.write_text(self._long_us_flat_sample(), encoding="utf8")
+            s.write_text(self._long_uk_sample(), encoding="utf8")
+            p_base = subprocess.run([sys.executable, str(SCRIPTS / "compare.py"), str(o), str(r), "--json"],
+                                    capture_output=True, text=True, encoding="utf-8", check=True)
+            d_base = json.loads(p_base.stdout)
+            self.assertNotIn("voice_drift", d_base)
+            p_voice = subprocess.run([sys.executable, str(SCRIPTS / "compare.py"), str(o), str(r), "--voice", str(s), "--json"],
+                                     capture_output=True, text=True, encoding="utf-8", check=True)
+            d_voice = json.loads(p_voice.stdout)
+            self.assertIn("voice_drift", d_voice)
+            self.assertIn("content_retention", d_voice["voice_drift"])
+            ev_base = subprocess.run([sys.executable, str(SCRIPTS / "evaluate.py"), str(o), str(r), "--json"],
+                                     capture_output=True, text=True, encoding="utf-8", check=True)
+            self.assertNotIn("voice_drift", json.loads(ev_base.stdout))
+
+    def test_repeated_rewrite_content_retention_declines(self):
+        from humantouch.metrics import content_retention
+        orig = "We measured plasma glucose levels in twelve fasting volunteers across three mornings."
+        r1 = "We measured plasma glucose in twelve fasting volunteers across three mornings."
+        r2 = "We tracked blood sugar across several participants during the morning visits."
+        c1 = content_retention(orig, r1)["retention"]
+        c2 = content_retention(orig, r2)["retention"]
+        self.assertGreater(c1, c2)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -23,6 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from humantouch.metrics import voice_drift  # noqa: E402
 from humantouch.reader import InputTooLarge, read_text  # noqa: E402
 from humantouch.semantic import compare  # noqa: E402
 
@@ -60,27 +61,46 @@ def to_markdown(r: dict, flagged_only: bool = False) -> str:
         checks = "<br>".join(f"{ICON[x['severity']]} {x['kind']}: {x['detail']}" for x in p["flags"]) or "✓ no automated flags"
         out.append(f"| {p['index']} | {_cell(p['original'])} | {_cell(p['revised'])} | {_cell(checks)} |")
     out += ["", f"_{r['note']}_", ""]
+    vd = r.get("voice_drift")
+    if vd:
+        out += ["## Voice diagnostic (advisory)", ""]
+        if vd["flags"]:
+            out += [f"- {fl}" for fl in vd["flags"]]
+        else:
+            out.append("- No voice-drift flags.")
+        out += ["", f"_{vd['note']}_", ""]
     return "\n".join(out)
 
 
 def main(argv: list[str]) -> int:
-    args = [a for a in argv if not a.startswith("--")]
-    if "--out" in argv:
-        i = argv.index("--out")
-        out_path = argv[i + 1] if i + 1 < len(argv) else None
-        if out_path in args:
-            args.remove(out_path)
-    else:
-        out_path = None
+    voice_path = None
+    out_path = None
+    args = []
+    i = 0
+    while i < len(argv):
+        if argv[i] == "--out" and i + 1 < len(argv):
+            out_path = argv[i + 1]
+            i += 2
+        elif argv[i] == "--voice" and i + 1 < len(argv):
+            voice_path = argv[i + 1]
+            i += 2
+        elif argv[i].startswith("--"):
+            i += 1
+        else:
+            args.append(argv[i])
+            i += 1
     if len(args) < 2:
         print(__doc__)
         return 1
     try:
         original, revised = read_text(args[0]), read_text(args[1])
-    except InputTooLarge as e:
+        sample = read_text(voice_path) if voice_path else None
+    except (InputTooLarge, OSError) as e:
         print(f"human-touch compare: {e}", file=sys.stderr)
         return 1
     r = compare(original, revised)
+    if sample is not None:
+        r["voice_drift"] = voice_drift(sample, revised, original=original)
     if "--json" in argv:
         print(json.dumps(r, indent=2, ensure_ascii=False))
         return 0

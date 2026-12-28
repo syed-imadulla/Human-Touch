@@ -88,7 +88,7 @@ Original benchmark report preserved untouched: [`evals/results/benchmark.md`](..
 - **Tests required:** New positive + quiet cases in `TestClaimLogic`, precision/recall test, regression pass over `evals/results/`.
 - **Risks:** False alarms on legitimate paraphrases (mitigated by matching-context guards).
 
-### Phase 4: Voice Preservation and Minimal Editing
+### Phase 4: Voice Preservation and Minimal Editing ✅ Complete
 - **Current problem:** `references/voice.md` defines voice-matching guidance, and `compare.py` reports `edit_ratio`, but there is no diagnostic check comparing a revision against an author-supplied writing sample or highlighting unnecessary edits on clean controls.
 - **Proposed solution:**
   1. Add a minimal, stdlib-only diagnostic helper comparing sentence length, punctuation profile, connectors, US/UK spelling, and hedging rate against an optional `--voice SAMPLE`.

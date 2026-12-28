@@ -2,6 +2,12 @@
 
 ## 2.5.0 (in progress)
 
+### Phase 4: Voice preservation and minimal editing
+- Added diagnostic `content_retention(original, revised)` and `voice_drift(reference, revised, original=None)` helpers in `humantouch/metrics.py` (stdlib only, no blended voice score, no circular imports). Content retention compares unique lowercase content words (>3 chars, non-stopword) between original and revised with safe empty-denominator handling; voice drift compares stylistic features (sentence length ±30%, rhythm CV homogenization, strict `uk`↔`us` spelling variety shift with inflection matching, matched parenthetical pairs `()`, semicolons/colons/em-dashes, connectors, hedging) against the optional `--voice SAMPLE` (or original fallback). Samples/revisions under 150 words set `reliable: false` and emit no formal warnings.
+- Added optional `--voice FILE` flag to `compare.py` and `evaluate.py` (default CLI/JSON output unchanged when omitted).
+- Added advisory `edit size` warning in `evaluate.py` when already-clean prose (0 counted patterns) has >15% of words changed (`WARN`, never `FAIL`).
+- Added 8 regression tests in `TestPhase4VoiceAndMinimalEdit` (`tests/test_v21.py`).
+
 ### Phase 3: Semantic preservation and claim-logic verification
 - Fixed `_NAME` in `humantouch/claims.py` so multiword entities (`Bank of America`, `University of California`, `Model A`, `GPT 4`) stay intact without capturing trailing measurement numbers (`Orbit 50 ms` → `Orbit`).
 - Normalized active and passive clauses (including auxiliary chains like `has been ... by` and explicit irregular participles `paid`, `made`, `built`, `shown`, `kept`, `won`, etc.) into `(agent, recipient, verb_stem)` tuples in `_extract_roles()`. Role-preserving active↔passive rewrites stay quiet; role-reversing voice changes are flagged.
