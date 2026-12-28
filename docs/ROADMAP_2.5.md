@@ -49,7 +49,7 @@ Original benchmark report preserved untouched: [`evals/results/benchmark.md`](..
 - **Tests required:** Existing test suite + `parity.js` parity check verified.
 - **Risks:** None; no existing source files modified.
 
-### Phase 1: Controlled 4-Way Benchmark Framework (Human Touch, Zero Slop, Humanizer, No AI Slop)
+### Phase 1: Controlled 4-Way Benchmark Framework (Human Touch, Zero Slop, Humanizer, No AI Slop) ✅ Complete (harness & mock validation)
 - **Current problem:** `evals/` only compares 2 conditions (`skill` vs `baseline`) on v2.2.0 outputs; `evals/score.py` references `evals/results/runs.csv` (actual path `evals/runs.csv`) and counts raw `R["boosters"]` instead of reusing `semantic.boosters()`; no importable 4-way run manifest/format exists; no clean separation between automated checks, AI judging, and human preference; no mock vs real separation.
 - **Proposed solution:**
   1. Fix `evals/score.py` (`evals/runs.csv` path, reuse `semantic.boosters()`, add claim-strength breakdown, clean-control unnecessary-edit metric, and diagnostic voice-similarity summary).
@@ -77,7 +77,7 @@ Original benchmark report preserved untouched: [`evals/results/benchmark.md`](..
 - **Risks:** Over-tuning to a single corpus (mitigated by held-out multi-genre set).
 
 ### Phase 3: Semantic Preservation and Claim-Logic Verification
-- **Current problem:** `claims.py` misses lowercase/noun-phrase role reversals (e.g., *"the control outperformed the treatment"*), multi-figure cross-sentence swaps, and negated/variant condition markers (`if not`, `in case`). No precision/recall numbers on a newly labeled semantic-preservation set.
+- **Current problem:** `claims.py` misses lowercase/noun-phrase role reversals (e.g., *"the control outperformed the treatment"*), multi-figure cross-sentence swaps, and negated/variant condition markers (`if not`, `in case`). Phase 1 also discovered a real regex bug in `claims.py`: `_NAME` greedily captures a trailing number (e.g., `"Acme paid Orbit 50 ms"` captures `"Orbit 50"`), causing `role_changes()` to miss the reversal when a figure follows the second actor. No precision/recall numbers on a newly labeled semantic-preservation set.
 - **Proposed solution:**
   1. Extend `role_changes()` conservatively for common comparative/active noun-phrase reversals with matching context.
   2. Extend `condition_changes()` for `if not` / `in case` without false alarms on embedded questions.

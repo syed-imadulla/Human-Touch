@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.5.0 (in progress)
+
+### Phase 1: Model-agnostic 4-way benchmark framework
+- Added `evals/benchmark_4way.py` (offline, standard library only) supporting `human-touch`, `zero-slop`, `humanizer` and `no-ai-slop` via an importable `run.json` + `outputs/<skill>/<case_id>.txt` layout, with source-text SHA-256 verification, path-traversal protection, explicit missing-output/population-mismatch reporting, opaque blind pairwise judge prompts (`judge/prompts/` separated from `judge/private/key.csv`), reproducible seeds, `--swap` position-bias flip handling (resolved as `tie`), preservation-first reporting with explicit critical failures, separate tables for automated checks / AI judge / human preference, and `MOCK VALIDATION` bannering.
+- Fixed `evals/score.py`: corrected `evals/results/runs.csv` → `evals/runs.csv`, reused `humantouch.semantic.boosters()` for stem/synonym parity with `compare.py`, added `claim_flags` and `readability_delta`, and added optional `--results-dir` / `--out` flags without overwriting existing reports.
+- Added `evals/BENCHMARK_2.5.md` and `tests/test_evals.py` (7 offline mock tests, 0 warnings). Real outputs for `zero-slop`, `humanizer` and `no-ai-slop` remain pending import.
+
 ## 2.4.0 (2026-12-22)
 Deeper meaning checks, structure review and a command-line install. Gaps found by comparing with avoid-ai-writing and verified on Human Touch before fixing.
 
