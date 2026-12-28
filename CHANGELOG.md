@@ -2,6 +2,14 @@
 
 ## 2.5.0 (in progress)
 
+### Phase 3: Semantic preservation and claim-logic verification
+- Fixed `_NAME` in `humantouch/claims.py` so multiword entities (`Bank of America`, `University of California`, `Model A`, `GPT 4`) stay intact without capturing trailing measurement numbers (`Orbit 50 ms` → `Orbit`).
+- Normalized active and passive clauses (including auxiliary chains like `has been ... by` and explicit irregular participles `paid`, `made`, `built`, `shown`, `kept`, `won`, etc.) into `(agent, recipient, verb_stem)` tuples in `_extract_roles()`. Role-preserving active↔passive rewrites stay quiet; role-reversing voice changes are flagged.
+- Added conservative lowercase noun-phrase role reversal (`the <noun> ... the <noun>`) and lowercase `than` comparison reversal checks.
+- Extended `figures_swapped_across()` to detect cross-sentence swaps in multi-figure sentences when each loses one value and gains the other's value.
+- Made `if`/`if not`/`when`/`when not` mutually exclusive in `condition_changes()`, treating `if not`, `when not` and `unless` as equivalent negative conditions in both directions while flagging polarity flips (`if` ↔ `if not`, `when` ↔ `when not`) and dropped `if not`/`in case` conditions cleanly.
+- Added `TestPhase3ClaimLogic` in `tests/test_v21.py` (targeted unit set: TP=12, FP=0, FN=0, TN=6; P=1.00, R=1.00). Across all 60 historical pairs in `evals/results/` vs `fa2f745`: **0 flags added, 0 removed** (only the 1 pre-existing true positive remains).
+
 ### Phase 2: Scanner accuracy and contextual detection
 - Masked direct quotations (straight `"..."` with escaped-quote handling, curly `“...”`, 4+ words on one line so short terms like `"robust"` stay unmasked) and Markdown blockquotes in `humantouch/protect.py` and `docs/assets/app.js` (offsets/newlines preserved).
 - Fixed `vague-attribution` false positive when a sentence contains a LaTeX citation (`\cite`, `\citep[e.g.,][p.~4]{...}`, `\citet*`), splitting on sentence-ending punctuation followed by whitespace/end so periods inside optional arguments stay intact. Mirrored in `docs/assets/app.js`.

@@ -76,7 +76,7 @@ Original benchmark report preserved untouched: [`evals/results/benchmark.md`](..
 - **Tests required:** Regression tests per adjusted rule, held-out multi-genre benchmark check, `verify.py` 404 cleanup test.
 - **Risks:** Over-tuning to a single corpus (mitigated by held-out multi-genre set).
 
-### Phase 3: Semantic Preservation and Claim-Logic Verification
+### Phase 3: Semantic Preservation and Claim-Logic Verification ✅ Complete
 - **Current problem:** `claims.py` misses lowercase/noun-phrase role reversals (e.g., *"the control outperformed the treatment"*), multi-figure cross-sentence swaps, and negated/variant condition markers (`if not`, `in case`). Phase 1 also discovered a real regex bug in `claims.py`: `_NAME` greedily captures a trailing number (e.g., `"Acme paid Orbit 50 ms"` captures `"Orbit 50"`), causing `role_changes()` to miss the reversal when a figure follows the second actor. No precision/recall numbers on a newly labeled semantic-preservation set.
 - **Proposed solution:**
   1. Extend `role_changes()` conservatively for common comparative/active noun-phrase reversals with matching context.

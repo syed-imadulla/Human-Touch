@@ -140,14 +140,28 @@ def limit_changes(o: str, r: str) -> list[tuple[str, str]]:
 
 # ---------- conditions ----------
 _EMBEDDED_IF = r"(?:wonder(?:ing|ed)?|ask(?:ing|ed)?|see|check(?:ing|ed)?|know|tell|test(?:ing|ed)?|determine[sd]?|examine[sd]?|unsure|unclear|doubt)\s+"
-_COND = {"if": r"(?<!only )\bif\b(?!\s+not\b)", "only if": r"\bonly if\b", "unless": r"\bunless\b",
-         "provided that": r"\bprovided(?: that)?\b", "as long as": r"\bas long as\b",
-         "whether": r"\bwhether\b", "when": r"\bwhen(?:ever)?\b", "assuming": r"\bassuming\b",
-         "except": r"\bexcept\b"}
+_COND = {
+    "if": r"(?<!only )\bif\b(?!\s+not\b)",
+    "if not": r"\bif\s+not\b",
+    "only if": r"\bonly if\b",
+    "unless": r"\bunless\b",
+    "provided that": r"\bprovided(?: that)?\b",
+    "as long as": r"\bas long as\b",
+    "whether": r"\bwhether\b",
+    "when": r"\bwhen(?:ever)?\b(?!\s+not\b)",
+    "when not": r"\bwhen(?:ever)?\s+not\b",
+    "assuming": r"\bassuming\b",
+    "in case": r"\bin case\b",
+    "except": r"\bexcept\b",
+}
+_POS_COND = ("if", "only if", "provided that", "as long as", "assuming", "in case", "whether", "when")
+_NEG_COND = ("if not", "when not", "unless")
+_STRICT_POS = ("if", "only if", "provided that", "as long as", "assuming", "in case", "except")
+_STRICT_NEG = ("if not", "unless")
 
 
 def _conds(text: str) -> Counter:
-    t = re.sub(_EMBEDDED_IF + r"if\b", " whether", text.lower())  # "wondering if" asks; it sets no condition
+    t = re.sub(_EMBEDDED_IF + r"if\b(?!\s+not\b)", " whether", text.lower())  # "wondering if" asks; it sets no condition
     c = Counter()
     for k, p in _COND.items():
         c[k] = len(re.findall(p, t))
@@ -156,20 +170,30 @@ def _conds(text: str) -> Counter:
 
 def condition_changes(o: str, r: str) -> list[tuple[str, str]]:
     co, cr = _conds(o), _conds(r)
-    out = []
-    pos = lambda c: sum(c[k] for k in ("if", "only if", "provided that", "as long as", "assuming", "whether", "when"))
-    if co["unless"] != cr["unless"] and (pos(co) != pos(cr)):
-        a = "unless" if co["unless"] > cr["unless"] else "if"
-        b = "if" if a == "unless" else "unless"
-        out.append(("high", f"condition reversed: '{a}' became '{b}'"))
-    elif co["only if"] > cr["only if"] and cr["if"] > co["if"]:
-        out.append(("medium", "condition weakened: 'only if' became 'if'"))
-    else:
-        strict = ("if", "only if", "unless", "provided that", "as long as", "assuming", "except")
-        lost = [k for k in strict if co[k] > cr[k]]
-        if lost and sum(co[k] for k in strict) > sum(cr[k] for k in strict) and not (cr["when"] > co["when"] or cr["whether"] > co["whether"]):
-            out.append(("high", f"condition dropped: '{lost[0]}' no longer present; the claim may now hold unconditionally"))
-    return out
+    pos_o, pos_r = sum(co[k] for k in _POS_COND), sum(cr[k] for k in _POS_COND)
+    neg_o, neg_r = sum(co[k] for k in _NEG_COND), sum(cr[k] for k in _NEG_COND)
+
+    # 1. Negative <-> positive polarity flips (unless, if not, when not are equivalent negatives)
+    if co["if"] != cr["if"] and co["if not"] != cr["if not"] and pos_o != pos_r and neg_o != neg_r:
+        a, b = ("if", "if not") if co["if"] > cr["if"] else ("if not", "if")
+        return [("high", f"condition negated: '{a}' became '{b}'")]
+    if co["when"] != cr["when"] and co["when not"] != cr["when not"] and pos_o != pos_r and neg_o != neg_r:
+        a, b = ("when", "when not") if co["when"] > cr["when"] else ("when not", "when")
+        return [("high", f"condition negated: '{a}' became '{b}'")]
+    if co["unless"] != cr["unless"] and neg_o != neg_r and pos_o != pos_r:
+        a, b = ("unless", "if") if co["unless"] > cr["unless"] else ("if", "unless")
+        return [("high", f"condition reversed: '{a}' became '{b}'")]
+    # 2. Weakened necessity
+    if co["only if"] > cr["only if"] and cr["if"] > co["if"]:
+        return [("medium", "condition weakened: 'only if' became 'if'")]
+    # 3. Dropped condition (preserving equivalence within negative/positive families)
+    lost_neg = [k for k in _STRICT_NEG if co[k] > cr[k]]
+    if lost_neg and neg_o > neg_r:
+        return [("high", f"condition dropped: '{lost_neg[0]}' no longer present; the claim may now hold unconditionally")]
+    lost_pos = [k for k in _STRICT_POS if co[k] > cr[k]]
+    if lost_pos and pos_o > pos_r:
+        return [("high", f"condition dropped: '{lost_pos[0]}' no longer present; the claim may now hold unconditionally")]
+    return []
 
 
 # ---------- attribution ----------
@@ -249,31 +273,108 @@ def scope_changes(o: str, r: str) -> list[str]:
 
 
 # ---------- roles ----------
-_NAME = r"(?:[A-Z][\w'-]*(?: [A-Z0-9][\w'-]*)?)"
-_ROLE_RE = re.compile(r"\b(" + _NAME + r")\s+((?:[a-z][\w-]*\s+){0,3}?)(" + _NAME + r")\b")
+# Keep multiword entities ("Bank of America", "University of California", "Model A", "GPT 4")
+# without capturing trailing measurement numbers ("Orbit 50 ms" -> "Orbit").
+_MODEL_TAG = r"(?:[A-Z]\b|[1-9]\d?(?!\.\d|\d|\s*(?:ms|msec|s|sec|min|h|hr|hz|khz|mhz|ghz|kb|mb|gb|tb|mg|kg|g|ml|l|mm|cm|m|km|%|°c)\b))"
+_NAME = (
+    r"(?:[A-Z][\w'-]*(?:"
+    r"\s+(?:of|and|the)\s+[A-Z][\w'-]*"
+    r"|\s+[A-Z][\w'-]*"
+    r"|\s+" + _MODEL_TAG +
+    r"){0,3})"
+)
+_IRREG = r"paid|made|built|done|shown|given|known|seen|taken|led|held|set|run|kept|won|lost|beat|driven|written"
+_PASSIVE_BY = re.compile(
+    r"^(?:(?:has|have|had)\s+been|(?:will|can|may|might|must|could|should|would)\s+be|(?:is|are|was|were)(?:\s+being)?|be|been)\s+"
+    r"(?:\w+ly\s+)?([a-z]+(?:ed|en)|" + _IRREG + r")\s+by$",
+    re.I,
+)
+_ROLE_RE = re.compile(r"\b(" + _NAME + r")\s+((?:[a-z][\w-]*\s+){0,4}?)(" + _NAME + r")\b")
+_LOWER_ROLE_RE = re.compile(r"\b[Tt]he\s+([a-z][a-z0-9-]{2,24})\s+((?:[a-z][\w-]*\s+){0,4}?)\bthe\s+([a-z][a-z0-9-]{2,24})\b")
+_LOWER_THAN_RE = re.compile(
+    r"\b(?:in|for|with|on|at|among|by)\s+the\s+([a-z][a-z0-9-]{2,20}(?:\s+[a-z][a-z0-9-]{2,20})?)\s+"
+    r"than\s+(?:(?:in|for|with|on|at|among|by)\s+)?the\s+([a-z][a-z0-9-]{2,20}(?:\s+[a-z][a-z0-9-]{2,20})?)\b"
+)
 
 
 def _content(words: str) -> set:
     return {w for w in re.findall(r"[a-z][\w-]+", words.lower()) if w not in STOP}
 
 
-def role_changes(o: str, r: str) -> list[str]:
-    out = []
-    for m in _ROLE_RE.finditer(o):
-        a, mid, b = m.group(1), m.group(2), m.group(3)
+def _verb_stem(w: str) -> str:
+    w = w.lower()
+    if w in ("won", "wins", "win"):
+        return "win"
+    if w in ("made", "makes", "make"):
+        return "make"
+    if w in ("paid", "pays", "pay"):
+        return "pay"
+    if w in ("built", "builds", "build"):
+        return "build"
+    if w in ("kept", "keeps", "keep"):
+        return "keep"
+    if w in ("shown", "showed", "shows", "show"):
+        return "show"
+    if w.endswith("ied") and len(w) > 4:
+        return w[:-3] + "y"
+    if w.endswith("ed") and len(w) > 4:
+        return w[:-2]
+    if w.endswith("en") and len(w) > 4:
+        return w[:-2]
+    if w.endswith("s") and len(w) > 3:
+        return w[:-1]
+    return w
+
+
+def _extract_roles(text: str) -> list[tuple[str, str, str, str]]:
+    """Return normalized (agent, recipient, verb_stem, matched_span) tuples."""
+    out: list[tuple[str, str, str, str]] = []
+    for m in _ROLE_RE.finditer(text):
+        a, mid, b = m.group(1), m.group(2).strip(), m.group(3)
         if a == b or a.split()[0] in _NOT_SOURCE or b.split()[0] in _NOT_SOURCE:
             continue
-        rel = _content(mid)
-        if not rel:
+        pm = _PASSIVE_BY.match(mid)
+        if pm:
+            out.append((b, a, _verb_stem(pm.group(1)), m.group(0)))
+        else:
+            rel = _content(mid)
+            if rel:
+                verb = next(iter(sorted(rel)))
+                out.append((a, b, _verb_stem(verb), m.group(0)))
+    for m in _LOWER_ROLE_RE.finditer(text):
+        a, mid, b = m.group(1), m.group(2).strip(), m.group(3)
+        if a == b or a in STOP or b in STOP:
             continue
-        for n in _ROLE_RE.finditer(r):
-            if n.group(1) == b and n.group(3) == a and rel & _content(n.group(2)):
-                out.append(f"roles reversed: '{m.group(0)}' became '{n.group(0)}'")
+        pm = _PASSIVE_BY.match(mid)
+        if pm:
+            out.append((b, a, _verb_stem(pm.group(1)), m.group(0)))
+        else:
+            rel = _content(mid)
+            if rel:
+                verb = next(iter(sorted(rel)))
+                out.append((a, b, _verb_stem(verb), m.group(0)))
+    return out
+
+
+def role_changes(o: str, r: str) -> list[str]:
+    out = []
+    seen = set()
+    ro, rr = _extract_roles(o), _extract_roles(r)
+    for ag_o, rc_o, v_o, span_o in ro:
+        for ag_r, rc_r, v_r, span_r in rr:
+            if ag_o.lower() == rc_r.lower() and rc_o.lower() == ag_r.lower() and v_o == v_r:
+                key = (ag_o.lower(), rc_o.lower(), v_o)
+                if key not in seen:
+                    seen.add(key)
+                    out.append(f"roles reversed: '{span_o}' became '{span_r}'")
                 break
     than_rx = re.compile(r"\b(" + _NAME + r"),?\s+than\s+(?:(?:in|for|with|on|at|among|by)\s+)?(?:the\s+)?(" + _NAME + r")\b")
-    than_o, than_r = than_rx.findall(o), than_rx.findall(r)
-    for a, b in than_o:
-        if (b, a) in than_r and (a, b) not in than_r and a != b:
+    for a, b in than_rx.findall(o):
+        if (b, a) in than_rx.findall(r) and (a, b) not in than_rx.findall(r) and a != b:
+            out.append(f"comparison reversed: {a} vs {b} became {b} vs {a}")
+    lthan_o, lthan_r = _LOWER_THAN_RE.findall(o.lower()), _LOWER_THAN_RE.findall(r.lower())
+    for a, b in lthan_o:
+        if (b, a) in lthan_r and (a, b) not in lthan_r and a != b:
             out.append(f"comparison reversed: {a} vs {b} became {b} vs {a}")
     return out
 
@@ -303,17 +404,19 @@ def figures_swapped_within(o: str, r: str) -> list[str]:
 
 
 def figures_swapped_across(pairs: list) -> list[tuple[int, str]]:
-    """pairs: list of (index, original, revised) for changed sentences with one figure each."""
-    single = []
+    """Detect figures swapped between two changed sentences (single-figure and multi-figure)."""
+    swaps = []
     for idx, o, r in pairs:
-        no = [n for n, _ in _num_contexts(o)]
-        nr = [n for n, _ in _num_contexts(r)]
-        if len(no) == 1 and len(nr) == 1 and no != nr:
-            single.append((idx, no[0], nr[0]))
+        no = Counter(n for n, _ in _num_contexts(o))
+        nr = Counter(n for n, _ in _num_contexts(r))
+        lost = list((no - nr).elements())
+        gained = list((nr - no).elements())
+        if len(lost) == 1 and len(gained) == 1 and lost[0] != gained[0]:
+            swaps.append((idx, lost[0], gained[0]))
     out = []
-    for i in range(len(single)):
-        for j in range(i + 1, len(single)):
-            a, b = single[i], single[j]
+    for i in range(len(swaps)):
+        for j in range(i + 1, len(swaps)):
+            a, b = swaps[i], swaps[j]
             if a[1] == b[2] and b[1] == a[2]:
                 out.append((a[0], f"figures swapped between sentences {a[0]} and {b[0]}: {a[1]} and {b[1]} changed places"))
     return out

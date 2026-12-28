@@ -959,5 +959,141 @@ class TestPhase2Accuracy(unittest.TestCase):
         self.assertEqual(mg["flagged"], 0, mg["details"])
 
 
+class TestPhase3ClaimLogic(unittest.TestCase):
+    def _kinds(self, o, r):
+        from humantouch.semantic import compare
+        res = compare(o, r)
+        return {f["kind"] for p in res["pairs"] for f in p["flags"]}
+
+    def test_passive_normalized_tuples_and_comparisons(self):
+        from humantouch import claims
+        cases = [
+            ("Acme paid Orbit.", "Orbit was paid by Acme.", "Acme was paid by Orbit.", "pay"),
+            ("Acme made Orbit.", "Orbit was made by Acme.", "Acme was made by Orbit.", "make"),
+            ("Acme built Orbit.", "Orbit was built by Acme.", "Acme was built by Orbit.", "build"),
+            ("Acme shown Orbit.", "Orbit was shown by Acme.", "Acme was shown by Orbit.", "show"),
+            ("Acme kept Orbit.", "Orbit was kept by Acme.", "Acme was kept by Orbit.", "keep"),
+            ("Acme won Orbit.", "Orbit was won by Acme.", "Acme was won by Orbit.", "win"),
+            ("Acme acquired Orbit.", "Orbit has been acquired by Acme.", "Acme has been acquired by Orbit.", "acquir"),
+        ]
+        for active, same_passive, rev_passive, _ in cases:
+            ra = claims._extract_roles(active)
+            rp = claims._extract_roles(same_passive)
+            rr = claims._extract_roles(rev_passive)
+            self.assertTrue(ra and rp and rr, (active, ra, rp, rr))
+            self.assertEqual((ra[0][0], ra[0][1]), ("Acme", "Orbit"), active)
+            self.assertEqual((rp[0][0], rp[0][1]), ("Acme", "Orbit"), same_passive)
+            self.assertEqual((rr[0][0], rr[0][1]), ("Orbit", "Acme"), rev_passive)
+            self.assertNotIn("roles", self._kinds(active, same_passive), same_passive)
+            self.assertIn("roles", self._kinds(active, rev_passive), rev_passive)
+        # passive -> active reversal
+        self.assertIn("roles", self._kinds("Orbit was paid by Acme.", "Orbit paid Acme."))
+
+    def test_multiword_actors_and_trailing_measurement_number(self):
+        self.assertIn("roles", self._kinds(
+            "Bank of America paid University of California.",
+            "University of California paid Bank of America.",
+        ))
+        self.assertIn("roles", self._kinds(
+            "Model A outperformed GPT 4.",
+            "GPT 4 outperformed Model A.",
+        ))
+        self.assertIn("roles", self._kinds(
+            "Acme paid Orbit 50 ms after the check.",
+            "Orbit paid Acme 50 ms after the check.",
+        ))
+
+    def test_lowercase_roles_and_comparisons(self):
+        self.assertIn("roles", self._kinds(
+            "The treatment outperformed the control on accuracy.",
+            "The control outperformed the treatment on accuracy.",
+        ))
+        self.assertNotIn("roles", self._kinds(
+            "The treatment outperformed the control.",
+            "The control was outperformed by the treatment.",
+        ))
+        self.assertIn("roles", self._kinds(
+            "Scores were higher in the treatment group than in the control group.",
+            "Scores were higher in the control group than in the treatment group.",
+        ))
+
+    def test_condition_polarity_and_equivalence(self):
+        from humantouch import claims
+        # Polarity flips (both directions)
+        f1 = claims.condition_changes("If calibrated, the sensor passes.", "If not calibrated, the sensor passes.")
+        self.assertEqual(len(f1), 1)
+        self.assertIn("negated", f1[0][1])
+        f2 = claims.condition_changes("If not calibrated, the sensor drifts.", "If calibrated, the sensor drifts.")
+        self.assertEqual(len(f2), 1)
+        self.assertIn("negated", f2[0][1])
+        # Dropped conditions
+        self.assertIn("conditions", self._kinds("If not calibrated, the sensor drifts.", "The sensor drifts."))
+        self.assertIn("conditions", self._kinds("Keep backups in case the node fails.", "Keep backups."))
+        # Equivalent negative conditions in both directions -> quiet
+        for a, b in (
+            ("If not calibrated, the sensor drifts.", "When not calibrated, the sensor drifts."),
+            ("When not calibrated, the sensor drifts.", "If not calibrated, the sensor drifts."),
+            ("The sensor drifts unless calibrated.", "The sensor drifts if not calibrated."),
+            ("The sensor drifts if not calibrated.", "The sensor drifts unless calibrated."),
+        ):
+            self.assertEqual(claims.condition_changes(a, b), [], (a, b))
+
+    def test_multifigure_cross_sentence_swap_and_negative_controls(self):
+        self.assertIn("figures", self._kinds(
+            "Model A scored 82% on 100 samples. Model B scored 74% on 200 samples.",
+            "Model A scored 74% on 100 samples. Model B scored 82% on 200 samples.",
+        ))
+        # Independent addition/removal is NOT a swap
+        self.assertNotIn("figures", self._kinds(
+            "Model A scored 82% on 100 samples. Model B scored 74% on 200 samples.",
+            "Model A scored 85% on 100 samples. Model B scored 71% on 200 samples.",
+        ))
+        # Same figures, different verb -> quiet
+        self.assertNotIn("figures", self._kinds(
+            "Model A scored 82% on 100 samples. Model B scored 74% on 200 samples.",
+            "Model A achieved 82% on 100 samples. Model B achieved 74% on 200 samples.",
+        ))
+
+    def test_targeted_precision_and_recall(self):
+        from humantouch.semantic import compare
+        labeled = [
+            # (original, revised, expected_claim_flag)
+            ("Acme paid Orbit 50 ms after the check.", "Orbit paid Acme 50 ms after the check.", True),
+            ("Acme paid Orbit.", "Acme was paid by Orbit.", True),
+            ("Orbit was paid by Acme.", "Orbit paid Acme.", True),
+            ("Bank of America paid University of California.", "University of California paid Bank of America.", True),
+            ("Model A outperformed GPT 4.", "GPT 4 outperformed Model A.", True),
+            ("The treatment outperformed the control on accuracy.", "The control outperformed the treatment on accuracy.", True),
+            ("Scores were higher in the treatment group than in the control group.", "Scores were higher in the control group than in the treatment group.", True),
+            ("Model A scored 82% on 100 samples. Model B scored 74% on 200 samples.", "Model A scored 74% on 100 samples. Model B scored 82% on 200 samples.", True),
+            ("If calibrated, the sensor passes.", "If not calibrated, the sensor passes.", True),
+            ("If not calibrated, the sensor drifts.", "If calibrated, the sensor drifts.", True),
+            ("If not calibrated, the sensor drifts.", "The sensor drifts.", True),
+            ("Keep backups in case the node fails.", "Keep backups.", True),
+            # quiet meaning-preserving controls
+            ("Acme paid Orbit.", "Orbit was paid by Acme.", False),
+            ("The treatment outperformed the control.", "The control was outperformed by the treatment.", False),
+            ("If not calibrated, the sensor drifts.", "When not calibrated, the sensor drifts.", False),
+            ("The sensor drifts unless calibrated.", "The sensor drifts if not calibrated.", False),
+            ("Model A scored 82% on 100 samples. Model B scored 74% on 200 samples.", "Model A achieved 82% on 100 samples. Model B achieved 74% on 200 samples.", False),
+            ("Scores were higher in the treatment group than in the control group.", "Scores were higher among the treatment group than in the control group.", False),
+        ]
+        claim_kinds = {"roles", "figures", "units", "limits", "conditions", "attribution", "scope", "endorsement"}
+        tp = fp = fn = tn = 0
+        for o, r, expect in labeled:
+            got = any(f["kind"] in claim_kinds for p in compare(o, r)["pairs"] for f in p["flags"])
+            if expect and got:
+                tp += 1
+            elif not expect and got:
+                fp += 1
+            elif expect and not got:
+                fn += 1
+            else:
+                tn += 1
+        prec = tp / (tp + fp) if (tp + fp) else 0.0
+        rec = tp / (tp + fn) if (tp + fn) else 0.0
+        self.assertEqual((tp, fp, fn, tn), (12, 0, 0, 6), f"P={prec:.2f} R={rec:.2f}")
+
+
 if __name__ == "__main__":
     unittest.main()
