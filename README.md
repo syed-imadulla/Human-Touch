@@ -26,6 +26,14 @@ Works in **Claude, ChatGPT, Antigravity and Codex** with one command: `/human-to
 
 ## 🆕 What's new
 
+**v2.5.0 (release candidate): stronger accuracy, claim logic, voice diagnostics & 4-way benchmark framework**
+
+- **4-way benchmark framework (`evals/benchmark_4way.py`).** Offline, standard-library-only harness comparing Human Touch, Zero Slop, Humanizer, and No AI Slop with importable `run.json` metadata, source SHA-256 verification, opaque blind pairwise prompts, `--swap` flip guards, duplicate-conflict invalidation, and separate automated / AI judge / human preference tables. *Real outputs for Zero Slop, Humanizer, and No AI Slop are still pending import.*
+- **Scanner precision & context.** Masks direct quotations (including escaped quotes and Markdown blockquotes) so quoted speech isn't flagged as author tells, checks unmasked LaTeX citations (including optional arguments like `\citep[e.g.,][p.~4]{...}`) for `vague-attribution`, adds conservative context rules for `leverage`, `paradigm`, and `robust`, and ships a curated 14-sample multi-genre diagnostic fixture.
+- **Claim-logic fixes (`humantouch/claims.py`).** Fixes multiword actor recognition without capturing trailing measurement numbers (`Orbit 50 ms` → `Orbit`), normalizes active/passive clauses (including auxiliary chains and irregular participles) into `(agent, recipient, verb)` tuples, adds lowercase role and `than` comparison reversal checks, detects multi-figure cross-sentence swaps, and tracks mutually exclusive `if`/`if not`/`when`/`when not`/`in case` conditions.
+- **Voice & minimal editing.** Adds diagnostic `content_retention()` and `voice_drift()` (`--voice SAMPLE` on `compare.py` and `evaluate.py`), strictly separating content retention from stylistic drift, marking samples under 150 words `reliable: false`, and adding an advisory clean-text warning (>15% edited when 0 patterns).
+- **Release note:** GitHub Action and pre-commit snippets below stay pinned to the latest published tag (`v2.4.0`) until `v2.5.0` is tagged.
+
 **v2.4.0: deeper meaning checks, structure review, one install for the command line**
 
 - **Claim-logic checks.** `compare.py` now catches edits that keep the words but change the claim: *"Acme paid Orbit"* → *"Orbit paid Acme"*, figures that swap places, *"50 ms"* → *"50 seconds"*, *"at most 10"* → *"at least 10"*, *"about 40"* → *"40"*, a dropped *"if"* or *"if"* → *"unless"*, *"according to Smith"* → *"studies report"*, *"in mice"* → *"in patients"*, and a new *"customers loved it"*. 29 targeted cases pass, including quiet ones; on 60 real edits from the benchmark it raised one flag, and it was right (*"on this task"* had been dropped).

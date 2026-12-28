@@ -101,7 +101,7 @@ Original benchmark report preserved untouched: [`evals/results/benchmark.md`](..
 - **Tests required:** Voice diagnostic tests (sentence length, punctuation, spelling, hedging, short-sample warning) and backward-compatibility tests.
 - **Risks:** Heuristic noise on short or mixed-genre samples (mitigated by caveats).
 
-### Phase 5: QA, Compatibility and Release Preparation
+### Phase 5: QA, Compatibility and Release Preparation ✅ Complete (release candidate; tag/merge pending approval)
 - **Current problem:** 5 source files have `0600` permissions (`doctor.py` WARN); version strings, zips, `rules.js`, and `SHA256SUMS` must stay synchronized for `v2.5.0`; DOCX round-trip check is still pending.
 - **Proposed solution:**
   1. Normalize source permissions to `0644` so `doctor.py` reports 0 WARN / 0 FAIL.

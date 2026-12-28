@@ -155,6 +155,82 @@ class TestBenchmark4Way(unittest.TestCase):
             with self.assertRaises(ValueError):
                 b4._check_not_protected(p)
 
+    def test_identical_and_conflicting_duplicate_rows(self):
+        with tempfile.TemporaryDirectory() as td:
+            rd = _make_mock_run(Path(td))
+            b4.make_judge(rd, swap=False, seed=3)
+            with open(rd / "judge" / "private" / "key.csv", encoding="utf8", newline="") as fh:
+                key_rows = list(csv.DictReader(fh))
+            f1, f2 = key_rows[0]["file"], key_rows[1]["file"]
+            with open(rd / "judge" / "ai_answers.csv", "w", encoding="utf8", newline="") as fh:
+                w = csv.writer(fh)
+                w.writerow(["file", "evaluator_id", "evaluator_model", "verdict"])
+                # identical duplicate -> deduplicated
+                w.writerow([f1, "e1", "m", "A"])
+                w.writerow([f1, "e1", "m", "A"])
+                # conflicting duplicate -> entire pair invalidated (NOT a position flip!)
+                w.writerow([f2, "e1", "m", "A"])
+                w.writerow([f2, "e1", "m", "B"])
+            res = b4.score_run(rd)["ai_judge"]
+            self.assertEqual(res["duplicate_rows"], 1)
+            self.assertEqual(res["invalid_conflicts"], 1)
+            self.assertEqual(res["position_flips"], 0)
+            self.assertEqual(res["judgements"], 1)
+
+    def test_swap_status_unknown_and_incomplete_swap_pairs(self):
+        with tempfile.TemporaryDirectory() as td:
+            rd = _make_mock_run(Path(td))
+            b4.make_judge(rd, swap=True, seed=5)
+            with open(rd / "judge" / "private" / "key.csv", encoding="utf8", newline="") as fh:
+                key_rows = list(csv.DictReader(fh))
+            p1 = [r for r in key_rows if r["pair_id"] == "pair_0001"]
+            with open(rd / "judge" / "ai_answers.csv", "w", encoding="utf8", newline="") as fh:
+                w = csv.writer(fh)
+                w.writerow(["file", "evaluator_id", "evaluator_model", "verdict"])
+                w.writerow([p1[0]["file"], "e1", "m", "A"])  # swap half omitted
+            res_on = b4.score_run(rd)["ai_judge"]
+            self.assertEqual(res_on["swap_status"], "enabled")
+            self.assertEqual(res_on["incomplete_swap_pairs"], 1)
+            # remove judge_config.json -> swap_status must be 'unknown'
+            (rd / "judge" / "private" / "judge_config.json").unlink()
+            res_unk = b4.score_run(rd)["ai_judge"]
+            self.assertEqual(res_unk["swap_status"], "unknown")
+            self.assertEqual(res_unk["incomplete_swap_pairs"], 0)
+            self.assertIn("Swap configuration missing", b4.to_markdown(b4.score_run(rd)))
+
+    def test_make_judge_clears_stale_prompts_but_keeps_unrelated_files(self):
+        with tempfile.TemporaryDirectory() as td:
+            rd = _make_mock_run(Path(td))
+            b4.make_judge(rd, swap=False, seed=1)
+            prompts_dir = rd / "judge" / "prompts"
+            custom = prompts_dir / "notes.md"
+            custom.write_text("do not delete", encoding="utf8")
+            link_target = Path(td) / "ext.md"
+            link_target.write_text("external", encoding="utf8")
+            symlink = prompts_dir / "pair_9999.md"
+            symlink.symlink_to(link_target)
+            old_count = len(list(prompts_dir.glob("pair_*.md")))
+            # drop one case output so rerun generates fewer pairs
+            (rd / "outputs" / "human-touch" / "ai_01.txt").unlink()
+            b4.make_judge(rd, swap=False, seed=1)
+            new_generated = [p for p in prompts_dir.glob("pair_*.md") if not p.is_symlink()]
+            self.assertLess(len(new_generated), old_count)
+            self.assertTrue(custom.is_file())
+            self.assertTrue(symlink.is_symlink())
+
+    def test_validate_warns_on_missing_skills(self):
+        with tempfile.TemporaryDirectory() as td:
+            rd = _make_mock_run(Path(td))
+            m = json.loads((rd / "run.json").read_text(encoding="utf8"))
+            m["skills"] = {
+                "human-touch": {"version": "2.5.0", "commit": "abc"},
+                "zero-slop": {"version": "1.0.0", "commit": "def"},
+            }
+            (rd / "run.json").write_text(json.dumps(m), encoding="utf8")
+            v = b4.validate_run(rd)
+            self.assertTrue(v["ok"])
+            self.assertTrue(any("humanizer" in w and "no-ai-slop" in w for w in v["warnings"]))
+
 
 if __name__ == "__main__":
     unittest.main()

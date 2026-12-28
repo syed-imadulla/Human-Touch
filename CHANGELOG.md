@@ -1,6 +1,12 @@
 # Changelog
 
-## 2.5.0 (in progress)
+## 2.5.0 (2026-12-28 — release candidate)
+
+### Phase 5: Final QA, compatibility and release preparation
+- Fixed four benchmark reliability issues in `evals/benchmark_4way.py`: identical `(evaluator_id, file)` duplicates deduplicate (`duplicate_rows`) while conflicting duplicates invalidate the pair (`invalid_conflicts`, never `position_flips`); missing/unreadable `judge_config.json` reports `swap_status = "unknown"` without claiming completeness; `make_judge()` clears only regular non-symlink generated `pair_*.md` files (preserving custom files and symlinks); `validate_run()` warns when fewer than all 4 skills are listed in `run.json`. Added 4 regression tests in `tests/test_evals.py`.
+- Normalized 5 private `0600` source files to `0644` and cleaned stale `0600` `.pyc` files so `doctor.py` finishes with 0 warnings and 0 failures.
+- Verified DOCX tracked-changes round-trip (`edited.docx → ODT → DOCX`) in an isolated LibreOffice `26.2.7.3` profile.
+- Synced version to `2.5.0` across manifests, `rules.json`, `docs/assets/rules.js`, `docs/index.html`, zips and `SHA256SUMS`. Real 4-way benchmark outputs for `zero-slop`, `humanizer` and `no-ai-slop` remain pending import. Published Action/pre-commit tags remain `v2.4.0` until `v2.5.0` is tagged.
 
 ### Phase 4: Voice preservation and minimal editing
 - Added diagnostic `content_retention(original, revised)` and `voice_drift(reference, revised, original=None)` helpers in `humantouch/metrics.py` (stdlib only, no blended voice score, no circular imports). Content retention compares unique lowercase content words (>3 chars, non-stopword) between original and revised with safe empty-denominator handling; voice drift compares stylistic features (sentence length ±30%, rhythm CV homogenization, strict `uk`↔`us` spelling variety shift with inflection matching, matched parenthetical pairs `()`, semicolons/colons/em-dashes, connectors, hedging) against the optional `--voice SAMPLE` (or original fallback). Samples/revisions under 150 words set `reliable: false` and emit no formal warnings.
