@@ -8,6 +8,8 @@ Human text: abstracts from the ACL 2020 and NAACL 2021 proceedings (ACL Antholog
 CC BY 4.0), written before ChatGPT's release. AI-style text: tests/bench/ai_style.txt,
 written by Claude for this purpose. A flagged human abstract is a false positive.
 """
+from __future__ import annotations
+
 import json
 import sys
 from collections import Counter
