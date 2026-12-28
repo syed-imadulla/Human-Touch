@@ -328,9 +328,14 @@
     return out;
   }
   function blank(s) { return s.replace(/[^\n]/g, " "); }
+  function blankQuote(s) {
+    var inner = s.slice(1, -1);
+    return (inner.match(/[A-Za-z0-9]+/g) || []).length < 4 ? s : " ".repeat(s.length);
+  }
   function mask(text) {
     var t = text;
     MASKS.forEach(function (rx) { t = t.replace(rx, blank); });
+    t = t.replace(/"(?:\\.|[^"\\\n])*"/g, blankQuote).replace(/\u201c[^\u201d\n]*\u201d/g, blankQuote);
     var m = REFH.exec(t);
     if (m) { var at = m.index + m[0].length; t = t.slice(0, at) + blank(t.slice(at)); }
     return t;
@@ -350,6 +355,10 @@
       r.rx.lastIndex = 0; var m;
       while ((m = r.rx.exec(t)) !== null) {
         if (!m[0].trim()) { r.rx.lastIndex++; continue; }
+        if (r.cat === "vague-attribution") {
+          var rest = text.slice(m.index).split(/[.!?](?:\s|$)/)[0];
+          if (/\\cite[a-z]*\*?(?:\[[^\]]*\])*\{[^}]*\}/.test(rest)) continue;
+        }
         raw.push({ s: m.index, e: m.index + m[0].length, t: r.cat, tier: r.cat === "em-dash" ? EMDASH : r.tier, fix: r.fix, m: m[0] });
       }
     });

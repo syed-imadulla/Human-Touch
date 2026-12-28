@@ -889,5 +889,75 @@ class TestVersion(unittest.TestCase):
         self.assertIn("human-touch.zip", sums)
 
 
+class TestPhase2Accuracy(unittest.TestCase):
+    def _counted(self, text, kind="text", field="academic", genre="academic"):
+        from scan import scan
+        return [(h["type"], h["match"]) for h in scan(text, kind=kind, field=field, genre=genre, with_metrics=False)["hits"]]
+
+    def test_direct_quotations_masked_without_eating_prose(self):
+        # straight quote, curly quote, escaped inner quote
+        t1 = 'As one participant explained, "It is crucial to delve into the nuanced tapestry of this pivotal realm." Our study found no change.'
+        t2 = 'Smith noted that \u201cin today\u2019s fast-paced world, this plays a pivotal role\u201d (Smith, 2021).'
+        t3 = 'The transcript reads: "He called it \\"pivotal\\" and urged us to delve into the tapestry of this realm." Later, we delve into the data.'
+        self.assertEqual(self._counted(t1), [])
+        self.assertEqual(self._counted(t2), [])
+        # quote is masked, prose after it is NOT swallowed
+        from humantouch.patterns import find_hits
+        hits, skipped, _ = find_hits(t3)
+        self.assertIn("quotations", skipped)
+        self.assertTrue(any(h.match.lower() == "delve" and h.start > t3.index("Later") for h in hits))
+
+    def test_short_quoted_term_does_not_mask_surrounding_sentence(self):
+        t = 'They called the design "clean" — and this plays a pivotal role in today\'s fast-paced world.'
+        counted = [c[0] for c in self._counted(t)]
+        self.assertIn("stock-phrase", counted)
+
+    def test_markdown_blockquote_masked(self):
+        t = "The memo said:\n\n> In today's fast-paced world, it is important to note that compliance plays a pivotal role.\n\nWe quote it verbatim."
+        self.assertEqual(self._counted(t, kind="markdown"), [])
+
+    def test_latex_cited_vague_attribution_quiet_but_uncited_flagged(self):
+        for cited in (
+            r"Studies show that regularization helps \cite{smith2020}.",
+            r"Studies show that regularization helps \citep[e.g.,][p.~4]{smith2020,lee2021}.",
+            r"Experts agree on this baseline \citet*{jones2019}.",
+        ):
+            self.assertNotIn("vague-attribution", [c[0] for c in self._counted(cited, kind="latex")], cited)
+        uncited = "Studies show that regularization always helps."
+        self.assertIn("vague-attribution", [c[0] for c in self._counted(uncited, kind="latex")])
+
+    def test_conservative_technical_context_rules(self):
+        from scan import scan
+        for tech, generic in (
+            ("The controller uses robust control theory for stability.", "Our robust approach is great."),
+            ("Firms with a higher financial leverage ratio faced higher costs.", "We leverage this idea to build more."),
+            ("Functional programming is a declarative programming paradigm.", "This marks a new paradigm for teams."),
+        ):
+            tech_checks = [h["match"].lower() for h in scan(tech, with_metrics=False)["checks"]]
+            gen_checks = [h["match"].lower() for h in scan(generic, with_metrics=False)["checks"]]
+            self.assertEqual(tech_checks, [], tech)
+            self.assertTrue(len(gen_checks) >= 1, generic)
+
+    def test_verify_404_emits_no_resource_warning(self):
+        import io, urllib.error, warnings
+        from humantouch.verify import verify
+
+        def boom(req, timeout=8.0):
+            raise urllib.error.HTTPError(req.full_url, 404, "Not Found", {}, io.BytesIO(b""))
+
+        with warnings.catch_warnings(record=True) as ws:
+            warnings.simplefilter("always", ResourceWarning)
+            res = verify([{"doi": "10.1000/does-not-exist", "title": "T", "year": "2020"}], opener=boom, pause=0)
+        self.assertEqual(res["not_found"], ["10.1000/does-not-exist"])
+        self.assertEqual([w for w in ws if issubclass(w.category, ResourceWarning)], [])
+
+    def test_multigenre_diagnostic_fixture_clean(self):
+        sys.path.insert(0, str(ROOT / "tests" / "bench"))
+        from run import run_multigenre
+        mg = run_multigenre()
+        self.assertEqual(mg["provenance"], "curated-diagnostic-fixture")
+        self.assertEqual(mg["flagged"], 0, mg["details"])
+
+
 if __name__ == "__main__":
     unittest.main()

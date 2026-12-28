@@ -63,7 +63,7 @@ Original benchmark report preserved untouched: [`evals/results/benchmark.md`](..
 - **Tests required:** Unit tests for 4-way import/validation, booster parity with `compare.py`, `--swap` blind judge decoding, mock vs real separation, and non-overwrite guarantee.
 - **Risks:** Real outputs from Zero Slop, Humanizer, and No AI Slop are not yet available locally; Phase 1 ships the verified harness + protocol and clearly marks live 4-way results as pending.
 
-### Phase 2: Scanner Accuracy and Contextual Detection
+### Phase 2: Scanner Accuracy and Contextual Detection ✅ Complete
 - **Current problem:** `human_sample.json` 10.7% FP rate is tuned on the same ACL/NAACL corpus (no held-out multi-genre human corpus in repo); `verify.py:48` leaks an unclosed `HTTPError` on 404 (`ResourceWarning`).
 - **Proposed solution:**
   1. Add a genuinely held-out, multi-genre human-written fixture (non-CS academic, technical docs, general web copy, clean prose controls) so scanner tuning is not overfitted to ACL/NAACL abstracts.

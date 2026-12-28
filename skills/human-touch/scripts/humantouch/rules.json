@@ -824,7 +824,13 @@
       "near": "p\\s*[<=>≤]|\\bp-value|confidence interval|\\bCI\\b|statistic|t-test|ANOVA|regression"
     },
     "robust": {
-      "near": "standard errors?|estimator|regression|variance|heteroskedastic|outlier|perturbation|adversarial|noise"
+      "near": "standard errors?|estimator|regression|variance|heteroskedastic|outlier|perturbation|adversarial|noise|confidence interval|loss|regulariz|optimi[sz]|control theory|robust control"
+    },
+    "leverage": {
+      "near": "financial|debt|equity|ratio|mechanical|fulcrum"
+    },
+    "paradigm": {
+      "near": "experimental|programming|object-oriented|functional|declarative|research|scientific"
     },
     "power": {
       "near": "statistical|sample size|effect size|β|beta|type II|watt|energy|electric"

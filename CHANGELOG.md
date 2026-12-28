@@ -2,6 +2,13 @@
 
 ## 2.5.0 (in progress)
 
+### Phase 2: Scanner accuracy and contextual detection
+- Masked direct quotations (straight `"..."` with escaped-quote handling, curly `“...”`, 4+ words on one line so short terms like `"robust"` stay unmasked) and Markdown blockquotes in `humantouch/protect.py` and `docs/assets/app.js` (offsets/newlines preserved).
+- Fixed `vague-attribution` false positive when a sentence contains a LaTeX citation (`\cite`, `\citep[e.g.,][p.~4]{...}`, `\citet*`), splitting on sentence-ending punctuation followed by whitespace/end so periods inside optional arguments stay intact. Mirrored in `docs/assets/app.js`.
+- Added conservative `context_rules` for `leverage` and `paradigm` and expanded `robust.near` with established ML/control/CI senses in `rules.json` (no blanket exemptions). Rebuilt `docs/assets/rules.js`, zips and `SHA256SUMS`.
+- Closed `HTTPError` in `humantouch/verify.py`, eliminating the `ResourceWarning` on HTTP 404.
+- Added curated multi-genre diagnostic fixture `tests/bench/held_out_multigenre.json` (14 examples across 7 fields, explicitly labeled as a curated fixture, not external corpus evidence) and `--multigenre` flag in `tests/bench/run.py`, plus 7 regression tests in `TestPhase2Accuracy` (`tests/test_v21.py`).
+
 ### Phase 1: Model-agnostic 4-way benchmark framework
 - Added `evals/benchmark_4way.py` (offline, standard library only) supporting `human-touch`, `zero-slop`, `humanizer` and `no-ai-slop` via an importable `run.json` + `outputs/<skill>/<case_id>.txt` layout, with source-text SHA-256 verification, path-traversal protection, explicit missing-output/population-mismatch reporting, opaque blind pairwise judge prompts (`judge/prompts/` separated from `judge/private/key.csv`), reproducible seeds, `--swap` position-bias flip handling (resolved as `tie`), preservation-first reporting with explicit critical failures, separate tables for automated checks / AI judge / human preference, and `MOCK VALIDATION` bannering.
 - Fixed `evals/score.py`: corrected `evals/results/runs.csv` → `evals/runs.csv`, reused `humantouch.semantic.boosters()` for stem/synonym parity with `compare.py`, added `claim_flags` and `readability_delta`, and added optional `--results-dir` / `--out` flags without overwriting existing reports.

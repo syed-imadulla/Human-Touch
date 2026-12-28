@@ -30,6 +30,18 @@ RULES = [
     ("URLs", r"https?://\S+|www\.\S+"),
     ("DOIs", r"\bdoi:\s*\S+|\b10\.\d{4,9}/\S+"),
 ]
+# Direct quotations (4+ words on one line) are masked so quoted speech isn't flagged as author tells.
+# Short quoted terms ("robust") stay unmasked and escaped quotes (\\") don't end a span early.
+_QUOTE_STRAIGHT_RE = re.compile(r'"(?:\\.|[^"\\\n])*"')
+_QUOTE_CURLY_RE = re.compile(r"\u201c[^\u201d\n]*\u201d")
+_BLOCKQUOTE_RE = re.compile(r"^[ \t]*>.*$", re.M)
+
+
+def _blank_quote(m: re.Match) -> str:
+    inner = m.group(0)[1:-1]
+    if len(re.findall(r"[A-Za-z0-9]+", inner)) < 4:
+        return m.group(0)
+    return " " * len(m.group(0))
 
 
 def _blank(m: re.Match) -> str:
@@ -46,6 +58,19 @@ def mask_protected(text: str, kind: str = "text") -> tuple[str, list[str]]:
         if new != text:
             skipped.append(name)
         text = new
+    q_changed = False
+    for rx in (_QUOTE_STRAIGHT_RE, _QUOTE_CURLY_RE):
+        new = rx.sub(_blank_quote, text)
+        if new != text:
+            q_changed = True
+        text = new
+    if kind == "markdown":
+        new = _BLOCKQUOTE_RE.sub(_blank, text)
+        if new != text:
+            q_changed = True
+        text = new
+    if q_changed and "quotations" not in skipped:
+        skipped.append("quotations")
     lines = text.split("\n")
     in_refs = False
     for i, line in enumerate(lines):

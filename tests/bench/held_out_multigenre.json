@@ -1,0 +1,104 @@
+{
+  "_about": "Curated offline multi-genre diagnostic fixture for Human Touch 2.5 Phase 2. These passages are author-written synthetic/diagnostic examples across genres, NOT an externally sampled corpus like ACL Anthology. Use them for contextual regression checks, not as proof of population-wide false-positive rates.",
+  "provenance": "curated-diagnostic-fixture",
+  "samples": [
+    {
+      "id": "bio_01",
+      "genre": "medicine",
+      "field": "medicine",
+      "kind": "text",
+      "text": "We enrolled 142 patients with stage II hypertension from three outpatient clinics between March and October 2024. Systolic blood pressure fell by 8.4 mmHg (95% confidence interval 5.1 to 11.7) in the intervention arm using a robust estimator that accounted for missing follow-up visits."
+    },
+    {
+      "id": "bio_02",
+      "genre": "medicine",
+      "field": "medicine",
+      "kind": "text",
+      "text": "These results suggest the assay may help rule out acute infection in low-risk adults, though false negatives remain possible within 24 hours of symptom onset. Larger multi-center trials are needed before clinical adoption."
+    },
+    {
+      "id": "eng_01",
+      "genre": "engineering",
+      "field": "engineering",
+      "kind": "text",
+      "text": "The controller uses robust control theory to bound phase margin under 12% load variation. Bench tests at 24 V showed steady-state error below 0.3 mm across 500 cycles."
+    },
+    {
+      "id": "eng_02",
+      "genre": "cs",
+      "field": "cs",
+      "kind": "latex",
+      "text": "Studies show that L2 regularization reduces overfitting on small image sets \\citep[e.g.,][Section 4]{krogh1992}. We evaluate the same loss function across three batch sizes and report median accuracy."
+    },
+    {
+      "id": "eng_03",
+      "genre": "cs",
+      "field": "cs",
+      "kind": "text",
+      "text": "Functional programming is a declarative programming paradigm that avoids mutable shared state. In our benchmark, the parser processed 1.2 GB of JSON logs in 4.1 seconds."
+    },
+    {
+      "id": "fin_01",
+      "genre": "academic",
+      "field": "social",
+      "kind": "text",
+      "text": "Firms with a higher financial leverage ratio faced sharper refinancing costs after the rate hike. Debt maturity schedules differed across sectors, so we control for industry fixed effects."
+    },
+    {
+      "id": "hum_01",
+      "genre": "academic",
+      "field": "humanities",
+      "kind": "text",
+      "text": "Archival letters from 1919 show dockworkers organizing through neighborhood committees rather than formal unions. Their minutes record rent disputes, dock safety complaints, and mutual aid payments."
+    },
+    {
+      "id": "hum_02",
+      "genre": "academic",
+      "field": "humanities",
+      "kind": "text",
+      "text": "One respondent summarized the committee review in blunt terms: \"It is crucial to delve into the nuanced tapestry of this pivotal realm before we cut funding.\" That phrasing reflects the board's own grant template rather than the interviewees' everyday speech."
+    },
+    {
+      "id": "quote_01",
+      "genre": "academic",
+      "field": "academic",
+      "kind": "markdown",
+      "text": "The policy memo stated the requirement directly:\n\n> In today's fast-paced world, it is important to note that compliance plays a pivotal role.\n\nWe retain the memo's exact wording here to show how vague the guidance was."
+    },
+    {
+      "id": "quote_02",
+      "genre": "academic",
+      "field": "academic",
+      "kind": "text",
+      "text": "The editor warned against \"robust\" claims without confidence intervals and noted that the reviewer said \"we should delve into this pivotal, multifaceted realm immediately\" before acceptance."
+    },
+    {
+      "id": "docs_01",
+      "genre": "general",
+      "field": "general",
+      "kind": "markdown",
+      "text": "Run `humantouch scan paper.docx` to check patterns and consistency before submitting. The tool runs offline and never modifies your original file."
+    },
+    {
+      "id": "email_01",
+      "genre": "general",
+      "field": "general",
+      "kind": "text",
+      "text": "Hi Priya, could you review Table 2 before Thursday? I updated the sample counts after removing two duplicate records, and I want to confirm the percentages match the raw export."
+    },
+    {
+      "id": "web_01",
+      "genre": "general",
+      "field": "general",
+      "kind": "text",
+      "text": "Back up your drafts to plain Markdown files that open in any editor. No account is required, and exports include your footnotes and tables."
+    },
+    {
+      "id": "quote_esc_01",
+      "genre": "academic",
+      "field": "academic",
+      "kind": "text",
+      "text": "The transcript reads: \"The chair called it \\\"pivotal\\\" and urged us to delve into the tapestry of this realm.\" Our coding scheme treated that remark as promotional framing."
+    }
+  ]
+}
